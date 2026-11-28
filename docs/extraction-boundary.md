@@ -14,8 +14,9 @@ profile bundle supplies the financial-lifecycle, yield-integration, and
 pro-rata-application profiles. The local `workspaces/sew` overlay remains as
 development/test scaffolding. The five Sew scenario inputs and expected
 outputs are consumed from package resources and the canonical qualification
-suite. The PRF runner and its claims registry remain local because they include
-Force Authorization claims.
+suite. Sew runner source is under `extensions/sew-runner`; PRF retains shared
+runner host APIs, Force Authorization integration, and the unqualified
+`sew-claims.edn` data registry as an integration fixture.
 
 PRF path checks, package/profile boundary checks, the focused package suite
 (735 tests / 2,460 assertions), and the extraction integration suites passed.
@@ -84,12 +85,13 @@ means the PRF profile selects a pinned Sew subdirectory dependency.
 | `:prf/sew-pro-rata-economics-v1`, `:prf/sew-pro-rata-slashing-v1`, `:prf/sew-pro-rata-application-v1` | External Sew packages. Generic pro-rata allocation and verification remain in PRF. |
 | `:prf/sew-pro-rata-test-vectors-v1` | Sew slash-allocation vectors are external; the generic vector wrapper and liquidity fixtures remain in PRF. |
 | `:prf/sew-bounty-adapter-v1`, `:prf/sew-bounty-route-v1` | External `extensions/sew-bounty/` and `extensions/sew-bounty-route/`. Generic bounty composition remains in PRF. |
+| `:prf/runner-v1` | Sew runner application assembly is external in `extensions/sew-runner/`; shared runner host APIs remain PRF-owned. The Sew claims registry remains PRF integration data pending its Force Authorization ownership review. |
 | Sew domain-reference validation material | Canonical suite, inputs, and expected outputs are in `qualification/sew-domain-reference-v1/`; PRF keeps only trace artifacts required by its Solidity equivalence manifest. |
 
-Adapter profile dependencies and scenario resources are switched. The PRF
-runner, claims registry, shared framework components, and Force Authorization
-integration retain separate ownership and must not be removed as part of a
-bulk adapter cleanup.
+Adapter profile dependencies and scenario resources are switched. The shared
+runner host, claims registry, shared framework components, and Force
+Authorization integration retain separate ownership and must not be removed
+as part of a bulk adapter cleanup.
 
 ## Keep in PRF
 
@@ -141,5 +143,6 @@ and illustrative inputs. It records the remaining PRF ownership boundaries.
 ## Removal gate
 
 The published package revision and PRF adapter consumer gate are in place.
-Remaining removal work is limited to the model mirror, runner-owned
-integration, and any assets that still have PRF-local consumers.
+Remaining removal work covers the Force Authorization integration assigned to
+its separate workstream, review of the unqualified claims registry, and any
+assets that still have PRF-local consumers.
