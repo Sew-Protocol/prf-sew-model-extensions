@@ -119,6 +119,8 @@
                     resolver-sim.cancellation.party-preconditions
                     resolver-sim.cancellation.sew-escrow-snapshot
                     resolver-sim.cancellation.sew-projection
+                    resolver-sim.cancellation.prospective
+                    resolver-sim.cancellation.disputed-timeout
                     resolver-sim.protocols.sew
                     resolver-sim.protocols.sew.accounting
                     resolver-sim.protocols.sew.accounting-projection
@@ -190,7 +192,9 @@
                     resolver-sim.cancellation.ordinary-planner
                     resolver-sim.cancellation.party-preconditions
                     resolver-sim.cancellation.sew-escrow-snapshot
-                    resolver-sim.cancellation.sew-projection],
+                    resolver-sim.cancellation.sew-projection
+                    resolver-sim.cancellation.prospective
+                    resolver-sim.cancellation.disputed-timeout],
                    :material
                    [{:path
                      "sew/policies/default-slash-distribution-v1.edn",
