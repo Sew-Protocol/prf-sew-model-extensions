@@ -190,9 +190,8 @@
 ;; Invariant: Evidence deadline not exceeded
 ;;
 ;; When an evidence-window-duration is configured, evidence must not be
-;; submitted after the deadline.  Currently this is a stub: the model does
-;; not enforce evidence deadlines.  Once evidence-window-duration is added
-;; to protocol-params, wire this invariant.
+;; submitted after the deadline. The submit-evidence transition guard enforces
+;; the window; this invariant checks event history when available.
 ;; ---------------------------------------------------------------------------
 
 (defn evidence-deadline-enforced?
