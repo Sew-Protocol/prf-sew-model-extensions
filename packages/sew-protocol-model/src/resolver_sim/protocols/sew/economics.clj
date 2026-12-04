@@ -16,7 +16,7 @@
             [resolver-sim.economics.payoffs :as payoffs]
             [resolver-sim.economics.calculations :as core-econ]
             [resolver-sim.economics.slash-distribution :as sd]
-            [resolver-sim.protocols.registry :as registry]))
+            [resolver-sim.extensions.api.protocol.v1 :as protocol-api]))
 
 (def ECONOMIC-POLICIES
   "Recommended Sew parameter bands for governance.
@@ -259,7 +259,7 @@
    (core-econ/calculate-capacity-limit stake multiplier)))
 
 (defn- sew-pro-rata-economics-capability [capability-id operation]
-  (or (registry/get-capability "sew-v1" capability-id)
+  (or (protocol-api/get-capability "sew-v1" capability-id)
       (throw (ex-info "Sew operation requires the pro-rata economics integration"
                       {:component :prf/sew-pro-rata-economics-v1
                        :capability/id capability-id
