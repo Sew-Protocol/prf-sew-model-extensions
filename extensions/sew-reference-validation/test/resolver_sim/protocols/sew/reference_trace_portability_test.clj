@@ -3,6 +3,7 @@
             [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is]]
+            [resolver-sim.protocols.registry :as protocols]
             [resolver-sim.evidence.forensic-graph :as forensic]
             [resolver-sim.evidence.graph-producer :as producer]))
 
@@ -13,6 +14,9 @@
                  :causal-parent-roots []}
                 opts)
          []))
+
+(deftest conventional-runner-bootstrap-registers-sew-replay
+  (is (ifn? (protocols/get-capability "sew-v1" :runner/replay))))
 
 (deftest simulator-trace-remains-a-portability-fixture-not-chain-evidence
   (let [trace-resource (io/resource
