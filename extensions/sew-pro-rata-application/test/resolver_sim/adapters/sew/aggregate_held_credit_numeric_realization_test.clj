@@ -5,7 +5,7 @@
             [resolver-sim.pro-rata.allocation :as allocation]
             [resolver-sim.pro-rata.canonical-effects :as effects]
             [resolver-sim.pro-rata.effect-compilation-v2 :as compilation]
-            [resolver-sim.pro-rata.modeled-numeric-realization :as numeric]
+            [resolver-sim.protocols.sew.modeled-numeric-realization :as numeric]
             [resolver-sim.pro-rata.proposed-realization :as proposed]
             [resolver-sim.pro-rata.target-map :as target-map]
             [resolver-sim.protocols.sew.pro-rata-application :as legacy]

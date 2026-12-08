@@ -6,7 +6,7 @@
             [resolver-sim.accounting.held-adjustment :as held-adjustment]
             [resolver-sim.pro-rata.application :as application]
             [resolver-sim.pro-rata.evm :as evm]
-            [resolver-sim.pro-rata.refinement :as refinement]
+            [resolver-sim.protocols.sew.pro-rata-refinement :as refinement]
             [resolver-sim.economics.effects :as effects]))
 
 (defn application-roots
