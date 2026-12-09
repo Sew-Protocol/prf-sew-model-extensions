@@ -1,7 +1,7 @@
 {:catalog/version 1,
  :catalog/description
  "Unified scenario catalog. One entry per canonical scenario ID, with\n                  cross-references to suite manifests, claims, invariants, golden\n                  reports, and file locations. Generated — do not edit manually.",
-  :catalog/scenario-count 226,
+  :catalog/scenario-count 214,
  :catalog/generated-at "Tue Jun 30 20:52:58 BST 2026",
  :scenarios
  [#:scenario{:id "appeal-failure-cascade-v1",
@@ -13,7 +13,7 @@
              [{:path
                "evaluation/suites/reference-validation-v1/scenarios/007-appeal-failure-cascade.edn",
                :format :edn}]}
-  #:scenario{:id "autopush-settlement-v1",
+#:scenario{:id "autopush-settlement-v1",
              :protocol "sew-v1",
              :path
              "evaluation/suites/reference-validation-v1/scenarios/006-autopush-settlement.edn",
@@ -22,7 +22,7 @@
              [{:path
                "evaluation/suites/reference-validation-v1/scenarios/006-autopush-settlement.edn",
                :format :edn}]}
-  #:scenario{:id "bond-withdrawal-race-v1",
+#:scenario{:id "bond-withdrawal-race-v1",
              :protocol "sew-v1",
              :path
              "evaluation/suites/reference-validation-v1/scenarios/004-bond-withdrawal-race.edn",
@@ -31,7 +31,7 @@
              [{:path
                "evaluation/suites/reference-validation-v1/scenarios/004-bond-withdrawal-race.edn",
                :format :edn}]}
-  #:scenario{:id "debug-sweep",
+#:scenario{:id "debug-sweep",
              :protocol "sew-v1",
              :path "scenarios/debug-sweep.json",
              :format :json,
@@ -39,7 +39,7 @@
              [{:path "evaluation/scenarios/edn/debug-sweep.edn", :format :edn}
               {:path "evaluation/scenarios/edn/debug-sweep.edn", :format :edn}
               {:path "scenarios/debug-sweep.json", :format :json}]}
-  #:scenario{:id "dispute-flooding-v1",
+#:scenario{:id "dispute-flooding-v1",
              :protocol "sew-v1",
              :path
              "evaluation/suites/reference-validation-v1/scenarios/003-dispute-flooding.edn",
@@ -48,7 +48,7 @@
              [{:path
                "evaluation/suites/reference-validation-v1/scenarios/003-dispute-flooding.edn",
                :format :edn}]}
-  #:scenario{:id "dr-a-001-capacity-exhaustion-grief",
+#:scenario{:id "dr-a-001-capacity-exhaustion-grief",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-A-001-capacity-exhaustion-grief.edn",
@@ -72,7 +72,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :capacity-bounded}
-  #:scenario{:id "dr-a-002-non-participant-raise-rejected",
+#:scenario{:id "dr-a-002-non-participant-raise-rejected",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-A-002-non-participant-raise-rejected.edn",
@@ -94,7 +94,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :access-guarded}
-  #:scenario{:id "dr-b-001-appeal-window-expiry-race",
+#:scenario{:id "dr-b-001-appeal-window-expiry-race",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-B-001-appeal-window-expiry-race.edn",
@@ -116,7 +116,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :boundary-safety}
-  #:scenario{:id "dr-b-002-escalation-beyond-max-level",
+#:scenario{:id "dr-b-002-escalation-beyond-max-level",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-B-002-escalation-beyond-max-level.edn",
@@ -137,7 +137,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :safety-critical}
-  #:scenario{:id "dr-b-003-full-l0-l1-l2-chain-reversal",
+#:scenario{:id "dr-b-003-full-l0-l1-l2-chain-reversal",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-B-003-full-L0-L1-L2-chain-reversal.edn",
@@ -160,7 +160,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :escalation-robust}
-  #:scenario{:id "dr-c-001-appeal-bond-sybil-scaling",
+#:scenario{:id "dr-c-001-appeal-bond-sybil-scaling",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-C-001-appeal-bond-sybil-scaling.edn",
@@ -180,7 +180,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :economic-baseline}
-  #:scenario{:id "dr-c-002-slash-appeal-bond-lifecycle",
+#:scenario{:id "dr-c-002-slash-appeal-bond-lifecycle",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-C-002-slash-appeal-bond-lifecycle.edn",
@@ -202,7 +202,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :economic-solvency}
-  #:scenario{:id "dr-c-003-appeal-bond-refund-on-reversal",
+#:scenario{:id "dr-c-003-appeal-bond-refund-on-reversal",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-C-003-appeal-bond-refund-on-reversal.edn",
@@ -219,7 +219,7 @@
              :purpose "behavioural-correction",
              :suite-id "dispute-resolution-v2",
              :classification :economic-solvency}
-  #:scenario{:id "dr-c-004-appeal-bond-resolver-payout",
+#:scenario{:id "dr-c-004-appeal-bond-resolver-payout",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-C-004-appeal-bond-resolver-payout.edn",
@@ -236,7 +236,7 @@
              :purpose "behavioural-correction",
              :suite-id "dispute-resolution-v2",
              :classification :economic-solvency}
-  #:scenario{:id "dr-c-005-appeal-bond-forfeit-reserve",
+#:scenario{:id "dr-c-005-appeal-bond-forfeit-reserve",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-C-005-appeal-bond-forfeit-reserve.edn",
@@ -253,7 +253,7 @@
              :purpose "behavioural-correction",
              :suite-id "dispute-resolution-v2",
              :classification :economic-solvency}
-  #:scenario{:id "dr-c-006-appeal-bond-distribution-failure-atomic",
+#:scenario{:id "dr-c-006-appeal-bond-distribution-failure-atomic",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-C-006-appeal-bond-distribution-failure-atomic.edn",
@@ -270,7 +270,7 @@
              :purpose "behavioural-correction",
              :suite-id "dispute-resolution-v2",
              :classification :safety-critical}
-  #:scenario{:id "dr-d-001-reversal-slashing-auto-track",
+#:scenario{:id "dr-d-001-reversal-slashing-auto-track",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-D-001-reversal-slashing-auto-track.edn",
@@ -293,7 +293,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :liability-guarded}
-  #:scenario{:id "dr-d-002-concurrent-resolutions-same-level",
+#:scenario{:id "dr-d-002-concurrent-resolutions-same-level",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-D-002-concurrent-resolutions-same-level.edn",
@@ -315,7 +315,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :safety-critical}
-  #:scenario{:id "dr-e-001-rotate-mid-escalation-pending-blocked",
+#:scenario{:id "dr-e-001-rotate-mid-escalation-pending-blocked",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-E-001-rotate-mid-escalation-pending-blocked.edn",
@@ -335,7 +335,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :safety-critical}
-  #:scenario{:id "dr-e-002-rotate-before-resolution",
+#:scenario{:id "dr-e-002-rotate-before-resolution",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-E-002-rotate-before-resolution.edn",
@@ -357,7 +357,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :governance-boundary}
-  #:scenario{:id "dr-e-002-rotate-mid-escalation-chain",
+#:scenario{:id "dr-e-002-rotate-mid-escalation-chain",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-E-002-rotate-mid-escalation-chain.edn",
@@ -370,7 +370,7 @@
                "evaluation/scenarios/edn/DR-E-002-rotate-mid-escalation-chain.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-f-001-circuit-breaker-dispute-block",
+#:scenario{:id "dr-f-001-circuit-breaker-dispute-block",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-F-001-circuit-breaker-dispute-block.edn",
@@ -392,7 +392,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :liveness-bounded}
-  #:scenario{:id "dr-g-001-manual-reversal-slash-t2",
+#:scenario{:id "dr-g-001-manual-reversal-slash-t2",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-G-001-manual-reversal-slash-t2.edn",
@@ -414,7 +414,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :liability-guarded}
-  #:scenario{:id "dr-g-002-cross-level-reversal-edge",
+#:scenario{:id "dr-g-002-cross-level-reversal-edge",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-G-002-cross-level-reversal-edge.edn",
@@ -436,7 +436,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :economic-fairness}
-  #:scenario{:id "dr-h-001-challenge-bond-deterrence",
+#:scenario{:id "dr-h-001-challenge-bond-deterrence",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-H-001-challenge-bond-deterrence.edn",
@@ -458,7 +458,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :escalation-guard}
-  #:scenario{:id "dr-i-001-superseded-pending-fallback",
+#:scenario{:id "dr-i-001-superseded-pending-fallback",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-I-001-superseded-pending-fallback.edn",
@@ -480,7 +480,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :settlement-safety}
-  #:scenario{:id "dr-j-001-dispute-liveness-timeout",
+#:scenario{:id "dr-j-001-dispute-liveness-timeout",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-J-001-dispute-liveness-timeout.edn",
@@ -502,7 +502,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :liveness-bounded}
-  #:scenario{:id "dr-j-002-concurrent-escalation-race",
+#:scenario{:id "dr-j-002-concurrent-escalation-race",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-J-002-concurrent-escalation-race.edn",
@@ -523,7 +523,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :safety-critical}
-  #:scenario{:id "dr-j-003-automate-timed-actions-timeout",
+#:scenario{:id "dr-j-003-automate-timed-actions-timeout",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-J-003-automate-timed-actions-timeout.edn",
@@ -536,7 +536,7 @@
                "evaluation/scenarios/edn/DR-J-003-automate-timed-actions-timeout.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-k-001-fraud-slash-pending-blocks-second",
+#:scenario{:id "dr-k-001-fraud-slash-pending-blocks-second",
              :files
              [{:path
                "evaluation/scenarios/edn/DR-K-001-fraud-slash-pending-blocks-second.edn",
@@ -558,7 +558,7 @@
              :purpose "adversarial-robustness",
              :suite-id "dispute-resolution-v2",
              :classification :slash-integrity}
-  #:scenario{:id "dr-l-001-track2-pending-slash-execute",
+#:scenario{:id "dr-l-001-track2-pending-slash-execute",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-L-001-track2-pending-slash-execute.edn",
@@ -571,7 +571,7 @@
                "evaluation/scenarios/edn/DR-L-001-track2-pending-slash-execute.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-l-002-track2-pending-slash-wrong-id",
+#:scenario{:id "dr-l-002-track2-pending-slash-wrong-id",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-L-002-track2-pending-slash-wrong-id.edn",
@@ -584,7 +584,7 @@
                "evaluation/scenarios/edn/DR-L-002-track2-pending-slash-wrong-id.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-l-003-track2-slash-appeal-rejected-execution",
+#:scenario{:id "dr-l-003-track2-slash-appeal-rejected-execution",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-L-003-track2-slash-appeal-rejected-execution.edn",
@@ -597,7 +597,7 @@
                "evaluation/scenarios/edn/DR-L-003-track2-slash-appeal-rejected-execution.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-l-004-track2-slash-appeal-upheld-refund",
+#:scenario{:id "dr-l-004-track2-slash-appeal-upheld-refund",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-L-004-track2-slash-appeal-upheld-refund.edn",
@@ -610,7 +610,7 @@
                "evaluation/scenarios/edn/DR-L-004-track2-slash-appeal-upheld-refund.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-m-001-slash-freeze-unfreeze-resume",
+#:scenario{:id "dr-m-001-slash-freeze-unfreeze-resume",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-M-001-slash-freeze-unfreeze-resume.edn",
@@ -623,7 +623,7 @@
                "evaluation/scenarios/edn/DR-M-001-slash-freeze-unfreeze-resume.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-m-002-finality-no-double-settle",
+#:scenario{:id "dr-m-002-finality-no-double-settle",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-M-002-finality-no-double-settle.edn",
@@ -636,7 +636,7 @@
                "evaluation/scenarios/edn/DR-M-002-finality-no-double-settle.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-m-003-freeze-vs-active-dispute",
+#:scenario{:id "dr-m-003-freeze-vs-active-dispute",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/DR-M-003-freeze-vs-active-dispute.edn",
@@ -649,7 +649,7 @@
                "evaluation/scenarios/edn/DR-M-003-freeze-vs-active-dispute.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-n-001-rotation-capacity-leak",
+#:scenario{:id "dr-n-001-rotation-capacity-leak",
              :protocol "sew-v1",
              :path "evaluation/scenarios/edn/DR-N-001-rotation-capacity-leak.edn",
              :format :edn,
@@ -661,7 +661,7 @@
                "evaluation/scenarios/edn/DR-N-001-rotation-capacity-leak.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "dr-n-002-escalation-bond-return",
+#:scenario{:id "dr-n-002-escalation-bond-return",
              :protocol "sew-v1",
              :path "evaluation/scenarios/edn/DR-N-002-escalation-bond-return.edn",
              :format :edn,
@@ -680,7 +680,7 @@
              :invariants ["slashable-liability-preserved"],
              :suite-id "dispute-resolution-v2",
              :classification :economic-solvency}
-  #:scenario{:id "dynamic-sweep",
+#:scenario{:id "dynamic-sweep",
              :protocol "sew-v1",
              :path "scenarios/dynamic-sweep.json",
              :format :json,
@@ -688,7 +688,7 @@
              [{:path "evaluation/scenarios/edn/dynamic-sweep.edn", :format :edn}
               {:path "evaluation/scenarios/edn/dynamic-sweep.edn", :format :edn}
               {:path "scenarios/dynamic-sweep.json", :format :json}]}
-  #:scenario{:id "governance-sandwich-v1",
+#:scenario{:id "governance-sandwich-v1",
              :protocol "sew-v1",
              :path
              "evaluation/suites/reference-validation-v1/scenarios/001-governance-sandwich.edn",
@@ -697,7 +697,7 @@
              [{:path
                "evaluation/suites/reference-validation-v1/scenarios/001-governance-sandwich.edn",
                :format :edn}]}
-  #:scenario{:id "malicious-resolver-verdict-v1",
+#:scenario{:id "malicious-resolver-verdict-v1",
              :protocol "sew-v1",
              :path
              "evaluation/suites/reference-validation-v1/scenarios/002-malicious-resolver-verdict.edn",
@@ -706,7 +706,7 @@
              [{:path
                "evaluation/suites/reference-validation-v1/scenarios/002-malicious-resolver-verdict.edn",
                :format :edn}]}
-  #:scenario{:id "s-dr-001-basic-release-ruling",
+#:scenario{:id "s-dr-001-basic-release-ruling",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-001-basic-release-ruling.json",
              :format :json,
@@ -720,7 +720,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-001-basic-release-ruling.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-002-basic-refund-ruling",
+#:scenario{:id "s-dr-002-basic-refund-ruling",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-002-basic-refund-ruling.json",
              :format :json,
@@ -734,7 +734,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-002-basic-refund-ruling.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-003-duplicate-dispute-rejected",
+#:scenario{:id "s-dr-003-duplicate-dispute-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-003-duplicate-dispute-rejected.json",
@@ -752,7 +752,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-003-duplicate-dispute-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-004-timeout-default-resolution",
+#:scenario{:id "s-dr-004-timeout-default-resolution",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-004-timeout-default-resolution.json",
@@ -770,7 +770,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-004-timeout-default-resolution.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-010-missing-evidence",
+#:scenario{:id "s-dr-010-missing-evidence",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-010-missing-evidence.json",
              :format :json,
@@ -784,7 +784,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-010-missing-evidence.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-011-contradictory-evidence",
+#:scenario{:id "s-dr-011-contradictory-evidence",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-011-contradictory-evidence.json",
              :format :json,
@@ -800,7 +800,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-011-contradictory-evidence.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-012-late-evidence-rejected",
+#:scenario{:id "s-dr-012-late-evidence-rejected",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-012-late-evidence-rejected.json",
              :format :json,
@@ -816,7 +816,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-012-late-evidence-rejected.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s-dr-013-evidence-at-deadline",
+#:scenario{:id "s-dr-013-evidence-at-deadline",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-013-evidence-at-deadline.json",
              :format :json,
@@ -830,7 +830,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-013-evidence-at-deadline.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s-dr-020-false-claimant-slashed",
+#:scenario{:id "s-dr-020-false-claimant-slashed",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-020-false-claimant-slashed.json",
              :format :json,
@@ -846,7 +846,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-020-false-claimant-slashed.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-021-griefing-claim-cost",
+#:scenario{:id "s-dr-021-griefing-claim-cost",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-021-griefing-claim-cost.json",
              :format :json,
@@ -860,7 +860,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-021-griefing-claim-cost.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-022-lazy-counterparty-timeout",
+#:scenario{:id "s-dr-022-lazy-counterparty-timeout",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-022-lazy-counterparty-timeout.json",
              :format :json,
@@ -877,7 +877,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-022-lazy-counterparty-timeout.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-030-biased-resolver-appealed",
+#:scenario{:id "s-dr-030-biased-resolver-appealed",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-030-biased-resolver-appealed.json",
              :format :json,
@@ -894,7 +894,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-030-biased-resolver-appealed.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-031-colluding-resolver-detected",
+#:scenario{:id "s-dr-031-colluding-resolver-detected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-031-colluding-resolver-detected.json",
@@ -912,7 +912,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-031-colluding-resolver-detected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-032-resolver-insufficient-stake",
+#:scenario{:id "s-dr-032-resolver-insufficient-stake",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-032-resolver-insufficient-stake.json",
@@ -930,7 +930,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-032-resolver-insufficient-stake.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-040-finality-blocked-during-appeal",
+#:scenario{:id "s-dr-040-finality-blocked-during-appeal",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-040-finality-blocked-during-appeal.json",
@@ -948,7 +948,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-040-finality-blocked-during-appeal.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-041-finality-after-appeal-window",
+#:scenario{:id "s-dr-041-finality-after-appeal-window",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-041-finality-after-appeal-window.json",
@@ -966,7 +966,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-041-finality-after-appeal-window.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-042-duplicate-claim-after-finality-rejected",
+#:scenario{:id "s-dr-042-duplicate-claim-after-finality-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-042-duplicate-claim-after-finality-rejected.json",
@@ -984,7 +984,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-042-duplicate-claim-after-finality-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-043-payout-shortfall-deferred",
+#:scenario{:id "s-dr-043-payout-shortfall-deferred",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-043-payout-shortfall-deferred.json",
              :format :json,
@@ -1001,7 +1001,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-043-payout-shortfall-deferred.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-044-slash-obligation-unmet-recorded",
+#:scenario{:id "s-dr-044-slash-obligation-unmet-recorded",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-044-slash-obligation-unmet-recorded.json",
@@ -1019,7 +1019,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-044-slash-obligation-unmet-recorded.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-050-resolution-module-plus-kleros",
+#:scenario{:id "s-dr-050-resolution-module-plus-kleros",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-050-resolution-module-plus-kleros.json",
@@ -1037,7 +1037,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-050-resolution-module-plus-kleros.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-051-challenge-without-escalation",
+#:scenario{:id "s-dr-051-challenge-without-escalation",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-051-challenge-without-escalation.json",
@@ -1055,7 +1055,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-051-challenge-without-escalation.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s-dr-052-custom-resolver-bypasses-module",
+#:scenario{:id "s-dr-052-custom-resolver-bypasses-module",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-052-custom-resolver-bypasses-module.json",
@@ -1073,7 +1073,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-052-custom-resolver-bypasses-module.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-053-module-false-fallthrough",
+#:scenario{:id "s-dr-053-module-false-fallthrough",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-053-module-false-fallthrough.json",
              :format :json,
@@ -1090,7 +1090,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-053-module-false-fallthrough.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-054-missing-escalation-level",
+#:scenario{:id "s-dr-054-missing-escalation-level",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-054-missing-escalation-level.json",
              :format :json,
@@ -1107,7 +1107,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-054-missing-escalation-level.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s-dr-055-sender-cancel-refund",
+#:scenario{:id "s-dr-055-sender-cancel-refund",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-055-sender-cancel-refund.json",
              :format :json,
@@ -1121,7 +1121,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-055-sender-cancel-refund.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-056-evidence-non-disputed-rejected",
+#:scenario{:id "s-dr-056-evidence-non-disputed-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-056-evidence-non-disputed-rejected.json",
@@ -1139,7 +1139,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-056-evidence-non-disputed-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-060-rotate-resolver-mid-dispute",
+#:scenario{:id "s-dr-060-rotate-resolver-mid-dispute",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-060-rotate-resolver-mid-dispute.json",
@@ -1157,7 +1157,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-060-rotate-resolver-mid-dispute.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-061-slash-propose-execute",
+#:scenario{:id "s-dr-061-slash-propose-execute",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-061-slash-propose-execute.json",
              :format :json,
@@ -1173,7 +1173,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-061-slash-propose-execute.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-062-rotate-resolver-rejected",
+#:scenario{:id "s-dr-062-rotate-resolver-rejected",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-062-rotate-resolver-rejected.json",
              :format :json,
@@ -1190,7 +1190,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-062-rotate-resolver-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-063-slash-appeal-upheld",
+#:scenario{:id "s-dr-063-slash-appeal-upheld",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-063-slash-appeal-upheld.json",
              :format :json,
@@ -1204,7 +1204,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-063-slash-appeal-upheld.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-064-slash-appeal-rejected-executed",
+#:scenario{:id "s-dr-064-slash-appeal-rejected-executed",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-064-slash-appeal-rejected-executed.json",
@@ -1222,7 +1222,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-064-slash-appeal-rejected-executed.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-070-empty-string-resolver-rejected",
+#:scenario{:id "s-dr-070-empty-string-resolver-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-070-empty-string-resolver-rejected.json",
@@ -1240,7 +1240,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-070-empty-string-resolver-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-071-governance-rotate-biased-ruling",
+#:scenario{:id "s-dr-071-governance-rotate-biased-ruling",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-071-governance-rotate-biased-ruling.json",
@@ -1258,7 +1258,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-071-governance-rotate-biased-ruling.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-072-resolver-unavailable-timeout",
+#:scenario{:id "s-dr-072-resolver-unavailable-timeout",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-072-resolver-unavailable-timeout.json",
@@ -1276,7 +1276,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-072-resolver-unavailable-timeout.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-073-capacity-exhaustion-permanent-lock",
+#:scenario{:id "s-dr-073-capacity-exhaustion-permanent-lock",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-073-capacity-exhaustion-permanent-lock.json",
@@ -1294,7 +1294,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-073-capacity-exhaustion-permanent-lock.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-074-governance-capacity-bypass",
+#:scenario{:id "s-dr-074-governance-capacity-bypass",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-074-governance-capacity-bypass.json",
@@ -1312,7 +1312,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-074-governance-capacity-bypass.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-075-insufficient-bond-deterrence",
+#:scenario{:id "s-dr-075-insufficient-bond-deterrence",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-075-insufficient-bond-deterrence.json",
@@ -1330,7 +1330,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-075-insufficient-bond-deterrence.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s-dr-076-non-governance-rotate-rejected",
+#:scenario{:id "s-dr-076-non-governance-rotate-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-076-non-governance-rotate-rejected.json",
@@ -1348,7 +1348,7 @@
              :golden-path
              "data/fixtures/golden/s-dr-076-non-governance-rotate-rejected.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s-dr-080-stake-capacity-enforced",
+#:scenario{:id "s-dr-080-stake-capacity-enforced",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-080-stake-capacity-enforced.json",
              :format :json,
@@ -1361,7 +1361,7 @@
                :format :edn}
               {:path "data/fixtures/scenarios/S-DR-080-stake-capacity-enforced.json",
                :format :json}]}
-  #:scenario{:id "s-dr-081-stake-capacity-bypass",
+#:scenario{:id "s-dr-081-stake-capacity-bypass",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-081-stake-capacity-bypass.json",
              :format :json,
@@ -1374,7 +1374,7 @@
                :format :edn}
               {:path "data/fixtures/scenarios/S-DR-081-stake-capacity-bypass.json",
                :format :json}]}
-  #:scenario{:id "s-dr-082-stake-capacity-sufficient",
+#:scenario{:id "s-dr-082-stake-capacity-sufficient",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-082-stake-capacity-sufficient.json",
              :format :json,
@@ -1388,7 +1388,7 @@
               {:path
                "data/fixtures/scenarios/S-DR-082-stake-capacity-sufficient.json",
                :format :json}]}
-  #:scenario{:id "s-dr-083-evidence-after-resolution",
+#:scenario{:id "s-dr-083-evidence-after-resolution",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S-DR-083-evidence-after-resolution.json",
              :format :json,
@@ -1402,7 +1402,7 @@
               {:path
                "data/fixtures/scenarios/S-DR-083-evidence-after-resolution.json",
                :format :json}]}
-  #:scenario{:id "s-dr-084-evidence-after-settlement-rejected",
+#:scenario{:id "s-dr-084-evidence-after-settlement-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-084-evidence-after-settlement-rejected.json",
@@ -1417,7 +1417,7 @@
               {:path
                "data/fixtures/scenarios/S-DR-084-evidence-after-settlement-rejected.json",
                :format :json}]}
-  #:scenario{:id "s-dr-085-repeated-frivolous-disputes",
+#:scenario{:id "s-dr-085-repeated-frivolous-disputes",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S-DR-085-repeated-frivolous-disputes.json",
@@ -1432,7 +1432,7 @@
               {:path
                "data/fixtures/scenarios/S-DR-085-repeated-frivolous-disputes.json",
                :format :json}]}
-  #:scenario{:id "s01-baseline-happy-path",
+#:scenario{:id "s01-baseline-happy-path",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S01_baseline-happy-path.json",
              :format :json,
@@ -1446,7 +1446,7 @@
              :golden-path
              "data/fixtures/golden/s01-baseline-happy-path.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s02-dr3-dispute-release",
+#:scenario{:id "s02-dr3-dispute-release",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S02_dr3-dispute-release.json",
              :format :json,
@@ -1460,7 +1460,7 @@
              :golden-path
              "data/fixtures/golden/s02-dr3-dispute-release.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s03-dr3-dispute-refund",
+#:scenario{:id "s03-dr3-dispute-refund",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S03_dr3-dispute-refund.json",
              :format :json,
@@ -1474,7 +1474,7 @@
              :golden-path
              "data/fixtures/golden/s03-dr3-dispute-refund.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s04-dispute-timeout-autocancel",
+#:scenario{:id "s04-dispute-timeout-autocancel",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S04_dispute-timeout-autocancel.json",
              :format :json,
@@ -1490,7 +1490,7 @@
              :golden-path
              "data/fixtures/golden/s04-dispute-timeout-autocancel.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s05-pending-settlement-execute.report.edn",
              :id "s05-pending-settlement-execute",
              :files
@@ -1513,7 +1513,7 @@
              :protocol "sew-v1",
              :suite-id "reference-validation-v1",
              :classification :fund-safety}
-  #:scenario{:id "s06-mutual-cancel",
+#:scenario{:id "s06-mutual-cancel",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S06_mutual-cancel.json",
              :format :json,
@@ -1527,7 +1527,7 @@
              :golden-path
              "data/fixtures/golden/s06-mutual-cancel.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s07-unauthorized-resolver-rejected",
+#:scenario{:id "s07-unauthorized-resolver-rejected",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S07_unauthorized-resolver-rejected.json",
              :format :json,
@@ -1544,7 +1544,7 @@
              :golden-path
              "data/fixtures/golden/s07-unauthorized-resolver-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s08-state-machine-attack-gauntlet",
+#:scenario{:id "s08-state-machine-attack-gauntlet",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S08_state-machine-attack-gauntlet.json",
              :format :json,
@@ -1561,7 +1561,7 @@
              :golden-path
              "data/fixtures/golden/s08-state-machine-attack-gauntlet.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s09-multi-escrow-solvency",
+#:scenario{:id "s09-multi-escrow-solvency",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S09_multi-escrow-solvency.json",
              :format :json,
@@ -1575,7 +1575,7 @@
              :golden-path
              "data/fixtures/golden/s09-multi-escrow-solvency.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s10-double-finalize-rejected",
+#:scenario{:id "s10-double-finalize-rejected",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S10_double-finalize-rejected.json",
              :format :json,
@@ -1589,7 +1589,7 @@
              :golden-path
              "data/fixtures/golden/s10-double-finalize-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s103-negative-yield-shortfall-cascade",
+#:scenario{:id "s103-negative-yield-shortfall-cascade",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S103_negative-yield-shortfall-cascade.json",
@@ -1607,7 +1607,7 @@
              :golden-path
              "data/fixtures/golden/s103-negative-yield-shortfall-cascade.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s104-resolver-stake-shortfall",
+#:scenario{:id "s104-resolver-stake-shortfall",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S104_resolver-stake-shortfall.json",
              :format :json,
@@ -1621,7 +1621,7 @@
              :golden-path
              "data/fixtures/golden/s104-resolver-stake-shortfall.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s105-policy-response-cascade",
+#:scenario{:id "s105-policy-response-cascade",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S105_policy-response-cascade.json",
              :format :json,
@@ -1635,7 +1635,7 @@
              :golden-path
              "data/fixtures/golden/s105-policy-response-cascade.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s106-create-escrow-shortfall-block",
+#:scenario{:id "s106-create-escrow-shortfall-block",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S106_create-escrow-shortfall-block.json",
              :format :json,
@@ -1652,7 +1652,7 @@
              :golden-path
              "data/fixtures/golden/s106-create-escrow-shortfall-block.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s107-isolated-shortfall",
+#:scenario{:id "s107-isolated-shortfall",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S107_isolated-shortfall.json",
              :format :json,
@@ -1666,7 +1666,7 @@
              :golden-path
              "data/fixtures/golden/s107-isolated-shortfall.report.edn",
              :expected-outcome :invalid}
-  #:scenario{:id "s108-negative-yield-mild",
+#:scenario{:id "s108-negative-yield-mild",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S108_negative-yield-mild.json",
              :format :json,
@@ -1680,7 +1680,7 @@
              :golden-path
              "data/fixtures/golden/s108-negative-yield-mild.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s109-negative-yield-severe-repair",
+#:scenario{:id "s109-negative-yield-severe-repair",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S109_negative-yield-severe-repair.json",
              :format :json,
@@ -1697,7 +1697,7 @@
              :golden-path
              "data/fixtures/golden/s109-negative-yield-severe-repair.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s11-zero-fee-edge-case",
+#:scenario{:id "s11-zero-fee-edge-case",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S11_zero-fee-edge-case.json",
              :format :json,
@@ -1711,7 +1711,7 @@
              :golden-path
              "data/fixtures/golden/s11-zero-fee-edge-case.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s110-resolver-yield-accrual.report.edn",
              :id "s110-resolver-yield-accrual",
              :files
@@ -1733,7 +1733,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:id "s111-governance-upgrade-mid-dispute-forward-only",
+#:scenario{:id "s111-governance-upgrade-mid-dispute-forward-only",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S111_governance-upgrade-mid-dispute-forward-only.json",
@@ -1751,7 +1751,7 @@
              :golden-path
              "data/fixtures/golden/s111-governance-upgrade-mid-dispute-forward-only.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s112-aave-partial-liquidity-recovery",
+#:scenario{:id "s112-aave-partial-liquidity-recovery",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S112_aave-partial-liquidity-recovery.json",
@@ -1769,7 +1769,7 @@
              :golden-path
              "data/fixtures/golden/s112-aave-partial-liquidity-recovery.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s113-principal-loss-haircut",
+#:scenario{:id "s113-principal-loss-haircut",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S113_principal-loss-haircut.json",
              :format :json,
@@ -1783,7 +1783,7 @@
              :golden-path
              "data/fixtures/golden/s113-principal-loss-haircut.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s114-multi-escrow-pool-shortage",
+#:scenario{:id "s114-multi-escrow-pool-shortage",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S114_multi-escrow-pool-shortage.json",
              :format :json,
@@ -1799,7 +1799,7 @@
              :golden-path
              "data/fixtures/golden/s114-multi-escrow-pool-shortage.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s114-withdraw-fees-governance",
+#:scenario{:id "s114-withdraw-fees-governance",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S114_withdraw-fees-governance.json",
              :format :json,
@@ -1813,7 +1813,7 @@
              :golden-path
              "data/fixtures/golden/s114-withdraw-fees-governance.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s115-claim-deferred-yield-recovery.report.edn",
              :id "s115-claim-deferred-yield-recovery",
              :files
@@ -1840,7 +1840,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:id "s115-historical-index-replay",
+#:scenario{:id "s115-historical-index-replay",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S115_historical-index-replay.json",
              :format :json,
@@ -1854,7 +1854,7 @@
              :golden-path
              "data/fixtures/golden/s115-historical-index-replay.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s116-superseded-pending-repeated-keeper",
+#:scenario{:id "s116-superseded-pending-repeated-keeper",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S116_superseded-pending-repeated-keeper.json",
@@ -1872,7 +1872,7 @@
              :golden-path
              "data/fixtures/golden/s116-superseded-pending-repeated-keeper.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s117-challenge-resolution-dedupe",
+#:scenario{:id "s117-challenge-resolution-dedupe",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S117_challenge-resolution-dedupe.json",
              :format :json,
@@ -1888,7 +1888,7 @@
              :golden-path
              "data/fixtures/golden/s117-challenge-resolution-dedupe.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s118-withdraw-while-paused",
+#:scenario{:id "s118-withdraw-while-paused",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S118_withdraw-while-paused.json",
              :format :json,
@@ -1902,7 +1902,7 @@
              :golden-path
              "data/fixtures/golden/s118-withdraw-while-paused.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s12-governance-snapshot-isolation",
+#:scenario{:id "s12-governance-snapshot-isolation",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S12_governance-snapshot-isolation.json",
              :format :json,
@@ -1919,7 +1919,7 @@
              :golden-path
              "data/fixtures/golden/s12-governance-snapshot-isolation.report.edn",
              :expected-outcome :invalid}
-  #:scenario{:id "s120-over-slash-vulnerability",
+#:scenario{:id "s120-over-slash-vulnerability",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S120_over-slash-vulnerability.json",
              :format :json,
@@ -1933,7 +1933,7 @@
              :golden-path
              "data/fixtures/golden/s120-over-slash-vulnerability.report.edn",
              :expected-outcome :invalid}
-  #:scenario{:id "s12a-snapshot-isolation-fee-zero",
+#:scenario{:id "s12a-snapshot-isolation-fee-zero",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/s12a_snapshot_isolation_fee_zero.json",
              :format :json,
@@ -1949,7 +1949,7 @@
              :golden-path
              "data/fixtures/golden/s12a-snapshot-isolation-fee-zero.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s12b-snapshot-isolation-fee-500",
+#:scenario{:id "s12b-snapshot-isolation-fee-500",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/s12b_snapshot_isolation_fee_500.json",
              :format :json,
@@ -1965,7 +1965,7 @@
              :golden-path
              "data/fixtures/golden/s12b-snapshot-isolation-fee-500.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s13-pending-settlement-refund",
+#:scenario{:id "s13-pending-settlement-refund",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S13_pending-settlement-refund.json",
              :format :json,
@@ -1979,7 +1979,7 @@
              :golden-path
              "data/fixtures/golden/s13-pending-settlement-refund.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s14-dr3-module-authorized",
+#:scenario{:id "s14-dr3-module-authorized",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S14_dr3-module-authorized.json",
              :format :json,
@@ -1993,7 +1993,7 @@
              :golden-path
              "data/fixtures/golden/s14-dr3-module-authorized.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s15-dr3-module-unauthorized-rejected",
+#:scenario{:id "s15-dr3-module-unauthorized-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S15_dr3-module-unauthorized-rejected.json",
@@ -2011,7 +2011,7 @@
              :golden-path
              "data/fixtures/golden/s15-dr3-module-unauthorized-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s16-ieo-create-release",
+#:scenario{:id "s16-ieo-create-release",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S16_ieo-create-release.json",
              :format :json,
@@ -2025,7 +2025,7 @@
              :golden-path
              "data/fixtures/golden/s16-ieo-create-release.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s17-ieo-dispute-no-resolver-timeout",
+#:scenario{:id "s17-ieo-dispute-no-resolver-timeout",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S17_ieo-dispute-no-resolver-timeout.json",
@@ -2043,7 +2043,7 @@
              :golden-path
              "data/fixtures/golden/s17-ieo-dispute-no-resolver-timeout.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s18-dr3-kleros-l0-resolves",
+#:scenario{:id "s18-dr3-kleros-l0-resolves",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S18_dr3-kleros-l0-resolves.json",
              :format :json,
@@ -2057,7 +2057,7 @@
              :golden-path
              "data/fixtures/golden/s18-dr3-kleros-l0-resolves.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s180",
+#:scenario{:id "s180",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S180.json",
              :format :json,
@@ -2067,7 +2067,7 @@
               {:path "data/fixtures/scenarios/S180.json", :format :json}],
              :golden-path "data/fixtures/golden/s180.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s181-refund-release-refund-chain",
+#:scenario{:id "s181-refund-release-refund-chain",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S181_refund-release-refund-chain.json",
              :format :json,
@@ -2083,7 +2083,7 @@
              :golden-path
              "data/fixtures/golden/s181-refund-release-refund-chain.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s182-fraud-slash-reversal",
+#:scenario{:id "s182-fraud-slash-reversal",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S182_fraud-slash-reversal.json",
              :format :json,
@@ -2097,7 +2097,7 @@
              :golden-path
              "data/fixtures/golden/s182-fraud-slash-reversal.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s19-dr3-kleros-escalation-rejected-l0-resolves",
+#:scenario{:id "s19-dr3-kleros-escalation-rejected-l0-resolves",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S19_dr3-kleros-escalation-rejected-l0-resolves.json",
@@ -2115,7 +2115,7 @@
              :golden-path
              "data/fixtures/golden/s19-dr3-kleros-escalation-rejected-l0-resolves.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s20-dr3-kleros-max-escalation-guard.report.edn",
              :id "s20-dr3-kleros-max-escalation-guard",
              :files
@@ -2140,7 +2140,7 @@
              :protocol "sew-v1",
              :suite-id "reference-validation-v1",
              :classification :escalation-robust}
-  #:scenario{:id "s21-dr3-kleros-pending-cleared-on-escalation",
+#:scenario{:id "s21-dr3-kleros-pending-cleared-on-escalation",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S21_dr3-kleros-pending-cleared-on-escalation.json",
@@ -2158,7 +2158,7 @@
              :golden-path
              "data/fixtures/golden/s21-dr3-kleros-pending-cleared-on-escalation.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s22-status-leak-agree-cancel-over-dispute",
+#:scenario{:id "s22-status-leak-agree-cancel-over-dispute",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S22_status-leak-agree-cancel-over-dispute.json",
@@ -2176,7 +2176,7 @@
              :golden-path
              "data/fixtures/golden/s22-status-leak-agree-cancel-over-dispute.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s23-preemptive-escalation-blocked",
+#:scenario{:id "s23-preemptive-escalation-blocked",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S23_preemptive-escalation-blocked.json",
              :format :json,
@@ -2193,7 +2193,7 @@
              :golden-path
              "data/fixtures/golden/s23-preemptive-escalation-blocked.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s24-resolver-stake-depletion-cascade",
+#:scenario{:id "s24-resolver-stake-depletion-cascade",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S24_resolver-stake-depletion-cascade.json",
@@ -2211,7 +2211,7 @@
              :golden-path
              "data/fixtures/golden/s24-resolver-stake-depletion-cascade.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s25-profit-maximizer-slash-lifecycle.report.edn",
              :id "s25-profit-maximizer-slash-lifecycle",
              :files
@@ -2236,7 +2236,7 @@
              :protocol "sew-v1",
              :suite-id "reference-validation-v1",
              :classification :bounded-counterfactual}
-  #:scenario{:id "s26-forking-strategist-l1-reversal",
+#:scenario{:id "s26-forking-strategist-l1-reversal",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S26_forking-strategist-l1-reversal.json",
              :format :json,
@@ -2253,7 +2253,7 @@
              :golden-path
              "data/fixtures/golden/s26-forking-strategist-l1-reversal.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s27-forking-strategist-l2-fork",
+#:scenario{:id "s27-forking-strategist-l2-fork",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S27_forking-strategist-l2-fork.json",
              :format :json,
@@ -2269,7 +2269,7 @@
              :golden-path
              "data/fixtures/golden/s27-forking-strategist-l2-fork.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s28-forking-strategist-late-escalation-rejected",
+#:scenario{:id "s28-forking-strategist-late-escalation-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S28_forking-strategist-late-escalation-rejected.json",
@@ -2287,7 +2287,7 @@
              :golden-path
              "data/fixtures/golden/s28-forking-strategist-late-escalation-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s29-forking-strategist-seller-escalates",
+#:scenario{:id "s29-forking-strategist-seller-escalates",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S29_forking-strategist-seller-escalates.json",
@@ -2305,7 +2305,7 @@
              :golden-path
              "data/fixtures/golden/s29-forking-strategist-seller-escalates.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s30-forking-strategist-double-loss",
+#:scenario{:id "s30-forking-strategist-double-loss",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S30_forking-strategist-double-loss.json",
              :format :json,
@@ -2322,7 +2322,7 @@
              :golden-path
              "data/fixtures/golden/s30-forking-strategist-double-loss.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s31-forking-strategist-all-levels-confirm",
+#:scenario{:id "s31-forking-strategist-all-levels-confirm",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S31_forking-strategist-all-levels-confirm.json",
@@ -2340,7 +2340,7 @@
              :golden-path
              "data/fixtures/golden/s31-forking-strategist-all-levels-confirm.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id
+#:scenario{:id
              "s32-forking-strategist-premature-settlement-rejected",
              :protocol "sew-v1",
              :path
@@ -2359,7 +2359,7 @@
              :golden-path
              "data/fixtures/golden/s32-forking-strategist-premature-settlement-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s33-forking-strategist-two-escrow-fork-isolation",
+#:scenario{:id "s33-forking-strategist-two-escrow-fork-isolation",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S33_forking-strategist-two-escrow-fork-isolation.json",
@@ -2377,7 +2377,7 @@
              :golden-path
              "data/fixtures/golden/s33-forking-strategist-two-escrow-fork-isolation.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s34-pending-settlement-races-fraud-slash",
+#:scenario{:id "s34-pending-settlement-races-fraud-slash",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S34_pending-settlement-races-fraud-slash.json",
@@ -2395,7 +2395,7 @@
              :golden-path
              "data/fixtures/golden/s34-pending-settlement-races-fraud-slash.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s34-profit-maximizer-unchallenged-slash",
+#:scenario{:id "s34-profit-maximizer-unchallenged-slash",
              :protocol "sew-v1",
              :path
              "evaluation/scenarios/edn/S34_profit-maximizer-unchallenged-slash.edn",
@@ -2408,7 +2408,7 @@
                "evaluation/scenarios/edn/S34_profit-maximizer-unchallenged-slash.edn",
                :format :edn}],
              :purpose "adversarial-robustness"}
-  #:scenario{:id "s35-profit-maximizer-governance-wins-appeal",
+#:scenario{:id "s35-profit-maximizer-governance-wins-appeal",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S35_profit-maximizer-governance-wins-appeal.json",
@@ -2426,7 +2426,7 @@
              :golden-path
              "data/fixtures/golden/s35-profit-maximizer-governance-wins-appeal.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s36-profit-maximizer-pre-window-execute-rejected",
+#:scenario{:id "s36-profit-maximizer-pre-window-execute-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S36_profit-maximizer-pre-window-execute-rejected.json",
@@ -2444,7 +2444,7 @@
              :golden-path
              "data/fixtures/golden/s36-profit-maximizer-pre-window-execute-rejected.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s37-profit-maximizer-two-resolver-split-outcomes",
+#:scenario{:id "s37-profit-maximizer-two-resolver-split-outcomes",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S37_profit-maximizer-two-resolver-split-outcomes.json",
@@ -2462,7 +2462,7 @@
              :golden-path
              "data/fixtures/golden/s37-profit-maximizer-two-resolver-split-outcomes.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s38-dr3-bond-mix-valid",
+#:scenario{:id "s38-dr3-bond-mix-valid",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S38_dr3-bond-mix-valid.json",
              :format :json,
@@ -2476,7 +2476,7 @@
              :golden-path
              "data/fixtures/golden/s38-dr3-bond-mix-valid.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s39-dr3-senior-coverage-delegation",
+#:scenario{:id "s39-dr3-senior-coverage-delegation",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S39_dr3-senior-coverage-delegation.json",
              :format :json,
@@ -2493,7 +2493,7 @@
              :golden-path
              "data/fixtures/golden/s39-dr3-senior-coverage-delegation.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s40-dr3-freeze-post-slash",
+#:scenario{:id "s40-dr3-freeze-post-slash",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S40_dr3-freeze-post-slash.json",
              :format :json,
@@ -2507,7 +2507,7 @@
              :golden-path
              "data/fixtures/golden/s40-dr3-freeze-post-slash.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s41-dr3-reversal-slash-disabled",
+#:scenario{:id "s41-dr3-reversal-slash-disabled",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S41_dr3-reversal-slash-disabled.json",
              :format :json,
@@ -2523,7 +2523,7 @@
              :golden-path
              "data/fixtures/golden/s41-dr3-reversal-slash-disabled.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s42-resolver-buyer-bribery-loop",
+#:scenario{:id "s42-resolver-buyer-bribery-loop",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S42_resolver-buyer-bribery-loop.json",
              :format :json,
@@ -2539,7 +2539,7 @@
              :golden-path
              "data/fixtures/golden/s42-resolver-buyer-bribery-loop.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s43-auth-rejected-then-authorized-recovery",
+#:scenario{:id "s43-auth-rejected-then-authorized-recovery",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s43_auth_rejected_then_authorized_recovery.json",
@@ -2557,7 +2557,7 @@
              :golden-path
              "data/fixtures/golden/s43-auth-rejected-then-authorized-recovery.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s43-dr3-kleros-reversal-slash",
+#:scenario{:id "s43-dr3-kleros-reversal-slash",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S43_dr3-kleros-reversal-slash.json",
              :format :json,
@@ -2571,7 +2571,7 @@
              :golden-path
              "data/fixtures/golden/s43-dr3-kleros-reversal-slash.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s44-escalation-tier-mismatch-rejected",
+#:scenario{:id "s44-escalation-tier-mismatch-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s44_escalation_tier_mismatch_rejected.json",
@@ -2589,7 +2589,7 @@
              :golden-path
              "data/fixtures/golden/s44-escalation-tier-mismatch-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s45-stale-module-snapshot-rejects-legacy-resolver",
+#:scenario{:id "s45-stale-module-snapshot-rejects-legacy-resolver",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s45_stale_module_snapshot_rejects_legacy_resolver.json",
@@ -2607,7 +2607,7 @@
              :golden-path
              "data/fixtures/golden/s45-stale-module-snapshot-rejects-legacy-resolver.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s46-reorg-idempotence",
+#:scenario{:id "s46-reorg-idempotence",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S46_reorg-idempotence.json",
              :format :json,
@@ -2621,7 +2621,7 @@
              :golden-path
              "data/fixtures/golden/s46-reorg-idempotence.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s46a-settlement-before-escalation-window-edge",
+#:scenario{:id "s46a-settlement-before-escalation-window-edge",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s46a_settlement_before_escalation_window_edge.json",
@@ -2639,7 +2639,7 @@
              :golden-path
              "data/fixtures/golden/s46a-settlement-before-escalation-window-edge.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s46b-escalation-before-settlement-window-edge",
+#:scenario{:id "s46b-escalation-before-settlement-window-edge",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s46b_escalation_before_settlement_window_edge.json",
@@ -2657,7 +2657,7 @@
              :golden-path
              "data/fixtures/golden/s46b-escalation-before-settlement-window-edge.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s47a-appeal-window-last-second-settlement",
+#:scenario{:id "s47a-appeal-window-last-second-settlement",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s47a_appeal_window_last_second_settlement.json",
@@ -2675,7 +2675,7 @@
              :golden-path
              "data/fixtures/golden/s47a-appeal-window-last-second-settlement.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s47b-appeal-window-plus-one-rejected",
+#:scenario{:id "s47b-appeal-window-plus-one-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s47b_appeal_window_plus_one_rejected.json",
@@ -2693,7 +2693,7 @@
              :golden-path
              "data/fixtures/golden/s47b-appeal-window-plus-one-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s48-max-escalation-exact-boundary",
+#:scenario{:id "s48-max-escalation-exact-boundary",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/s48_max_escalation_exact_boundary.json",
              :format :json,
@@ -2710,7 +2710,7 @@
              :golden-path
              "data/fixtures/golden/s48-max-escalation-exact-boundary.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s49-max-escalation-plus-one-rejected",
+#:scenario{:id "s49-max-escalation-plus-one-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s49_max_escalation_plus_one_rejected.json",
@@ -2728,7 +2728,7 @@
              :golden-path
              "data/fixtures/golden/s49-max-escalation-plus-one-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s50-multi-hop-pending-cleared-every-hop",
+#:scenario{:id "s50-multi-hop-pending-cleared-every-hop",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s50_multi_hop_pending_cleared_every_hop.json",
@@ -2746,7 +2746,7 @@
              :golden-path
              "data/fixtures/golden/s50-multi-hop-pending-cleared-every-hop.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s51-held-delta-monotonic-under-resolution",
+#:scenario{:id "s51-held-delta-monotonic-under-resolution",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s51_held_delta_monotonic_under_resolution.json",
@@ -2764,7 +2764,7 @@
              :golden-path
              "data/fixtures/golden/s51-held-delta-monotonic-under-resolution.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s52-fee-delta-monotonic-under-fot",
+#:scenario{:id "s52-fee-delta-monotonic-under-fot",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/s52_fee_delta_monotonic_under_fot.json",
              :format :json,
@@ -2781,7 +2781,7 @@
              :golden-path
              "data/fixtures/golden/s52-fee-delta-monotonic-under-fot.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s53-pending-create-clear-balance-consistency",
+#:scenario{:id "s53-pending-create-clear-balance-consistency",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/s53_pending_create_clear_balance_consistency.json",
@@ -2799,7 +2799,7 @@
              :golden-path
              "data/fixtures/golden/s53-pending-create-clear-balance-consistency.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s54-alias-poisoning-noncanonical-id-rejected",
+#:scenario{:id "s54-alias-poisoning-noncanonical-id-rejected",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S54_alias-poisoning-noncanonical-id-rejected.json",
@@ -2817,7 +2817,7 @@
              :golden-path
              "data/fixtures/golden/s54-alias-poisoning-noncanonical-id-rejected.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s55-alias-rebinding-after-create-blocked",
+#:scenario{:id "s55-alias-rebinding-after-create-blocked",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S55_alias-rebinding-after-create-blocked.json",
@@ -2835,7 +2835,7 @@
              :golden-path
              "data/fixtures/golden/s55-alias-rebinding-after-create-blocked.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s56-same-block-dual-resolution-order-invariant.report.edn",
              :id "s56-same-block-dual-resolution-order-invariant",
              :files
@@ -2860,7 +2860,7 @@
              :protocol "sew-v1",
              :suite-id "sew-domain-reference-v1",
              :classification :safety-critical}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s57-pending-settlement-expiry-boundary-1s.report.edn",
              :id "s57-pending-settlement-expiry-boundary-1s",
              :files
@@ -2885,7 +2885,7 @@
              :protocol "sew-v1",
              :suite-id "sew-domain-reference-v1",
              :classification :boundary-safety}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s58-escalation-after-terminal-hard-reject.report.edn",
              :id "s58-escalation-after-terminal-hard-reject",
              :files
@@ -2909,7 +2909,7 @@
              :protocol "sew-v1",
              :suite-id "sew-domain-reference-v1",
              :classification :safety-critical}
-  #:scenario{:id "s59-fot-rounding-multi-hop-conservation",
+#:scenario{:id "s59-fot-rounding-multi-hop-conservation",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S59_fot-rounding-multi-hop-conservation.json",
@@ -2927,7 +2927,7 @@
              :golden-path
              "data/fixtures/golden/s59-fot-rounding-multi-hop-conservation.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s60-partial-withdraw-then-slash-ordering.report.edn",
              :id "s60-partial-withdraw-then-slash-ordering",
              :files
@@ -2952,7 +2952,7 @@
              :protocol "sew-v1",
              :suite-id "reference-validation-v1",
              :classification :liability-guarded}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s61-governance-snapshot-mid-dispute-immutability.report.edn",
              :id "s61-governance-snapshot-mid-dispute-immutability",
              :files
@@ -2978,7 +2978,7 @@
              :protocol "sew-v1",
              :suite-id "reference-validation-v1",
              :classification :regression-protected}
-  #:scenario{:id "s62-cross-token-fee-on-transfer-under-dispute-load",
+#:scenario{:id "s62-cross-token-fee-on-transfer-under-dispute-load",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S62_cross-token-fee-on-transfer-under-dispute-load.json",
@@ -2996,7 +2996,7 @@
              :golden-path
              "data/fixtures/golden/s62-cross-token-fee-on-transfer-under-dispute-load.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s62-cross-token-isolation-under-dispute-load",
+#:scenario{:id "s62-cross-token-isolation-under-dispute-load",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S62_cross-token-isolation-under-dispute-load.json",
@@ -3014,7 +3014,7 @@
              :golden-path
              "data/fixtures/golden/s62-cross-token-isolation-under-dispute-load.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id
+#:scenario{:id
              "s62-cross-token-parallel-appeal-depths-under-dispute-load",
              :protocol "sew-v1",
              :path
@@ -3033,7 +3033,7 @@
              :golden-path
              "data/fixtures/golden/s62-cross-token-parallel-appeal-depths-under-dispute-load.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s62-load-gradual-fallback",
+#:scenario{:id "s62-load-gradual-fallback",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S62_load-gradual-fallback.json",
              :format :json,
@@ -3047,7 +3047,7 @@
              :golden-path
              "data/fixtures/golden/s62-load-gradual-fallback.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s62-mass-appeal-thresholds",
+#:scenario{:id "s62-mass-appeal-thresholds",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S62_mass-appeal-thresholds.json",
              :format :json,
@@ -3061,7 +3061,7 @@
              :golden-path
              "data/fixtures/golden/s62-mass-appeal-thresholds.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s62-resolver-capacity-concurrent-dispute-load",
+#:scenario{:id "s62-resolver-capacity-concurrent-dispute-load",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S62_resolver-capacity-concurrent-dispute-load.json",
@@ -3079,7 +3079,7 @@
              :golden-path
              "data/fixtures/golden/s62-resolver-capacity-concurrent-dispute-load.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s62-resolver-throughput-exhaustion.report.edn",
              :id "s62-resolver-throughput-exhaustion",
              :files
@@ -3103,7 +3103,7 @@
              :protocol "sew-v1",
              :suite-id "reference-validation-v1",
              :classification :capacity-bounded}
-  #:scenario{:id "s62-watchdog-rate-limit",
+#:scenario{:id "s62-watchdog-rate-limit",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S62_watchdog-rate-limit.json",
              :format :json,
@@ -3117,7 +3117,7 @@
              :golden-path
              "data/fixtures/golden/s62-watchdog-rate-limit.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s63-replay-idempotence-same-trace-double-run",
+#:scenario{:id "s63-replay-idempotence-same-trace-double-run",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S63_replay-idempotence-same-trace-double-run.json",
@@ -3135,7 +3135,7 @@
              :golden-path
              "data/fixtures/golden/s63-replay-idempotence-same-trace-double-run.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s64-force-refund-then-illegal-release-attempt.report.edn",
              :id "s64-force-refund-then-illegal-release-attempt",
              :files
@@ -3162,7 +3162,7 @@
              :protocol "sew-v1",
              :suite-id "sew-domain-reference-v1",
              :classification :safety-critical}
-  #:scenario{:id "s64-replay-event-id-dedupe",
+#:scenario{:id "s64-replay-event-id-dedupe",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S64_replay-event-id-dedupe.json",
              :format :json,
@@ -3176,7 +3176,7 @@
              :golden-path
              "data/fixtures/golden/s64-replay-event-id-dedupe.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s65-escalation-supersedes-old-pending-then-old-path-attempt.report.edn",
              :id
              "s65-escalation-supersedes-old-pending-then-old-path-attempt",
@@ -3204,7 +3204,7 @@
              :protocol "sew-v1",
              :suite-id "sew-domain-reference-v1",
              :classification :safety-critical}
-  #:scenario{:id "s65-spe-fork-event-id-inheritance",
+#:scenario{:id "s65-spe-fork-event-id-inheritance",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S65_spe-fork-event-id-inheritance.json",
              :format :json,
@@ -3221,7 +3221,7 @@
              :golden-path
              "data/fixtures/golden/s65-spe-fork-event-id-inheritance.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s66-cooldown-boundary-reorg",
+#:scenario{:id "s66-cooldown-boundary-reorg",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S66_cooldown-boundary-reorg.json",
              :format :json,
@@ -3235,7 +3235,7 @@
              :golden-path
              "data/fixtures/golden/s66-cooldown-boundary-reorg.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s67-reentrancy-callback",
+#:scenario{:id "s67-reentrancy-callback",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S67_reentrancy-callback.json",
              :format :json,
@@ -3249,7 +3249,7 @@
              :golden-path
              "data/fixtures/golden/s67-reentrancy-callback.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s68-yield-aave-long-horizon-10y-monthly-accrual.report.edn",
              :id "s68-yield-aave-long-horizon-10y-monthly-accrual",
              :files
@@ -3277,7 +3277,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s69-yield-fixed-long-horizon-10y-quarterly-accrual.report.edn",
              :id "s69-yield-fixed-long-horizon-10y-quarterly-accrual",
              :files
@@ -3303,7 +3303,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s73-yield-rounding-drift-repeated-small-accruals.report.edn",
              :id "s73-yield-rounding-drift-repeated-small-accruals",
              :files
@@ -3331,7 +3331,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:id "s74-appeal-deadline-boundary",
+#:scenario{:id "s74-appeal-deadline-boundary",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S74_appeal-deadline-boundary.json",
              :format :json,
@@ -3345,7 +3345,7 @@
              :golden-path
              "data/fixtures/golden/s74-appeal-deadline-boundary.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s75-auto-release-vs-dispute-race",
+#:scenario{:id "s75-auto-release-vs-dispute-race",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S75_auto-release-vs-dispute-race.json",
              :format :json,
@@ -3361,7 +3361,7 @@
              :golden-path
              "data/fixtures/golden/s75-auto-release-vs-dispute-race.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s76-sponsored-appeal-third-party-funding",
+#:scenario{:id "s76-sponsored-appeal-third-party-funding",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S76_sponsored-appeal-third-party-funding.json",
@@ -3379,7 +3379,7 @@
              :golden-path
              "data/fixtures/golden/s76-sponsored-appeal-third-party-funding.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id
+#:scenario{:id
              "s77-appeal-window-challenge-clears-pending-without-next-resolver",
              :protocol "sew-v1",
              :path
@@ -3398,7 +3398,7 @@
              :golden-path
              "data/fixtures/golden/s77-appeal-window-challenge-clears-pending-without-next-resolver.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s78-yield-aave-partial-liquidity-release.report.edn",
              :id "s78-yield-aave-partial-liquidity-release",
              :files
@@ -3426,7 +3426,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:id "s78-yield-negative-yield-release-path",
+#:scenario{:id "s78-yield-negative-yield-release-path",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S78_yield-negative-yield-release-path.json",
@@ -3444,7 +3444,7 @@
              :golden-path
              "data/fixtures/golden/s78-yield-negative-yield-release-path.report.edn",
              :expected-outcome :fail}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s79-yield-aave-partial-liquidity-dispute-resolution.report.edn",
              :id "s79-yield-aave-partial-liquidity-dispute-resolution",
              :files
@@ -3473,7 +3473,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:id "s79-yield-negative-yield-dispute-refund-path",
+#:scenario{:id "s79-yield-negative-yield-dispute-refund-path",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S79_yield-negative-yield-dispute-refund-path.json",
@@ -3491,7 +3491,7 @@
              :golden-path
              "data/fixtures/golden/s79-yield-negative-yield-dispute-refund-path.report.edn",
              :expected-outcome :fail}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s80-yield-aave-partial-liquidity-governance-disable-post-create.report.edn",
              :id
              "s80-yield-aave-partial-liquidity-governance-disable-post-create",
@@ -3521,7 +3521,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s80-yield-mostly-liquid-partial-liquidity.report.edn",
              :id "s80-yield-mostly-liquid-partial-liquidity",
              :files
@@ -3547,7 +3547,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:id "s81-escrow-yield-may-be-partially-deferred",
+#:scenario{:id "s81-escrow-yield-may-be-partially-deferred",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S81_escrow-yield-may-be-partially-deferred.json",
@@ -3565,7 +3565,7 @@
              :golden-path
              "data/fixtures/golden/s81-escrow-yield-may-be-partially-deferred.report.edn",
              :expected-outcome :fail}
-  #:scenario{:id "s82-shortfall-recovery-cycle",
+#:scenario{:id "s82-shortfall-recovery-cycle",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S82_shortfall-recovery-cycle.json",
              :format :json,
@@ -3579,7 +3579,7 @@
              :golden-path
              "data/fixtures/golden/s82-shortfall-recovery-cycle.report.edn",
              :expected-outcome :pass}
-  #:scenario{:id "s83-terminal-conflict-race",
+#:scenario{:id "s83-terminal-conflict-race",
              :protocol "sew-v1",
              :path "data/fixtures/scenarios/S83_terminal-conflict-race.json",
              :format :json,
@@ -3593,7 +3593,7 @@
              :golden-path
              "data/fixtures/golden/s83-terminal-conflict-race.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s83-yield-accrual-reorg-race.report.edn",
              :id "s83-yield-accrual-reorg-race",
              :files
@@ -3617,7 +3617,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s84-yield-protocol-fee-mid-accrual.report.edn",
              :id "s84-yield-protocol-fee-mid-accrual",
              :files
@@ -3642,7 +3642,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s85-fot-token-yield-accrual.report.edn",
              :id "s85-fot-token-yield-accrual",
              :files
@@ -3666,7 +3666,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:id "s86-escalation-timed-fallback-settlement",
+#:scenario{:id "s86-escalation-timed-fallback-settlement",
              :protocol "sew-v1",
              :path
              "data/fixtures/scenarios/S86_escalation-timed-fallback-settlement.json",
@@ -3684,7 +3684,7 @@
              :golden-path
              "data/fixtures/golden/s86-escalation-timed-fallback-settlement.report.edn",
              :expected-outcome :pass}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s87-resolver-frozen-while-yield-due.report.edn",
              :id "s87-resolver-frozen-while-yield-due",
              :files
@@ -3712,7 +3712,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:golden-path
+#:scenario{:golden-path
              "data/fixtures/golden/s88-yield-accrual-efficiency.report.edn",
              :id "s88-yield-accrual-efficiency",
              :files
@@ -3736,7 +3736,7 @@
              :protocol "sew-v1",
              :suite-id "yield-reference-v1",
              :classification :economic-baseline}
-  #:scenario{:id "same-block-ordering-v1",
+#:scenario{:id "same-block-ordering-v1",
              :protocol "sew-v1",
              :path
              "evaluation/suites/reference-validation-v1/scenarios/005-same-block-ordering.edn",
@@ -3744,222 +3744,4 @@
              :files
              [{:path
                "evaluation/suites/reference-validation-v1/scenarios/005-same-block-ordering.edn",
-               :format :edn}]}
-  #:scenario{:id "y01-deposit-accrue-positive",
-             :protocol "yield-v1",
-             :path "data/fixtures/scenarios/yield/Y01_deposit-accrue-positive.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/yield/Y01_deposit-accrue-positive.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/yield/Y01_deposit-accrue-positive.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/yield/Y01_deposit-accrue-positive.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y01-deposit-accrue-positive.golden.edn",
-             :expected-outcome :fail}
-  #:scenario{:golden-path
-             "data/fixtures/golden/y01-vault-shared-liquidity.report.edn",
-             :id "y01-vault-shared-liquidity",
-             :files
-             [{:path "evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn",
-               :format :edn}
-              {:path "evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn",
-               :format :edn}
-              {:path "data/fixtures/scenarios/Y01_vault-shared-liquidity.json",
-               :format :json}],
-             :invariants
-             ["yield-position-consistency" "yield-value-conservation"],
-             :threat "Vault liquidity shortfall",
-             :claim
-             "Shared vault liquidity covers simultaneous withdrawals with correct principal tracking.",
-             :path "data/fixtures/scenarios/Y01_vault-shared-liquidity.json",
-             :format :json,
-             :expected-outcome :fail,
-             :claim-id :shared-liquidity-covers-withdrawals,
-             :protocol "sew-v1",
-             :suite-id "yield-reference-v1",
-             :classification :economic-baseline}
-  #:scenario{:id "y02-negative-yield-mtm",
-             :protocol "yield-v1",
-             :path "data/fixtures/scenarios/yield/Y02_negative-yield-mtm.json",
-             :format :json,
-             :files
-             [{:path "evaluation/scenarios/edn/yield/Y02_negative-yield-mtm.edn",
-               :format :edn}
-              {:path "evaluation/scenarios/edn/yield/Y02_negative-yield-mtm.edn",
-               :format :edn}
-              {:path "data/fixtures/scenarios/yield/Y02_negative-yield-mtm.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y02-negative-yield-mtm.golden.edn",
-             :expected-outcome :fail}
-  #:scenario{:id "y02-vault-shortfall-partial-withdraw",
-             :protocol "sew-v1",
-             :path
-             "data/fixtures/scenarios/Y02_vault-shortfall-partial-withdraw.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/Y02_vault-shortfall-partial-withdraw.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/Y02_vault-shortfall-partial-withdraw.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/Y02_vault-shortfall-partial-withdraw.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y02-vault-shortfall-partial-withdraw.report.edn",
-             :expected-outcome :fail}
-  #:scenario{:id "y03-partial-liquidity-shortfall-affected",
-             :protocol "yield-v1",
-             :path
-             "data/fixtures/scenarios/yield/Y03_partial-liquidity-shortfall-affected.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/yield/Y03_partial-liquidity-shortfall-affected.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/yield/Y03_partial-liquidity-shortfall-affected.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/yield/Y03_partial-liquidity-shortfall-affected.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y03-partial-liquidity-shortfall-affected.golden.edn",
-             :expected-outcome :fail}
-  #:scenario{:id "y03-vault-risk-override-schedule-shadowing",
-             :protocol "sew-v1",
-             :path
-             "data/fixtures/scenarios/Y03_vault-risk-override-schedule-shadowing.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/Y03_vault-risk-override-schedule-shadowing.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/Y03_vault-risk-override-schedule-shadowing.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/Y03_vault-risk-override-schedule-shadowing.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y03-vault-risk-override-schedule-shadowing.report.edn",
-             :expected-outcome :fail}
-  #:scenario{:id "y04-liquidity-shortfall-withdraw",
-             :protocol "yield-v1",
-             :path
-             "data/fixtures/scenarios/yield/Y04_liquidity-shortfall-withdraw.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/yield/Y04_liquidity-shortfall-withdraw.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/yield/Y04_liquidity-shortfall-withdraw.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/yield/Y04_liquidity-shortfall-withdraw.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y04-liquidity-shortfall-withdraw.golden.edn",
-             :expected-outcome :fail}
-  #:scenario{:id "y04-vault-recovery-claim-deferred",
-             :protocol "sew-v1",
-             :path "data/fixtures/scenarios/Y04_vault-recovery-claim-deferred.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/Y04_vault-recovery-claim-deferred.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/Y04_vault-recovery-claim-deferred.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/Y04_vault-recovery-claim-deferred.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y04-vault-recovery-claim-deferred.report.edn",
-             :expected-outcome :fail}
-  #:scenario{:golden-path
-             "data/fixtures/golden/y05-auto-generated-shortfall.report.edn",
-             :id "y05-auto-generated-shortfall",
-             :files
-             [{:path "evaluation/scenarios/edn/Y05_auto-generated-shortfall.edn",
-               :format :edn}
-              {:path "evaluation/scenarios/edn/Y05_auto-generated-shortfall.edn",
-               :format :edn}
-              {:path "data/fixtures/scenarios/Y05_auto-generated-shortfall.json",
-               :format :json}],
-             :invariants
-             ["yield-shortfall-splits" "yield-deferred-reclaim"],
-             :threat "Shortfall tracking accuracy",
-             :claim
-             "Auto-generated shortfall records deferred recovery correctly.",
-             :path "data/fixtures/scenarios/Y05_auto-generated-shortfall.json",
-             :format :json,
-             :expected-outcome :fail,
-             :claim-id :shortfall-auto-generated-correctly,
-             :protocol "sew-v1",
-             :suite-id "yield-reference-v1",
-             :classification :economic-baseline}
-  #:scenario{:id "y05-shortfall-affected-recovery",
-             :protocol "yield-v1",
-             :path
-             "data/fixtures/scenarios/yield/Y05_shortfall-affected-recovery.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/yield/Y05_shortfall-affected-recovery.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/yield/Y05_shortfall-affected-recovery.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/yield/Y05_shortfall-affected-recovery.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y05-shortfall-affected-recovery.golden.edn",
-             :expected-outcome :fail}
-  #:scenario{:id "y06-liquidity-shortage-deposit-blocked",
-             :protocol "yield-v1",
-             :path
-             "data/fixtures/scenarios/yield/Y06_liquidity-shortage-deposit-blocked.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/yield/Y06_liquidity-shortage-deposit-blocked.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/yield/Y06_liquidity-shortage-deposit-blocked.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/yield/Y06_liquidity-shortage-deposit-blocked.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y06-liquidity-shortage-deposit-blocked.golden.edn",
-             :expected-outcome :fail}
-  #:scenario{:id "y07-monthly-accrual-one-year",
-             :protocol "yield-v1",
-             :path "data/fixtures/scenarios/yield/Y07_monthly-accrual-one-year.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/yield/Y07_monthly-accrual-one-year.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/yield/Y07_monthly-accrual-one-year.edn",
-               :format :edn}
-              {:path
-               "data/fixtures/scenarios/yield/Y07_monthly-accrual-one-year.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y07-monthly-accrual-one-year.golden.edn",
-             :expected-outcome :fail}
-  ]}
+               :format :edn}]}]}
