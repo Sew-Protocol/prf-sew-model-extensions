@@ -6,8 +6,9 @@ projection and trace-export implementations needed by the Sew scenarios.
 
 The runtime pins PRF core, the Sew model, and yield integration to immutable
 Git revisions. A clean `clojure -Srepro -P` resolves the published dependency
-revisions. This package owns the Sew protocol scenario catalog and scenario
-inputs under `resources/evaluation/scenarios`, as well as the canonical
+revisions. This package owns the Sew protocol scenario catalog at
+`resources/sew/scenarios/catalog.edn` and scenario inputs under
+`resources/evaluation/scenarios`, as well as the canonical
 qualification suite under `qualification/sew-domain-reference-v1`.
 
 The five domain-reference scenario inputs remain under `resources/scenarios/edn`
