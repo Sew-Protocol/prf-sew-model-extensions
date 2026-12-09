@@ -15,7 +15,9 @@ pro-rata-application profiles. The local `workspaces/sew` overlay remains as
 development/test scaffolding. The five Sew scenario inputs and expected
 outputs are consumed from package resources and the canonical qualification
 suite. The PRF runner and its claims registry remain local because they include
-Force Authorization claims.
+Force Authorization claims. Sew protocol scenario sources and catalog records
+are packaged by `extensions/sew-reference-validation`; PRF retains logical
+suite references and loads those resources through the selected Sew package.
 
 PRF path checks, package/profile boundary checks, the focused package suite
 (735 tests / 2,460 assertions), and the extraction integration suites passed.
@@ -133,7 +135,7 @@ and illustrative inputs. It records the remaining PRF ownership boundaries.
 | `config/defaults.edn` asset decimals | The current PRF source contains `:yield/default-asset-decimals 18`. It supplies generic token-decimal metadata, but the quantization functions currently ignore that argument and floor to integer base units. It does not presently change numeric results. Keep this generic yield-runtime fallback in PRF; Sew deployments should provide token metadata explicitly when they need a non-default value. |
 | Generic `profiles/pro-rata*.edn` and `pro-rata/portable-contract/` | Remain PRF-owned. The Sew-specific realization is copied under `extensions/sew-pro-rata-application/`; the generic allocation contract and portable profile stay in PRF. |
 | Sew yield and financial lifecycle profiles | The implementations are in `extensions/sew-yield-integration/` and `extensions/sew-financial-lifecycle/`. Their profile descriptors are in the Sew package profile bundle and PRF discovers them from the pinned dependency classpath. |
-| Scenario assumptions and expected results | The five Sew domain-reference scenarios and expected results are in `qualification/sew-domain-reference-v1/`. PRF retains the trace artifacts referenced by its Solidity equivalence manifest. The similarly named economic-assumptions file is under generic `suites/reference-validation-v1`; yield and liquid-lending suites remain PRF-owned. |
+| Scenario assumptions and expected results | Sew protocol scenario definitions and catalog records are under `extensions/sew-reference-validation/resources/evaluation/scenarios/`; domain-reference expected results and suite artifacts are under `qualification/sew-domain-reference-v1/`. PRF retains trace artifacts referenced by its Solidity equivalence manifest. Generic yield-provider workloads and Force Authorization scenarios remain PRF-owned. |
 | Sew sample fixtures | `data/fixtures/protocol/sew.edn` is in `examples/sew-protocol-fixture.edn` as a non-authoritative sample. The aggregate held-credit contract and normative fixture are in `qualification/sew-aggregate-held-credit-v1/`. Their PRF copies have been removed. |
 | Examples and sample claims | The non-authoritative Sew economic assumptions example is now in `examples/economic-assumptions.edn` and has been removed from PRF. Generic pro-rata requests and yield demos remain PRF examples. The `sew-claims.edn` registry remains bundled with PRF's `sew-runner`; its claims have no validation dates, cite scenario files outside the extracted Sew suite, and include force-authorisation claims owned by other work. Do not present it as qualified evidence or move it as part of this extraction. |
 | PRF README economic language | The current README already describes pro-rata parameters as versioned reference-application inputs, not PRF-wide defaults. Keep that distinction when the repository documentation changes. |
