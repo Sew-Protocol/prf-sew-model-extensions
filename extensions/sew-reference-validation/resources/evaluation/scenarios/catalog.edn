@@ -1,7 +1,7 @@
 {:catalog/version 1,
  :catalog/description
  "Unified scenario catalog. One entry per canonical scenario ID, with\n                  cross-references to suite manifests, claims, invariants, golden\n                  reports, and file locations. Generated — do not edit manually.",
-  :catalog/scenario-count 227,
+  :catalog/scenario-count 226,
  :catalog/generated-at "Tue Jun 30 20:52:58 BST 2026",
  :scenarios
  [#:scenario{:id "appeal-failure-cascade-v1",
@@ -3962,19 +3962,4 @@
              :golden-path
              "data/fixtures/golden/y07-monthly-accrual-one-year.golden.edn",
              :expected-outcome :fail}
-  #:scenario{:id "y08-optimal-strategy-load-stress",
-             :protocol "sew-v1",
-             :path "data/fixtures/scenarios/Y08_optimal-strategy-load-stress.json",
-             :format :json,
-             :files
-             [{:path
-               "evaluation/scenarios/edn/Y08_optimal-strategy-load-stress.edn",
-               :format :edn}
-              {:path
-               "evaluation/scenarios/edn/Y08_optimal-strategy-load-stress.edn",
-               :format :edn}
-              {:path "data/fixtures/scenarios/Y08_optimal-strategy-load-stress.json",
-               :format :json}],
-             :golden-path
-             "data/fixtures/golden/y08-optimal-strategy-load-stress.report.edn",
-             :expected-outcome :fail}]}
+  ]}
