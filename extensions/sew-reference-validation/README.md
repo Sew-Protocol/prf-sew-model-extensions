@@ -31,6 +31,21 @@ qualification/sew-domain-reference-v1/scripts/run.sh
 qualification/sew-domain-reference-v1/scripts/verify.sh
 ```
 
+The Sew test runner source and Sew-specific soak/performance tools are also
+owned here. From a PRF checkout, run the soak tools with:
+
+```sh
+bash extensions/sew-reference-validation/tools/soak_sew_parallel.sh
+bash extensions/sew-reference-validation/tools/measure_sew_perf.sh
+```
+
+They use the PRF checkout as their working tree (`PRF_ROOT` may override it).
+
+The Python forensic validator is an optional protocol plugin. To run PRF's
+generic forensic validator with this package's Sew semantics, set
+`PRF_FORENSIC_VALIDATOR_PATH` to `tools/forensic/validate_sew.py` in this
+package checkout before invoking PRF's `forensic:validate` task.
+
 The PRF repository keeps the generic validation harness and catalog entries
 for PRF-owned or generic workloads. Sew scenario definitions and their catalog
 records are maintained here.
