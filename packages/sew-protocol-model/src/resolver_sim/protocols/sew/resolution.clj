@@ -23,6 +23,7 @@
             [resolver-sim.protocols.sew.accounting :as acct]
             [resolver-sim.protocols.sew.held-mutation-admission :as held-admission]
             [resolver-sim.protocols.sew.registry :as reg]
+            [resolver-sim.protocols.sew.staking-adapter :as staking-adapter]
             [resolver-sim.protocols.sew.lifecycle :as lc]
             [resolver-sim.protocols.sew.economics :as sew-econ]
             [resolver-sim.util.attribution :as attr]
@@ -36,6 +37,11 @@
             [resolver-sim.logging :as log]))
 
 (declare finalize handle-reversal-slashing handle-fraud-slashing update-unavailability)
+
+(defn- resolver-assignment-transition [world workflow-id resolver]
+  (staking-adapter/reassign
+   world workflow-id resolver
+   (get-in world [:params :resolver-minimum-stake] 0)))
 
 ;; ── Decision Evidence (Evidence Layer 4) ──────────────────────────────────
 
@@ -129,28 +135,31 @@
                  :new-resolver new-resolver
                  :idempotent? true))
         (let [rotation {:from old-resolver :to new-resolver :at (time-ctx/block-ts world)}
-              world' (-> world
-                         (assoc-in [:escrow-transfers workflow-id :dispute-resolver]
-                                   new-resolver)
-                         (update-in [:escrow-settings workflow-id] dissoc :custom-resolver)
-                         (update-in [:resolver-rotations workflow-id]
-                                    (fnil conj []) rotation)
-                         (t/decrement-resolver-capacity old-resolver)
-                         (t/increment-resolver-capacity new-resolver))]
-          (attr/with-attribution {:subject/type :dispute
-                                  :subject/id workflow-id
-                                  :action/type :resolver/rotate
-                                  :evidence/reason :resolver-rotation}
-            (cap/capture-event-evidence!
-             :resolver-rotation
-             {:rotation/before {:resolver old-resolver}}
-             {:rotation/after {:resolver new-resolver}}
-             {:rotation/workflow-id workflow-id
-              :rotation/from old-resolver
-              :rotation/to new-resolver
-              :rotation/idempotent? false
-              :rotation/at (:at rotation)}))
-          (assoc (t/ok world') :old-resolver old-resolver :new-resolver new-resolver))))))
+              assignment (resolver-assignment-transition world workflow-id new-resolver)]
+          (if-not (:accepted? assignment)
+            (t/fail :insufficient-resolver-stake)
+            (let [world' (-> (:world assignment)
+                             (assoc-in [:escrow-transfers workflow-id :dispute-resolver]
+                                       new-resolver)
+                             (update-in [:escrow-settings workflow-id] dissoc :custom-resolver)
+                             (update-in [:resolver-rotations workflow-id]
+                                        (fnil conj []) rotation)
+                             (t/decrement-resolver-capacity old-resolver)
+                             (t/increment-resolver-capacity new-resolver))]
+              (attr/with-attribution {:subject/type :dispute
+                                      :subject/id workflow-id
+                                      :action/type :resolver/rotate
+                                      :evidence/reason :resolver-rotation}
+                (cap/capture-event-evidence!
+                 :resolver-rotation
+                 {:rotation/before {:resolver old-resolver}}
+                 {:rotation/after {:resolver new-resolver}}
+                 {:rotation/workflow-id workflow-id
+                  :rotation/from old-resolver
+                  :rotation/to new-resolver
+                  :rotation/idempotent? false
+                  :rotation/at (:at rotation)}))
+              (assoc (t/ok world') :old-resolver old-resolver :new-resolver new-resolver))))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Internal: slashing helpers
@@ -511,6 +520,7 @@
                               (let [current-slash-total (get-in w [:resolver-slash-total resolver] 0)]
                                 (if (>= current-slash-total amount)
                                   (-> w
+                                      (staking-adapter/register resolver amount)
                                       (update-in [:resolver-stakes resolver] (fnil + 0) amount)
                                       (update-in [:resolver-slash-total resolver] (fnil - 0) amount)
                                       (update-in [:slash-credit-liabilities resolver] (fnil + 0) amount)
@@ -1608,6 +1618,7 @@
             (if (or (nil? new-resolver) (= "" new-resolver))
               (t/fail :invalid-new-resolver)
               (let [old-resolver (get-in world [:escrow-transfers workflow-id :dispute-resolver])
+                    assignment (resolver-assignment-transition world workflow-id new-resolver)
                     snap (t/get-snapshot world workflow-id)
                     et (t/get-transfer world workflow-id)
 
@@ -1618,25 +1629,29 @@
                     base-bond (sew-econ/calculate-challenge-bond-amount (:amount-after-fee et) snap)
                     bond-amt (quot (* base-bond (+ 10000 (* esc-count 1000))) 10000)
 
-                    world' (-> world
-                               (cond-> (pos? bond-amt)
-                                 (acct/post-appeal-bond workflow-id caller snap (:token et) bond-amt))
-                               (assoc-in [:challengers workflow-id current-level] caller)
-                               (archive-current-pending-settlement workflow-id :challenge)
-                               (assoc-in [:dispute-levels workflow-id] new-level)
-                               (assoc-in [:escrow-transfers workflow-id :dispute-resolver]
-                                         new-resolver)
-                               (t/decrement-resolver-capacity old-resolver)
-                               (t/increment-resolver-capacity new-resolver)
+                    world' (when (:accepted? assignment)
+                             (-> (:world assignment)
+                                 (cond-> (pos? bond-amt)
+                                   (acct/post-appeal-bond workflow-id caller snap (:token et) bond-amt))
+                                 (assoc-in [:challengers workflow-id current-level] caller)
+                                 (archive-current-pending-settlement workflow-id :challenge)
+                                 (assoc-in [:dispute-levels workflow-id] new-level)
+                                 (assoc-in [:escrow-transfers workflow-id :dispute-resolver]
+                                           new-resolver)
+                                 (t/decrement-resolver-capacity old-resolver)
+                                 (t/increment-resolver-capacity new-resolver)
                                  ;; Track last escalation timestamp per address (used by
-                                ;; challenge-resolution cooldown for open challengers).
-                               (assoc-in [:last-escalation-block-time-per-addr caller current-level]
-                                         (time-ctx/block-ts world))
-                               ;; Increment escalation count for this address (Layer B)
-                               (update-in [:escalation-counts-per-addr caller] (fnil inc 0))
-                               (assoc-in [:last-escalation-block-time workflow-id]
-                                         (time-ctx/block-ts world)))]
-                (attr/with-attribution {:subject/type :dispute
+                                 ;; challenge-resolution cooldown for open challengers).
+                                 (assoc-in [:last-escalation-block-time-per-addr caller current-level]
+                                           (time-ctx/block-ts world))
+                                 ;; Increment escalation count for this address (Layer B)
+                                 (update-in [:escalation-counts-per-addr caller] (fnil inc 0))
+                                 (assoc-in [:last-escalation-block-time workflow-id]
+                                           (time-ctx/block-ts world))))]
+                (if-not (:accepted? assignment)
+                  (t/fail :insufficient-resolver-stake)
+                  (do
+                  (attr/with-attribution {:subject/type :dispute
                                         :subject/id workflow-id
                                         :action/type :dispute/challenge
                                         :evidence/reason :resolution-challenged}
@@ -1658,7 +1673,7 @@
                     :world-after world'}))
                 (assoc (t/ok world')
                        :new-level new-level
-                       :new-resolver new-resolver)))))))))
+                       :new-resolver new-resolver)))))))))))
 
 ;; ---------------------------------------------------------------------------
 ;; automate-timed-actions
@@ -1855,9 +1870,12 @@
                     world-prepared (if (get-in world [:bond-balances workflow-id])
                                      world
                                      (assoc-in world [:bond-balances workflow-id] {}))
+                    assignment (resolver-assignment-transition
+                                world-prepared workflow-id new-resolver)
 
                ;; post-appeal-bond is skipped for zero bond (harmless no-op)
-                    world' (-> world-prepared
+                    world' (when (:accepted? assignment)
+                             (-> (:world assignment)
                                (cond-> (pos? bond-amt)
                                  (acct/post-appeal-bond workflow-id caller snap (:token et) bond-amt))
                                (archive-current-pending-settlement workflow-id :escalation)
@@ -1874,7 +1892,10 @@
                                (update-in [:escalation-counts-per-addr caller] (fnil inc 0))
                 ;; Track when this escalation occurred for this workflow (Invariant check)
                                (assoc-in [:last-escalation-block-time workflow-id]
-                                         (time-ctx/block-ts world)))]
+                                         (time-ctx/block-ts world))))]
+                (if-not (:accepted? assignment)
+                  (t/fail :insufficient-resolver-stake)
+                  (do
                 (attr/with-attribution {:subject/type :dispute
                                         :subject/id workflow-id
                                         :action/type :dispute/escalate
@@ -1906,7 +1927,7 @@
                   :workflow-id workflow-id})
                 (assoc (t/ok world')
                        :new-level new-level
-                       :new-resolver new-resolver)))))))))
+                       :new-resolver new-resolver)))))))))))
 
 (defn- resolver-has-other-active-disputes?
   "True when resolver-addr is assigned to at least one :disputed escrow on a

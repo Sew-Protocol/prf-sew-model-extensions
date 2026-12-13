@@ -13,6 +13,7 @@
   (:require [resolver-sim.protocols.sew.types      :as t]
             [resolver-sim.protocols.sew.accounting :as acct]
             [resolver-sim.protocols.sew.economics  :as sew-econ]
+            [resolver-sim.protocols.sew.staking-adapter :as staking-adapter]
             [resolver-sim.util.attribution         :as attr]
             [resolver-sim.evidence.capture         :as cap]))
 
@@ -59,6 +60,7 @@
    (let [prev-stake (get-stake world resolver-addr)
          was-zero?  (zero? prev-stake)
          world' (-> world
+                    (staking-adapter/register resolver-addr amount)
                     (update-in [:resolver-stakes resolver-addr] (fnil + 0) amount)
                     (cond-> (and was-zero? (pos? amount))
                       (update-in [:unavailability-stats :total-resolvers] (fnil inc 0)))
@@ -111,24 +113,34 @@
 
       :else
        (let [new-stake (- current amount)
-             world' (-> world
-                        (update-in [:resolver-stakes resolver-addr] (fnil - 0) amount)
-                        (cond-> (and (pos? current) (zero? new-stake))
-                          (update-in [:unavailability-stats :total-resolvers] (fnil dec 0))))]
-        (attr/with-attribution {:subject/type :resolver
-                                :subject/id resolver-addr
-                                :action/type :stake/withdraw
-                                :evidence/reason :stake-withdrawn}
-          (cap/capture-event-evidence!
-           :stake-withdrawn
-           {:stake/before current}
-           {:stake/after  (get-stake world' resolver-addr)}
-           {:stake/resolver resolver-addr
-            :stake/amount amount}
-           nil
-           {:world-before world
-            :world-after world'}))
-        (t/ok world')))))
+             kernel-result (staking-adapter/withdraw world resolver-addr amount)
+             world' (if (:accepted? kernel-result)
+                      (-> world
+                          (assoc-in [:sew/staking-positions resolver-addr]
+                                    (get-in kernel-result [:position]))
+                          (update-in [:resolver-stakes resolver-addr] (fnil - 0) amount)
+                          (cond-> (and (pos? current) (zero? new-stake))
+                            (update-in [:unavailability-stats :total-resolvers] (fnil dec 0))))
+                      nil)]
+         (if-not world'
+           (do (reject-evidence! world resolver-addr amount
+                                 (or (first (:errors kernel-result)) :stake-kernel-rejected))
+               (t/fail (or (first (:errors kernel-result)) :stake-kernel-rejected)))
+           (do
+             (attr/with-attribution {:subject/type :resolver
+                                     :subject/id resolver-addr
+                                     :action/type :stake/withdraw
+                                     :evidence/reason :stake-withdrawn}
+               (cap/capture-event-evidence!
+                :stake-withdrawn
+                {:stake/before current}
+                {:stake/after  (get-stake world' resolver-addr)}
+                {:stake/resolver resolver-addr
+                 :stake/amount amount}
+                nil
+                {:world-before world
+                 :world-after world'}))
+             (t/ok world')))))))
 
 (defn can-handle-escrow?
   "True if the resolver's stake is sufficient for the given escrow amount."
@@ -203,7 +215,18 @@
           sub-held?      (and (not skip-sub-held?)
                               (pos? actual)
                               (>= position-held actual))
+          kernel-slash (when (pos? from-stake)
+                         (staking-adapter/slash world resolver-addr from-stake
+                                                :sew/authorized-slash))
+          _ (when (and kernel-slash (not (:accepted? kernel-slash)))
+              (throw (ex-info "Sew slash rejected by shared staking kernel"
+                              {:resolver resolver-addr
+                               :amount from-stake
+                               :errors (:errors kernel-slash)})))
          world'  (-> world
+                     (cond-> kernel-slash
+                       (assoc-in [:sew/staking-positions resolver-addr]
+                                 (:position kernel-slash)))
                      (cond-> (and senior-addr (pos? from-coverage))
                        (update-in [:senior-bonds senior-addr :reserved-coverage]
                                   (fnil - 0) from-coverage))

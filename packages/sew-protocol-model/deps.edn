@@ -4,7 +4,7 @@
  :deps {org.clojure/clojure {:mvn/version "1.12.0"}
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "4c4b9ac4b3bbbac3e44a47cb4df7d5197bee7dc3"
+         :git/sha "40dec365d5beb054d47a891766a5dc47147cd52f"
          :deps/root "."}}
  :aliases {:sew-pro-rata-economics
            {:extra-deps

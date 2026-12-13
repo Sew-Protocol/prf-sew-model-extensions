@@ -18,6 +18,7 @@
             [resolver-sim.protocols.sew.accounting    :as acct]
             [resolver-sim.protocols.sew.held-mutation-admission :as held-admission]
             [resolver-sim.protocols.sew.registry      :as reg]
+            [resolver-sim.protocols.sew.staking-adapter :as staking-adapter]
             [resolver-sim.protocols.registry :as protocol-registry]
             [resolver-sim.protocols.sew.economics     :as sew-econ]
             [resolver-sim.accounting.held-adjustment  :as held-adj]
@@ -324,7 +325,18 @@
                          [(:held-adjustment/id settlement-adjustment)]
                          :settlement/held-adjustment-set-root
                          (held-adj/settlement-held-adjustment-set-root
-                          [settlement-adjustment])}))]
+                          [settlement-adjustment])}))
+            assignment-release
+            (when (get-in result [:sew/staking-locks workflow-id])
+              (staking-adapter/release-assignment result workflow-id))
+            result
+            (if assignment-release
+              (if (:accepted? assignment-release)
+                (:world assignment-release)
+                (throw (ex-info "Sew assignment stake release rejected by shared kernel"
+                                {:workflow-id workflow-id
+                                 :errors (:errors assignment-release)})))
+              result)]
         (attr/with-attribution {:subject/type :escrow
                                 :subject/id workflow-id
                                 :action/type (keyword "escrow" (name direction))
@@ -785,25 +797,34 @@
                 max-escrow (reg/get-max-escrow-per-case world resolver)]
             (if (> afa max-escrow)
               (t/fail :insufficient-resolver-stake)
-              (let [world' (t/increment-resolver-capacity (:world result) resolver)]
-                (attr/with-attribution {:subject/type :dispute
-                                        :subject/id workflow-id
-                                        :action/type :dispute/raise
-                                        :evidence/reason :dispute-raised}
-                  (cap/capture-event-evidence!
-                   :dispute-raised
-                   {:dispute/before {:escrow-state (t/escrow-state world workflow-id)
-                                     :resolver resolver}}
-                   {:dispute/after  {:escrow-state (t/escrow-state world' workflow-id)
-                                     :resolver-capacity (get-in world' [:resolver-capacities resolver :current-active])}}
-                   {:dispute/workflow-id workflow-id
-                    :dispute/caller caller
-                    :dispute/resolver resolver
-                    :dispute/level (t/dispute-level world' workflow-id)}
-                   nil
-                   {:world-before world
-                    :world-after world'}))
-                (t/ok world'))))))))))
+              (let [assignment-stake (get-in world [:params :resolver-minimum-stake] 0)
+                    lock-result (if (and resolver (some? assignment-stake)
+                                         (not= 0 assignment-stake))
+                                  (staking-adapter/lock-assignment
+                                   (:world result) resolver workflow-id assignment-stake)
+                                  {:accepted? true :world (:world result)})]
+                (if-not (:accepted? lock-result)
+                  (t/fail :insufficient-resolver-stake)
+                  (let [world' (t/increment-resolver-capacity (:world lock-result) resolver)]
+                    (attr/with-attribution {:subject/type :dispute
+                                            :subject/id workflow-id
+                                            :action/type :dispute/raise
+                                            :evidence/reason :dispute-raised}
+                      (cap/capture-event-evidence!
+                       :dispute-raised
+                       {:dispute/before {:escrow-state (t/escrow-state world workflow-id)
+                                         :resolver resolver}}
+                       {:dispute/after  {:escrow-state (t/escrow-state world' workflow-id)
+                                         :resolver-capacity (get-in world' [:resolver-capacities resolver :current-active])}
+                        :stake/locked (boolean (get-in world' [:sew/staking-locks workflow-id]))}
+                       {:dispute/workflow-id workflow-id
+                        :dispute/caller caller
+                        :dispute/resolver resolver
+                        :dispute/level (t/dispute-level world' workflow-id)}
+                       nil
+                       {:world-before world
+                        :world-after world'}))
+                    (t/ok world'))))))))))))
 
 ;; ---------------------------------------------------------------------------
 ;; release
@@ -1117,7 +1138,20 @@
             world-slashed   (if has-resolver?
                               (let [current (reg/get-stake world-finalized resolver)
                                     actual  (bigint (min (double current) (double slash-amt)))
+                                    kernel-slash (when (pos? actual)
+                                                   (staking-adapter/slash
+                                                    world-finalized resolver actual
+                                                    :sew/dispute-timeout))
+                                    _ (when (and kernel-slash
+                                                 (not (:accepted? kernel-slash)))
+                                        (throw (ex-info "Sew timeout slash rejected by shared staking kernel"
+                                                        {:resolver resolver
+                                                         :amount actual
+                                                         :errors (:errors kernel-slash)})))
                                     world'  (-> world-finalized
+                                                (cond-> kernel-slash
+                                                  (assoc-in [:sew/staking-positions resolver]
+                                                            (:position kernel-slash)))
                                                 (update-in [:resolver-stakes resolver] (fnil - 0) actual)
                                                 (acct/distribute-slashed-funds actual nil 0 workflow-id)
                                                 (update-in [:resolver-slash-total resolver] (fnil + 0) actual))]

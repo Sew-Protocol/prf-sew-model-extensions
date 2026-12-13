@@ -40,7 +40,13 @@ scripts/test.sh
 ## Extraction status
 
 The runtime manifest pins PRF core revision
-`4c4b9ac4b3bbbac3e44a47cb4df7d5197bee7dc3`. The optional
+`40dec365d5beb054d47a891766a5dc47147cd52f`, which adds the shared
+application-specific staking kernel. The Sew resolver staking adapter routes
+stake funding, withdrawal, slashing and configured dispute-assignment
+restrictions through that kernel while Sew retains resolver eligibility,
+valuation, capacity and penalty policy. Its authority and custody roots are
+modeled simulation evidence; they do not authenticate external decisions or
+prove on-chain custody. The optional
 `:sew-pro-rata-economics` alias resolves to the sibling extension package in
 this repository. Slash allocation remains unavailable until the consumer
 selects that alias and loads

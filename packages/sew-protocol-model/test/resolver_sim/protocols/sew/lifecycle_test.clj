@@ -543,6 +543,36 @@
           (is (false? (:ok r)))
           (is (= :transfer-not-pending (:error r))))))))
 
+(deftest dispute-assignment-locks-and-finalization-releases-resolver-stake
+  (let [resolver "0xResolverStakeLock"
+        snapshot (snap-fix/escrow-snapshot {:dispute-resolver resolver
+                                            :resolver-bond-bps 1000})
+        world (-> (t/empty-world 1000)
+                  (assoc-in [:params :resolver-minimum-stake] 100)
+                  (reg/register-stake resolver 5000))
+        created (lc/create-escrow world alice usdc bob 1000 base-settings snapshot)
+        disputed (lc/raise-dispute (:world created) 0 alice)
+        locked-world (:world disputed)
+        position-before (get-in locked-world [:sew/staking-positions resolver])
+        withdrawal (reg/withdraw-stake locked-world resolver 4901)
+        finalized (lc/finalize-escrow-accounting locked-world 0 :released)
+        unlocked-world (:world finalized)
+        position-after (get-in unlocked-world [:sew/staking-positions resolver])]
+    (is (:ok created))
+    (is (:ok disputed))
+    (is (= 100 (get-in position-before
+                       [:position/restrictions
+                        "sew-assignment:0:0xResolverStakeLock"
+                        :restriction/remaining])))
+    (is (= :insufficient-available-stake (:error withdrawal)))
+    (is (:ok finalized))
+    (is (nil? (get-in unlocked-world [:sew/staking-locks 0])))
+    (is (= 5000 (:stake/available position-after)))
+    (is (= :settled (get-in position-after
+                             [:position/restrictions
+                              "sew-assignment:0:0xResolverStakeLock"
+                              :restriction/status])))))
+
 (deftest terminal-escrow-rejects-execute-resolution
   (testing "Terminal escrows reject execute-resolution at lifecycle guard"
     (doseq [terminal [:released :refunded :resolved]]
