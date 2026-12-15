@@ -53,3 +53,30 @@ This package is maintained in the `sew-model-extensions` repository alongside
 the Sew yield integration that composes it. Keep the clean-consumer suite
 independent of that integration; the `:in-tree-test` alias exercises the
 combined model and adapter behavior.
+
+## Rooted semantic declarations
+
+The candidate Sew semantic manifest is defined in
+`resolver-sim.protocols.sew.extension-manifest`. It declares Sew operation
+classes, action names, state regions, invariant IDs, and policy schema
+references on the Sew-owned capability. Register it with
+`extension-manifest/install` before building an authoritative PRF semantic
+composition. Supply roots for every schema reference through the resolver's
+schema options.
+
+Held admission reads extension operation classes only from a verified rooted
+resolution. Supply the semantic composition to the scenario and runtime
+protocol parameters, and pass its resolution through
+`:protocol-params :operation-resolution` when constructing the Sew world. For a
+`compose-authoritative` result, use `semantic/portable-body` for the composition
+and pass the result's `:resolution` separately. Sew verifies the snapshot at
+initialization, checks that its root matches the composition, and stores it in
+the world for held-mutation admission. `semantic/portable-body` intentionally
+omits the runtime resolution snapshot; a portable composition without a
+separately supplied snapshot cannot authorize extension-declared operations and
+admission fails closed.
+
+This implementation is a source candidate. The current `deps.edn` PRF core pin
+predates the semantic declaration fields, so this cross-repository change still
+needs a matching PRF revision and qualification before it is consumable through
+the clean-consumer alias.

@@ -3,7 +3,8 @@
   (:require [clojure.java.io :as io]
             [clojure.test :as test]
             [resolver-sim.protocols.sew.pro-rata.economics-extension]
-            [resolver-sim.protocols.sew.yield-extension]))
+            [resolver-sim.protocols.sew.yield-extension]
+            [resolver-sim.protocols.sew.test-support.operation-resolution :as operation-resolution]))
 
 (defn- test-namespaces []
   (->> (file-seq (io/file "test"))
@@ -18,5 +19,7 @@
   (let [namespaces (test-namespaces)]
     (doseq [namespace namespaces]
       (require namespace))
-    (let [{:keys [fail error]} (apply test/run-tests namespaces)]
+    (let [{:keys [fail error]}
+          (operation-resolution/run-with-selected-operation-resolution
+           #(apply test/run-tests namespaces))]
       (System/exit (+ fail error)))))
