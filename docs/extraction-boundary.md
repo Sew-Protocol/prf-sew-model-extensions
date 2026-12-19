@@ -60,6 +60,24 @@ pin sibling Sew packages to an immutable Git revision, rather than depending on
 local checkout paths. Consumers can select the packages they need without
 loading every Sew adapter.
 
+## Cancellation transition status
+
+The cancellation integration candidate adds prospective ordinary party and
+disputed-timeout operations under `packages/sew-protocol-model`. Both commit
+through the shared canonical transition store and use one deployment/workflow
+contention key; their authority profiles and economic effects remain separate.
+Historical `cancellation-operation.v1` and retrospective admission artifacts
+retain their existing identities.
+
+The model and focused tests are implemented and exercised in the candidate,
+but this is not yet a qualified or published package capability. The current
+`main` runner surface passes single-scenario replay options through the Sew
+runner adapter. The earlier generic multi-entry runner patch targets an
+unmerged runner-package extraction, so serial-scope enforcement and a
+production caller still require integration and qualification. The model's
+PRF dependency pin must remain at a revision that provides the canonical
+transition API.
+
 ## Sew model extensions repository
 
 [`Sew-Protocol/prf-sew-model-extensions`](https://github.com/Sew-Protocol/prf-sew-model-extensions)

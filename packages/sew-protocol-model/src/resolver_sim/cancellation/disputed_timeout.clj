@@ -59,10 +59,11 @@
    (hc/hash-with-intent {:hash/intent :world-structure} world)))
 
 (defn resource-key [deployment-root workflow-id]
-  ;; target-kind is contextual only; this collides with ordinary party
-  ;; cancellation for the same escrow in the same deployment.
+  ;; Ordinary-party and timeout cancellation conflict over the same escrow.
+  ;; Keep a single stable resource identity across lifecycle profiles so they
+  ;; cannot acquire independent fences for one deployment/workflow pair.
   (transition/contention-key {:deployment-root deployment-root
-                              :target-kind :sew/disputed-escrow
+                              :target-kind :sew/escrow
                               :target-id workflow-id}))
 
 (defn- observation-context-root [observation]

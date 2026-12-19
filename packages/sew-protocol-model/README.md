@@ -37,10 +37,36 @@ cd ../..
 scripts/test.sh
 ```
 
+## Cancellation transition candidate
+
+The model candidate adds prospective ordinary party cancellation and
+disputed-timeout cancellation through PRF's shared canonical transition store.
+These profiles keep their authority rules separate: party commands require
+party intent and a scoped permit; timeout cancellation requires signed
+protocol-block time and the disputed-escrow guards. Party agreement can be
+nonterminal, while timeout cancellation refunds escrow and applies the
+resolver-stake and bond consequences.
+
+The new operations are distinct from the historical
+`cancellation-operation.v1` and retrospective admission artifacts; those
+identities remain unchanged. Focused candidate checks can be run from this
+directory with:
+
+```sh
+clojure -Srepro -M:in-tree-test -e "(require 'clojure.test 'resolver-sim.cancellation.shared-transition-integration-test 'resolver-sim.cancellation.disputed-timeout-test) (let [r (clojure.test/run-tests 'resolver-sim.cancellation.shared-transition-integration-test 'resolver-sim.cancellation.disputed-timeout-test)] (when (pos? (+ (:fail r) (:error r))) (System/exit 1)))"
+```
+
+This is exercised simulation behavior, not independently qualified execution
+or external-chain custody. The generic multi-entry scenario-runner change from
+the earlier Sew runner candidate is not included here: it depends on a runner
+package extraction that is absent from current `main`. A production caller and
+its serial-scope enforcement still need qualification.
+
 ## Extraction status
 
 The runtime manifest pins PRF core revision
-`4c4b9ac4b3bbbac3e44a47cb4df7d5197bee7dc3`. The optional
+`72c4048ffe217a16881faef370ffbb498516f161` for the canonical transition API
+used by the cancellation candidate. The optional
 `:sew-pro-rata-economics` alias resolves to the sibling extension package in
 this repository. Slash allocation remains unavailable until the consumer
 selects that alias and loads

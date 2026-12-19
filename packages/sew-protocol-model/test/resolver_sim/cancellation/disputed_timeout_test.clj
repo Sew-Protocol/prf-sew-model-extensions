@@ -1,6 +1,7 @@
 (ns resolver-sim.cancellation.disputed-timeout-test
   (:require [clojure.test :refer [deftest is testing]]
             [resolver-sim.cancellation.disputed-timeout :as timeout]
+            [resolver-sim.cancellation.prospective :as prospective]
             [resolver-sim.canonical-transition :as transition]
             [resolver-sim.hash.canonical :as hc]
             [resolver-sim.hash.reference :as hash-ref]
@@ -54,6 +55,11 @@
                    :expected-source-id :test-chain :time-trust-policy trust-policy})]
     {:deployment-root deployment-root :authority authority :trust-policy trust-policy
      :world world :world-store world-store :observation observation :evidence evidence}))
+
+(deftest party-and-timeout-cancellation-share-resource-fence
+  (let [deployment-root (sha-ref "TIMEOUT_TEST_DEPLOYMENT_V1" {:deployment :shared-fence})]
+    (is (= (prospective/sew-escrow-resource-key deployment-root 7)
+           (timeout/resource-key deployment-root 7)))))
 
 (deftest disputed-timeout-commits-signed-time-refund-slash-and-reconstructs
   (let [{:keys [deployment-root trust-policy world world-store evidence]} (fixture)

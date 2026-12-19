@@ -1462,6 +1462,12 @@
        the owed component instead (kept disjoint from write-down).
    - delta-claimable = increase in :claimable-v2 wf :settlement/principal this
        transition (net recipient credits).
+   - delta-yield-claimable = under a liquidity shortfall, increase in
+       :claimable-v2 wf :settlement/yield this transition. The shortfall basis
+       includes yield that was fulfilled and distributed as well as deferred
+       yield, so both must be represented in the reconciliation.
+   - delta-fee = under a liquidity shortfall, protocol fees retained from
+       distributed yield. The basis is gross of those fees.
    - write-down = the workflow's cumulative :yield-negative-excess held adjustments
        (canonical ledger source — the same quantity reported on the settlement
        evidence). Zero unless a mark-to-market principal write-down occurred.
@@ -1491,6 +1497,12 @@
                     claimable-before (reduce + 0 (vals (get-in world-before [:claimable-v2 wf :settlement/principal] {})))
                     claimable-after  (reduce + 0 (vals (get-in world-after [:claimable-v2 wf :settlement/principal] {})))
                     delta-claimable (- claimable-after claimable-before)
+                    yield-claimable-before (reduce + 0 (vals (get-in world-before [:claimable-v2 wf :settlement/yield] {})))
+                    yield-claimable-after  (reduce + 0 (vals (get-in world-after [:claimable-v2 wf :settlement/yield] {})))
+                    delta-yield-claimable (- yield-claimable-after yield-claimable-before)
+                    fee-before (t/safe-parse-long (get-in world-before [:total-fees token] 0))
+                    fee-after (t/safe-parse-long (get-in world-after [:total-fees token] 0))
+                    delta-fee (- fee-after fee-before)
                     write-down (reduce + 0
                                        (for [adj (:held-adjustments world-after [])
                                              :when (and (= (:held/workflow-id adj) wf)
@@ -1503,11 +1515,16 @@
                     owed (if shortfall
                            (t/safe-parse-long (get shortfall :basis-amount owed-net))
                            owed-net)
-                    reconciled (+ delta-claimable write-down deferred haircut)]
+                    reconciled (+ delta-claimable
+                                  (if shortfall delta-yield-claimable 0)
+                                  (if shortfall delta-fee 0)
+                                  write-down deferred haircut)]
               :when (not= owed reconciled)]
           {:workflow-id wf :token token
            :owed owed :owed-net owed-net
            :delta-claimable delta-claimable
+           :delta-yield-claimable (if shortfall delta-yield-claimable 0)
+           :delta-fee (if shortfall delta-fee 0)
            :write-down write-down
            :deferred deferred :haircut haircut
            :reconciled reconciled
