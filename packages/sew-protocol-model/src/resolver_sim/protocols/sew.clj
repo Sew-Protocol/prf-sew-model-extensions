@@ -2607,7 +2607,8 @@
         ;; A supplied semantic composition owns live-region admission. Legacy
          ;; scenarios without one retain their pre-Phase-2 initialized shape.
         (if (and composition
-                 (not (semantic/state-regions-selected? composition)))
+                 (not (semantic/state-regions-selected?
+                       composition fa-vocab/force-authorisation-state-regions)))
           (apply dissoc world fa-vocab/force-authorisation-state-regions)
           world))))
 
@@ -2681,7 +2682,8 @@
           composition (semantic-composition context)
           region-violations (when composition
                               (seq (semantic/state-region-invalidation
-                                    composition world)))
+                                    composition world
+                                    fa-vocab/force-authorisation-state-regions)))
           apply! (fn [w]
                    (let [action-context (if replay-time-context
                                           (assoc context :cancellation/replay-time-context
@@ -2726,10 +2728,12 @@
   ;; state ownership check, not a force-auth-only exception.
         (and (= (:execution-mode context :legacy) :authoritative)
              (seq (semantic/state-region-invalidation
-                   (semantic-composition context) world)))
+                   (semantic-composition context) world
+                   fa-vocab/force-authorisation-state-regions)))
         {:ok false :error :semantic-composition-state-region-violation
          :detail {:violations (semantic/state-region-invalidation
-                               (semantic-composition context) world)}}
+                               (semantic-composition context) world
+                               fa-vocab/force-authorisation-state-regions)}}
 
         (and require-id? (replay-sensitive-action? event) (nil? eid))
         {:ok false :error :missing-event-id

@@ -11,3 +11,20 @@ that enable forensic claim registration must provide it on the classpath.
 The package was extracted from PRF as an unpublished candidate. Its package
 tests and clean-clone dependency graph still require qualification against this
 exact revision before publication or promotion.
+
+## Authoritative cancellation replay
+
+When passed trusted `:cancellation/execution` options, the scenario runner
+forwards them to Sew replay and permits only one serial `sew-v1` scenario.
+Parallel, multi-entry, and registry-suite requests fail closed. The options
+must come from the trusted runner caller; scenario data cannot supply runtime
+authority configuration.
+
+Run the cancellation runner boundary tests from this directory with:
+
+```sh
+clojure -Srepro -M:test -e "(require 'clojure.test 'resolver-sim.io.scenario-runner-cancellation-test) (let [r (clojure.test/run-tests 'resolver-sim.io.scenario-runner-cancellation-test)] (when (pos? (+ (:fail r) (:error r))) (System/exit 1)))"
+```
+
+These checks exercise the simulation runner contract. They do not establish
+external-chain custody or independent qualification.

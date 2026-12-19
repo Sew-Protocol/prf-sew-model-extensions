@@ -14,8 +14,10 @@ clojure -Srepro -M:test -m resolver-sim.protocols.sew.consumer-test-runner
 ```
 
 The broader in-tree model suite also exercises the optional Sew yield and
-pro-rata economics adapters. It uses the local yield integration source only
-through the explicitly named `:in-tree-test` alias:
+pro-rata economics adapters and the PRF force-authorisation package used by
+held-custody lifecycle fixtures. The latter is pinned as a test-only Git
+dependency; the suite uses the local yield integration source only through the
+explicitly named `:in-tree-test` alias:
 
 ```sh
 clojure -Srepro -M:sew-pro-rata-economics:in-tree-test -m resolver-sim.protocols.sew.package-test-runner
@@ -28,7 +30,7 @@ PRF API source, run:
 clojure -Srepro -M:sew-pro-rata-economics:test -e "(require 'resolver-sim.protocols.sew.pro-rata.economics-extension 'clojure.test 'resolver-sim.protocols.sew.economics-test) (let [r (clojure.test/run-tests 'resolver-sim.protocols.sew.economics-test)] (when (pos? (+ (:fail r) (:error r))) (System/exit 1)))"
 ```
 
-The normal `:test` alias has no local source dependencies. The broader
+The normal `:test` alias resolves public package dependencies. The broader
 `:in-tree-test` suite adds the sibling yield integration source because the
 adapter depends on the Sew model. Run the repository-level gate with:
 
@@ -57,15 +59,17 @@ clojure -Srepro -M:in-tree-test -e "(require 'clojure.test 'resolver-sim.cancell
 ```
 
 This is exercised simulation behavior, not independently qualified execution
-or external-chain custody. The generic multi-entry scenario-runner change from
-the earlier Sew runner candidate is not included here: it depends on a runner
-package extraction that is absent from current `main`. A production caller and
-its serial-scope enforcement still need qualification.
+or external-chain custody. The Sew runner package is included in the current
+completion candidate. Its runner forwards the trusted replay context and rejects
+authoritative cancellation when the request is parallel, multi-entry, or uses a
+registry-suite entrypoint. Clean-consumer resolution and end-to-end runner
+qualification remain outstanding until the candidate is published and tested
+from an isolated consumer checkout.
 
 ## Extraction status
 
 The runtime manifest pins PRF core revision
-`72c4048ffe217a16881faef370ffbb498516f161` for the canonical transition API
+`efafe02cf10a70aff6bdf1743a7858d6883a5630` for the canonical transition API
 used by the cancellation candidate. The optional
 `:sew-pro-rata-economics` alias resolves to the sibling extension package in
 this repository. Slash allocation remains unavailable until the consumer
@@ -76,7 +80,7 @@ broad integration suite uses the sibling yield adapter source from this Sew
 repository.
 
 The aggregate Sew runtime manifest pins this model package to candidate
-revision `ccbdeb1332cd7d322418a5d438e2610bf8b370ac`; clean consumer resolution
+revision `b0ec55de4f56c12f14bd73fad3540ca23f333737`; clean consumer resolution
 of that pin requires publishing the candidate revision.
 
 This package is maintained in the `sew-model-extensions` repository alongside

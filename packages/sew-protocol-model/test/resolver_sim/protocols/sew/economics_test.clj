@@ -6,6 +6,7 @@
             [resolver-sim.economics.slash-distribution :as sd]
             [resolver-sim.protocols.sew.economics :as sew-econ]
             [resolver-sim.protocols.sew.pro-rata.economics-extension :as economics-extension]
+            [resolver-sim.extensions.api.protocol.v1 :as protocol-api]
             [resolver-sim.protocols.registry :as registry]
             [resolver-sim.pro-rata.allocation :as pro-rata]
             [resolver-sim.pro-rata.evidence :as mechanism-evidence]))
@@ -17,10 +18,14 @@
                                  :available-slashable 10}]}]
     (try
       (registry/unregister-extension! "sew-v1")
-      (is (thrown-with-msg?
-           clojure.lang.ExceptionInfo
-           #"requires the pro-rata economics integration"
-           (sew-econ/calculate-sew-slash-allocation input)))
+      ;; The selected test classpath loads the optional integration, whose
+      ;; provider can reinstall capabilities lazily. Isolate the absence case
+      ;; at the facade boundary, then exercise the installed implementation.
+      (with-redefs [protocol-api/get-capability (constantly nil)]
+        (is (thrown-with-msg?
+             clojure.lang.ExceptionInfo
+             #"requires the pro-rata economics integration"
+             (sew-econ/calculate-sew-slash-allocation input))))
       (economics-extension/register-capabilities!)
       (is (= 10 (:recovered-total
                  (sew-econ/calculate-sew-slash-allocation input))))

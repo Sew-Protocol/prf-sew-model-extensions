@@ -48,6 +48,9 @@ a published artifact.
   simulation runtime remains in PRF.
 - The Sew pro-rata slashing and evidence adapter is under
   `extensions/sew-pro-rata-slashing`.
+- Sew runner and CLI assembly is under `extensions/sew-runner`. It consumes
+  shared runner host APIs from PRF and includes the authoritative cancellation
+  context handoff and serial-scope guard.
 - Sew slash-allocation conformance vectors are under
   `extensions/sew-pro-rata-test-vectors`; generic liquidity-fulfillment
   vectors remain in PRF.
@@ -70,13 +73,14 @@ contention key; their authority profiles and economic effects remain separate.
 Historical `cancellation-operation.v1` and retrospective admission artifacts
 retain their existing identities.
 
-The model and focused tests are implemented and exercised in the candidate,
-but this is not yet a qualified or published package capability. The current
-`main` runner surface passes single-scenario replay options through the Sew
-runner adapter. The earlier generic multi-entry runner patch targets an
-unmerged runner-package extraction, so serial-scope enforcement and a
-production caller still require integration and qualification. The model's
-PRF dependency pin must remain at a revision that provides the canonical
+The model and runner are implemented and exercised in the completion
+candidate, but this is not yet a qualified or published package capability.
+The candidate includes `extensions/sew-runner`: it passes trusted replay
+options through to the Sew model and rejects authoritative cancellation for
+parallel, multi-entry, and registry-suite runs. Its runner checks and clean
+consumer resolution still need qualification from an isolated checkout. The
+model and runner pin PRF `integration-dev` revision
+`efafe02cf10a70aff6bdf1743a7858d6883a5630`, which provides the canonical
 transition API.
 
 ## Sew model extensions repository

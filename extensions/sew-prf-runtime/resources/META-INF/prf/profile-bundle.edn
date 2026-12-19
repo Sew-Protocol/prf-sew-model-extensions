@@ -149,6 +149,7 @@
                     resolver-sim.protocols.sew.financial.solvency
                     resolver-sim.protocols.sew.held-reconstruction
                     resolver-sim.protocols.sew.held-mutation-admission
+                    resolver-sim.protocols.sew.held-operation-classes
                     resolver-sim.protocols.sew.invariants
                     resolver-sim.protocols.sew.invariants.bond
                     resolver-sim.protocols.sew.invariants.dispute
@@ -186,6 +187,7 @@
                     resolver-sim.protocols.sew.appeal-bond-projection
                     resolver-sim.protocols.sew.dispute-resolution-terminal-envelope
                     resolver-sim.protocols.sew.held-reconstruction
+                    resolver-sim.protocols.sew.held-operation-classes
                     resolver-sim.protocols.sew.terminal-evidence-publication
                     resolver-sim.protocols.sew.terminal-state-snapshot
                     resolver-sim.cancellation.admission

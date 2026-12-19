@@ -24,6 +24,7 @@
    into either the low-level accounting mutation or a pre-mutation rejection."
   (:require [resolver-sim.assurance.held-admission :as admission]
             [resolver-sim.assurance.held-override-publication :as publication]
+            [resolver-sim.protocols.sew.held-operation-classes :as sew-operations]
             [resolver-sim.protocols.sew.accounting :as accounting]))
 
 (defn- permit-provenance
@@ -46,7 +47,10 @@
    accounting/sub-held). Semantic authority comes from admission-opts
    :operation-id (never the accounting direction or the action name)."
   [accounting-fn world token amount accounting-opts admission-opts]
-  (let [decision (admission/admit-held-mutation admission-opts)]
+  (let [decision (admission/admit-held-mutation
+                  (assoc admission-opts
+                         :operation-resolution
+                         (sew-operations/rooted-operation-resolution)))]
     (case (:admission decision)
       :proceed-ordinary
       (accounting-fn world token amount accounting-opts)
