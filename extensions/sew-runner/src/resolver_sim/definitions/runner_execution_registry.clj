@@ -1,6 +1,7 @@
 (ns resolver-sim.definitions.runner-execution-registry
   "Execution modes contributed by the optional PRF runner component."
-  (:require [resolver-sim.definitions.passive-registries :as registries]))
+  (:require [resolver-sim.core.phases]
+            [resolver-sim.definitions.passive-registries :as registries]))
 
 (def ^:private server-entry
   {:id :execution/server
