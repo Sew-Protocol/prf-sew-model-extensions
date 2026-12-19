@@ -75,6 +75,10 @@ and clean-consumer contract suite resolve from pinned public dependencies. The
 broad integration suite uses the sibling yield adapter source from this Sew
 repository.
 
+The aggregate Sew runtime manifest pins this model package to candidate
+revision `ccbdeb1332cd7d322418a5d438e2610bf8b370ac`; clean consumer resolution
+of that pin requires publishing the candidate revision.
+
 This package is maintained in the `sew-model-extensions` repository alongside
 the Sew yield integration that composes it. Keep the clean-consumer suite
 independent of that integration; the `:in-tree-test` alias exercises the
