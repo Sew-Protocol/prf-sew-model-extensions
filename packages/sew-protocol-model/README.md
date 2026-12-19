@@ -80,7 +80,7 @@ broad integration suite uses the sibling yield adapter source from this Sew
 repository.
 
 The aggregate Sew runtime manifest pins this model package to candidate
-revision `b0ec55de4f56c12f14bd73fad3540ca23f333737`; clean consumer resolution
+revision `fab7e2038e27a50c7fd3e66aaa5899f8604b1dbc`; clean consumer resolution
 of that pin requires publishing the candidate revision.
 
 This package is maintained in the `sew-model-extensions` repository alongside
