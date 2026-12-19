@@ -8,7 +8,7 @@
          :deps/root "."}
         org.protocol-robustness/prf-sew-protocol-model
         {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ccbdeb1332cd7d322418a5d438e2610bf8b370ac"
+         :git/sha "b0ec55de4f56c12f14bd73fad3540ca23f333737"
          :deps/root "packages/sew-protocol-model"}
         org.protocol-robustness/prf-sew-yield-integration
         {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
