@@ -17,6 +17,9 @@ Authorization integration, shared scenario catalogue, and Solidity trace
 artifacts needed for consumer tests and historical provenance. Sew-specific
 runner and CLI assembly are owned by `extensions/sew-runner` and consume the
 shared PRF runner host from an immutable Git revision.
+The current runner package graph qualifies the cancellation replay entrypoint;
+its legacy simulation and batch registry entries remain unavailable until the
+remaining Sew phase-source dependencies are extracted.
 
 ## Dependencies
 

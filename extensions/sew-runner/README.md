@@ -28,3 +28,9 @@ clojure -Srepro -M:test -e "(require 'clojure.test 'resolver-sim.io.scenario-run
 
 These checks exercise the simulation runner contract. They do not establish
 external-chain custody or independent qualification.
+
+The current package graph exposes cancellation replay. Legacy simulation and
+batch entries are registered only when their complete phase implementation
+resolves. The extracted graph currently lacks `resolver-sim.sim.adversarial`,
+so those entries are not advertised; completing the broader Sew phase-source
+extraction remains separate work.

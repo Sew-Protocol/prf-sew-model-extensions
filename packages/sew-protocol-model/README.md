@@ -62,7 +62,9 @@ This is exercised simulation behavior, not independently qualified execution
 or external-chain custody. The Sew runner package is included in the current
 completion candidate. Its runner forwards the trusted replay context and rejects
 authoritative cancellation when the request is parallel, multi-entry, or uses a
-registry-suite entrypoint. Clean-consumer resolution and end-to-end runner
+registry-suite entrypoint. The current package graph exposes cancellation
+replay; legacy simulation and batch entries remain unavailable while phase-source
+extraction is pending. Clean-consumer resolution and end-to-end runner
 qualification remain outstanding until the candidate is published and tested
 from an isolated consumer checkout.
 

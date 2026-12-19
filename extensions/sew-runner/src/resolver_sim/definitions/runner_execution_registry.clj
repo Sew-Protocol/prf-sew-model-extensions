@@ -1,7 +1,15 @@
 (ns resolver-sim.definitions.runner-execution-registry
   "Execution modes contributed by the optional PRF runner component."
-  (:require [resolver-sim.core.phases]
-            [resolver-sim.definitions.passive-registries :as registries]))
+  (:require [resolver-sim.definitions.passive-registries :as registries]))
+
+(def ^:private phase-runners-available?
+  "Legacy simulation and batch modes are advertised only when their complete
+   phase implementation resolves on the selected runner classpath."
+  (try
+    (requiring-resolve 'resolver-sim.core.phases/run-simulation)
+    (requiring-resolve 'resolver-sim.core.phases/run-sweep)
+    true
+    (catch Throwable _ false)))
 
 (def ^:private server-entry
   {:id :execution/server
@@ -15,16 +23,7 @@
    :claims #{:evidence-completeness}})
 
 (def entries
-  (cond-> [{:id :execution/simulation
-            :version registries/entry-version
-            :kind :simulation
-            :runner :phase-runner
-            :entry 'resolver-sim.core.phases/run-simulation
-            :execution/type :simulation
-            :execution/mode :full
-            :description "Full Monte Carlo simulation from protocol params."
-            :claims #{:deterministic-replay :evidence-completeness}}
-           {:id :execution/replay
+  (cond-> [{:id :execution/replay
             :version registries/entry-version
             :kind :replay
             :runner :scenario-runner
@@ -33,16 +32,6 @@
             :execution/mode :deterministic
             :description "Deterministic replay from recorded trace."
             :claims #{:deterministic-replay :trace-fidelity}}
-           {:id :execution/batch
-            :version registries/entry-version
-            :kind :batch
-            :runner :phase-runner
-            :entry 'resolver-sim.core.phases/run-sweep
-            :execution/type :batch
-            :execution/mode :sweep
-            :depends-on [:execution/simulation]
-            :description "Parameter sweep or batch execution over multiple trials."
-            :claims #{:deterministic-replay}}
            {:id :execution/diff
             :version registries/entry-version
             :kind :differential
@@ -62,6 +51,26 @@
             :execution/mode :inline
             :description "Evidence commitment root for a completed scenario run."
             :claims #{}}]
+    phase-runners-available?
+    (into [{:id :execution/simulation
+            :version registries/entry-version
+            :kind :simulation
+            :runner :phase-runner
+            :entry 'resolver-sim.core.phases/run-simulation
+            :execution/type :simulation
+            :execution/mode :full
+            :description "Full Monte Carlo simulation from protocol params."
+            :claims #{:deterministic-replay :evidence-completeness}}
+           {:id :execution/batch
+            :version registries/entry-version
+            :kind :batch
+            :runner :phase-runner
+            :entry 'resolver-sim.core.phases/run-sweep
+            :execution/type :batch
+            :execution/mode :sweep
+            :depends-on [:execution/simulation]
+            :description "Parameter sweep or batch execution over multiple trials."
+            :claims #{:deterministic-replay}}])
     (try
       (requiring-resolve 'resolver-sim.server.grpc/start!)
       true

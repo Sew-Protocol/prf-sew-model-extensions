@@ -6,10 +6,19 @@
 (deftest runner-component-contributes-its-own-execution-modes
   (let [base-ids (set (map :id (:executions registries/execution-registry)))
         resolved (registries/resolved-execution-registry)
-        resolved-ids (set (map :id (:executions resolved)))]
+        resolved-ids (set (map :id (:executions resolved)))
+        phase-runners-available?
+        (try
+          (requiring-resolve 'resolver-sim.core.phases/run-simulation)
+          (requiring-resolve 'resolver-sim.core.phases/run-sweep)
+          true
+          (catch Throwable _ false))]
     (is (not (contains? base-ids :execution/simulation)))
-    (is (contains? resolved-ids :execution/simulation))
     (is (contains? resolved-ids :execution/replay))
+    (is (= phase-runners-available?
+           (contains? resolved-ids :execution/simulation)))
+    (is (= phase-runners-available?
+           (contains? resolved-ids :execution/batch)))
     (is (contains? resolved-ids :evidence/commitment-root))
     (is (:valid? (registries/validate-registry
                   :execution-registry resolved
