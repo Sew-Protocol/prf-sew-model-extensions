@@ -18,10 +18,10 @@ suite. Sew runner source is under `extensions/sew-runner`; PRF retains shared
 runner host APIs, Force Authorization integration, and the unqualified
 `sew-claims.edn` data registry as an integration fixture.
 
-PRF path checks, package/profile boundary checks, the focused package suite
-(735 tests / 2,460 assertions), and the extraction integration suites passed.
-The package is still an unpublished candidate, so these results do not qualify
-a published artifact.
+PRF path checks, package/profile boundary checks, the focused package suite,
+and the extraction integration suites passed in the earlier extraction
+candidate. The current cancellation review branch is published as source, but
+there is no released artifact or independent execution qualification.
 
 ## Sew-owned candidate contents
 
@@ -73,13 +73,16 @@ contention key; their authority profiles and economic effects remain separate.
 Historical `cancellation-operation.v1` and retrospective admission artifacts
 retain their existing identities.
 
-The model and runner are implemented and exercised in the completion
-candidate, but this is not yet a qualified or published package capability.
-The candidate includes `extensions/sew-runner`: it passes trusted replay
-options through to the Sew model and rejects authoritative cancellation for
-parallel, multi-entry, and registry-suite runs. Its runner checks and clean
-consumer resolution still need qualification from an isolated checkout. The
-model and runner pin PRF `integration-dev` revision
+The model and cancellation replay path are implemented and exercised in the
+published review candidate `341746989c29d4457c0b5323bf5171ffeee9596e`; this is
+not a released or independently qualified package capability. The candidate
+includes `extensions/sew-runner`: it passes trusted replay options through to
+the Sew model and rejects authoritative cancellation for parallel, multi-entry,
+and registry-suite runs. Cancellation runner checks and clean-consumer
+resolution passed from an isolated checkout. Legacy simulation and batch
+registry entries remain unavailable because their phase-source dependency
+`resolver-sim.sim.adversarial` has not been extracted. The model and runner pin
+PRF `integration-dev` revision
 `efafe02cf10a70aff6bdf1743a7858d6883a5630`, which provides the canonical
 transition API.
 

@@ -59,14 +59,16 @@ clojure -Srepro -M:in-tree-test -e "(require 'clojure.test 'resolver-sim.cancell
 ```
 
 This is exercised simulation behavior, not independently qualified execution
-or external-chain custody. The Sew runner package is included in the current
-completion candidate. Its runner forwards the trusted replay context and rejects
+or external-chain custody. The Sew runner package is included in the published
+review candidate `341746989c29d4457c0b5323bf5171ffeee9596e`. Its runner forwards the trusted replay context and rejects
 authoritative cancellation when the request is parallel, multi-entry, or uses a
 registry-suite entrypoint. The current package graph exposes cancellation
 replay; legacy simulation and batch entries remain unavailable while phase-source
-extraction is pending. Clean-consumer resolution and end-to-end runner
-qualification remain outstanding until the candidate is published and tested
-from an isolated consumer checkout.
+extraction is pending. From a fresh clone, the package suite passed 744 tests
+and 2,504 assertions, the clean-consumer contract suite passed 58 tests and 140
+assertions, the focused cancellation suite passed 8 tests and 37 assertions,
+and the runner cancellation/registry checks passed 4 tests and 12 assertions.
+External-chain custody and independent qualification remain unproven.
 
 ## Extraction status
 
@@ -81,9 +83,9 @@ and clean-consumer contract suite resolve from pinned public dependencies. The
 broad integration suite uses the sibling yield adapter source from this Sew
 repository.
 
-The aggregate Sew runtime manifest pins this model package to candidate
-revision `fab7e2038e27a50c7fd3e66aaa5899f8604b1dbc`; clean consumer resolution
-of that pin requires publishing the candidate revision.
+The aggregate Sew runtime manifest pins this model package to published
+candidate revision `fab7e2038e27a50c7fd3e66aaa5899f8604b1dbc`; its clean
+consumer resolution was exercised from an isolated clone.
 
 This package is maintained in the `sew-model-extensions` repository alongside
 the Sew yield integration that composes it. Keep the clean-consumer suite
