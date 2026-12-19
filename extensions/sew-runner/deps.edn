@@ -9,7 +9,7 @@
          :deps/root "."}
         org.protocol-robustness/prf-sew-prf-runtime
         {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "b459edc667ce145736ea11f495dc19f7988683a5"
+         :git/sha "ebc9686ce8518f047ef484ac4bbb0d5d7f2f2256"
          :deps/root "extensions/sew-prf-runtime"}}
  :aliases {:test {:extra-paths ["test"]
                   :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}}}}}
