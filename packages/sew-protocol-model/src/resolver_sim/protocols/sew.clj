@@ -29,6 +29,7 @@
             [resolver-sim.protocols.sew.action-context :as actx]
             [resolver-sim.extensions.force-authorisation :as force-extension]
             [resolver-sim.composition.semantic :as semantic]
+            [resolver-sim.protocols.sew.force-authorisation-vocabulary :as fa-vocab]
             [resolver-sim.time.context :as time-ctx]
             [resolver-sim.hash.canonical :as hash]
             [resolver-sim.hash.reference :as hash-ref]
@@ -71,10 +72,10 @@
 
 (defn force-authorisation-action?
   "True when `action` belongs to the force-authorisation action class.
-   Class membership is owned by the semantic-composition API; Sew keeps no
-   protocol-owned copy of the action set."
+   Class membership is owned by the Sew-owned vocabulary namespace
+   (`resolver-sim.protocols.sew.force-authorisation-vocabulary`)."
   [action]
-  (contains? semantic/force-authorisation-actions action))
+  (contains? fa-vocab/force-authorisation-actions action))
 
 (defn composition-selected-action?
   "True when the context's active semantic composition selects `action`
@@ -122,7 +123,7 @@
       (and (:valid? (semantic/validate composition))
            (semantic/selected-capability?
             composition
-            semantic/custody-execution-capability))
+            fa-vocab/custody-execution-capability))
        ;; No composition: authoritative fails closed; legacy requires the
        ;; explicit compatibility path.
       (if (= :authoritative (:execution-mode context :legacy))
@@ -2493,7 +2494,7 @@
          ;; scenarios without one retain their pre-Phase-2 initialized shape.
         (if (and composition
                  (not (semantic/state-regions-selected? composition)))
-          (apply dissoc world semantic/force-authorisation-state-regions)
+          (apply dissoc world fa-vocab/force-authorisation-state-regions)
           world))))
 
   (build-execution-context [_ agents protocol-params]
