@@ -1,5 +1,6 @@
 (ns resolver-sim.protocols.sew.pro-rata-application-test-runner
-  (:require [clojure.test :as test]
+  (:require [resolver-sim.protocols.sew.test-support.operation-resolution :as operation-resolution]
+            [clojure.test :as test]
             [resolver-sim.adapters.sew.aggregate-held-credit-test]
             [resolver-sim.adapters.sew.aggregate-held-credit-numeric-realization-test]
             [resolver-sim.pro-rata.realized-allocation-aggregate-held-credit-test]
@@ -14,6 +15,7 @@
     resolver-sim.protocols.sew.pro-rata-application-test])
 
 (defn -main [& _]
-  (let [result (apply test/run-tests test-namespaces)]
+  (let [result (operation-resolution/run-with-selected-operation-resolution
+           (fn [] (apply test/run-tests test-namespaces)))]
     (when (pos? (+ (:fail result) (:error result)))
       (System/exit 1))))
