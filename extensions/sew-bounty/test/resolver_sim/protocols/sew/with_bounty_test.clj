@@ -1,6 +1,7 @@
 (ns resolver-sim.protocols.sew.with-bounty-test
   "Focused adapter regression tests for with-bounty idempot(ns resolver-sim.protocols.sew.with-bounty-test)ent replay."
-  (:require [clojure.test :refer [deftest is]]
+  (:require [resolver-sim.protocols.sew.test-support.operation-resolution :as operation-resolution]
+            [clojure.test :refer [deftest is]]
             [resolver-sim.protocols.sew.with-bounty-test-support :as proof]
             [resolver-sim.protocols.sew.with-bounty-test-fixtures :as fixtures]
             [resolver-sim.economics.with-bounty.verification :as verification]
@@ -28,9 +29,14 @@
            :base/result {:resolved-amount 10000}
            :adapter-support sut/adapter-support})))
 
+(defn- base-world
+  "Plain bounty world carrying only Sew's rooted operation resolution."
+  []
+  (select-keys (operation-resolution/empty-world) [:operation-resolution]))
+
 (deftest idempotent-replay-rejects-fabricated-or-mutated-artifacts
   (let [plan (applied-plan)
-        first-application (sut/apply-with-bounty-plan plan {} fixtures/funding-trust-policy)
+        first-application (sut/apply-with-bounty-plan plan (base-world) fixtures/funding-trust-policy)
         world (:world first-application)
         payable-id (:plan/obligation-id plan)
         backing-id (str "backing-" payable-id)]
@@ -56,7 +62,7 @@
   (let [first-plan (plan-for-operation "sha256:operation-1")
         second-plan (plan-for-operation "sha256:operation-2")
         third-plan (plan-for-operation "sha256:operation-3")
-        first-world (:world (sut/apply-with-bounty-plan first-plan {} fixtures/funding-trust-policy))
+        first-world (:world (sut/apply-with-bounty-plan first-plan (base-world) fixtures/funding-trust-policy))
         world (:world (sut/apply-with-bounty-plan second-plan first-world fixtures/funding-trust-policy))]
     (is (= :violation/bounty-reserve-overcommitted
            (drift-violation third-plan world)))))
@@ -67,7 +73,7 @@
                                      :event/actor :researcher/pseudonym-7}
                      :base/result {:resolved-amount 10000}
                      :adapter-support sut/adapter-support})
-        world (:world (sut/apply-with-bounty-plan (:plan evaluation) {} fixtures/funding-trust-policy))
+        world (:world (sut/apply-with-bounty-plan (:plan evaluation) (base-world) fixtures/funding-trust-policy))
         payable (first (vals (:with-bounty/payables world)))]
     (is (= :applied (:status evaluation)))
     (is (= "researcher/pseudonym-7" (:payable/beneficiary payable)))

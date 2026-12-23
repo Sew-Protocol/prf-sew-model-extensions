@@ -4,7 +4,8 @@
    paths. Covers preflight fail-before-mutation, idempotency (no duplicate
    economic state under retry), reserve conservation, and bound transition
    evidence (design note §19 Sew parity)."
-  (:require [clojure.set :as set]
+  (:require [resolver-sim.protocols.sew.test-support.operation-resolution :as operation-resolution]
+            [clojure.set :as set]
             [clojure.test :refer [deftest is testing]]
             [resolver-sim.economics.effects :as effects]
             [resolver-sim.economics.with-bounty.application-plan :as wb-plan]
@@ -37,6 +38,11 @@
     (is (= :applied status) (pr-str violations))
     plan))
 
+(defn- base-world
+  "Plain bounty world carrying only Sew's rooted operation resolution."
+  []
+  (select-keys (operation-resolution/empty-world) [:operation-resolution]))
+
 (defn- apply-plan [plan world]
   (sew-wb/apply-with-bounty-plan plan world fixtures/funding-trust-policy))
 
@@ -59,7 +65,7 @@
                      (assoc :plan/hash (wb-plan/plan-hash (assoc plan :plan/effects
                                                                  (conj (:plan/effects plan)
                                                                        unsupported)))))
-        world-before {}]
+        world-before (base-world)]
     (is (not (:valid? (sew-wb/preflight tampered fixtures/funding-trust-policy))))
     (is (thrown-with-msg?
          clojure.lang.ExceptionInfo
@@ -70,7 +76,7 @@
 
 (deftest apply-creates-payable-backing-claimable-and-custody
   (let [plan (evaluated-plan)
-        result (apply-plan plan {})
+        result (apply-plan plan (base-world))
         world (:world result)]
     (is (false? (:idempotent? result)))
     ;; reserve custody via the canonical held path
@@ -98,7 +104,7 @@
 
 (deftest observed-direct-payout-retains-and-replays-canonical-settlement
   (let [plan (evaluated-plan)
-        world (:world (apply-plan plan {}))
+        world (:world (apply-plan plan (base-world)))
         payable (get-in world [:with-bounty/payables (:plan/obligation-id plan)])
         backing (some #(when (= (:payable/hash payable) (:backing/payable-root %)) %)
                       (vals (:with-bounty/backings world)))
@@ -174,7 +180,7 @@
 
 (deftest retry-is-idempotent-without-duplicate-state
   (let [plan (evaluated-plan)
-        first-result (apply-plan plan {})
+        first-result (apply-plan plan (base-world))
         second-result (apply-plan plan (:world first-result))
         world (:world second-result)]
     (is (true? (:idempotent? second-result)))
@@ -198,7 +204,7 @@
 
 (deftest reserve-conservation-holds
   (let [plan (evaluated-plan)
-        result (apply-plan plan {})
+        result (apply-plan plan (base-world))
         world (:world result)
         backing (first (vals (:with-bounty/backings world)))
         payable (first (vals (:with-bounty/payables world)))]
@@ -217,7 +223,7 @@
         tampered (assoc plan :plan/context
                         (assoc (:plan/context plan) :note "tampered"))
         tampered (assoc tampered :plan/hash (wb-plan/plan-hash tampered))
-        world (:world (apply-plan plan {}))]
+        world (:world (apply-plan plan (base-world)))]
     (is (not= (:plan/hash plan) (:plan/hash tampered)))
     (is (= (:plan/obligation-id plan) (:plan/obligation-id tampered)))
     (is (thrown-with-msg?
@@ -244,7 +250,7 @@
                 :funding-trust-policy fixtures/funding-trust-policy
                 :adapter-support sew-wb/adapter-support})
         other-plan (:plan other)
-        world (:world (apply-plan plan {}))]
+        world (:world (apply-plan plan (base-world)))]
     (is (= :applied (:status other)))
     (is (not= (:plan/obligation-id plan) (:plan/obligation-id other-plan)))
     (is (= (:plan/no-duplicate-creation-key plan)
@@ -256,7 +262,7 @@
 
 (deftest idempotent-replay-with-drifted-state-fails
   (let [plan (evaluated-plan)
-        world (:world (apply-plan plan {}))
+        world (:world (apply-plan plan (base-world)))
         drifted (update world :with-bounty/backings dissoc (str "backing-" (:plan/obligation-id plan)))]
     (is (thrown-with-msg?
          clojure.lang.ExceptionInfo
@@ -265,7 +271,7 @@
 
 (deftest idempotent-replay-requires-exact-custody-reservation
   (let [plan (evaluated-plan)
-        world (:world (apply-plan plan {}))
+        world (:world (apply-plan plan (base-world)))
         drifted (assoc-in world [:held-adjustments 0 :held/reason] :other-reservation)]
     ;; A held-adjustment count alone must not permit a mismatched reservation to
     ;; satisfy a replay of the committed plan.
@@ -301,7 +307,7 @@
                       :funding-available 1000
                       :funding-evidence (get-in base [:plan/context :funding/source-evidence])})
         tampered (:plan plan-result)
-        world-before {}]
+        world-before (base-world)]
     (is (= :invalid (:status plan-result)))
     (is (thrown? clojure.lang.ExceptionInfo
                  (apply-plan tampered world-before)))
@@ -311,7 +317,7 @@
 
 (deftest transition-binds-exact-artifacts
   (let [plan (evaluated-plan)
-        result (apply-plan plan {})
+        result (apply-plan plan (base-world))
         world (:world result)
         transition (:transition result)
         adjustment-id (get-in transition [:custody/adjustment-roots 0 :held-adjustment/id])]
@@ -328,7 +334,7 @@
 
 (deftest claimable-derives-from-backed-payable
   (let [plan (evaluated-plan)
-        world (:world (apply-plan plan {}))]
+        world (:world (apply-plan plan (base-world)))]
     (is (:valid? (verification/verify-application-world
                   world {:funding-trust-policy fixtures/funding-trust-policy})))
     (is (not (:valid? (verification/verify-application-world
@@ -361,7 +367,7 @@
                           :plan/effects effects
                           :plan/hash (wb-plan/plan-hash
                                       (assoc plan :plan/effects effects)))
-          world-before {}
+          world-before (base-world)
           result (sew-wb/preflight tampered fixtures/funding-trust-policy)]
       (is (not (:valid? result)))
       (is (some #(= :violation/unsupported-custody-action-for-adapter (:violation/id %))
@@ -375,7 +381,7 @@
 
 (deftest direct-payout-requires-authenticated-full-payment-and-is-replay-safe
   (let [plan (evaluated-plan)
-        funded-world (:world (apply-plan plan {}))
+        funded-world (:world (apply-plan plan (base-world)))
         payable (get-in funded-world [:with-bounty/payables (:plan/obligation-id plan)])
         backing (first (vals (:with-bounty/backings funded-world)))
         receipt (fixtures/payout-receipt payable backing)
@@ -400,7 +406,7 @@
 
 (deftest direct-payout-rejects-forgery-untrusted-authority-and-partial-payment
   (let [plan (evaluated-plan)
-        world (:world (apply-plan plan {}))
+        world (:world (apply-plan plan (base-world)))
         payable (get-in world [:with-bounty/payables (:plan/obligation-id plan)])
         backing (first (vals (:with-bounty/backings world)))
         receipt (fixtures/payout-receipt payable backing)

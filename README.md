@@ -21,7 +21,7 @@ shared PRF runner host from an immutable Git revision.
 ## Dependencies
 
 The Sew model and adapters pin PRF core to immutable revision
-`4c4b9ac4b3bbbac3e44a47cb4df7d5197bee7dc3`. Sew package dependencies use
+`aa46e0297779a37526bb2be69753677cc94ba9c7`. Sew package dependencies use
 immutable Git subdirectory revisions from this repository; no runtime manifest
 depends on a local sibling checkout.
 

@@ -3,14 +3,15 @@
 ;; has a published immutable revision.
 {:paths ["src" "resources"]
  :deps {org.clojure/clojure {:mvn/version "1.12.0"}
+        ;; Sibling model package (the in-repo source carries operation-selection).
+        org.protocol-robustness/prf-sew-protocol-model
+        {:local/root "../../packages/sew-protocol-model"}
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "4c4b9ac4b3bbbac3e44a47cb4df7d5197bee7dc3"
+         :git/sha "aa46e0297779a37526bb2be69753677cc94ba9c7"
          :deps/root "."}
         org.protocol-robustness/prf-sew-yield-integration
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-yield-integration"}}
+        {:local/root "../sew-yield-integration"}}
  :aliases {:reference-validation
            {:main-opts ["-m" "resolver-sim.protocols.sew.reference-validation-runner"]}
            :test {:extra-paths ["test" "../../qualification"]
