@@ -10,7 +10,7 @@
             [resolver-sim.time.context :as time-ctx]))
 
 (def ^:const schema "sew/adjudication-snapshot.v1")
-(def ^:const domain :sew-adjudication-snapshot-v1)
+(def ^:const domain "SEW_ADJUDICATION_SNAPSHOT_V1")
 (def ^:private root-key :sew/adjudication-snapshot-root)
 (def ^:private source-fields
   #{:dispute/question-root :dispute/evidence-set-root

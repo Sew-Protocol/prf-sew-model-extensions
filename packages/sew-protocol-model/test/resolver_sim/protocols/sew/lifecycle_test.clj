@@ -7,6 +7,7 @@
             [clojure.test :refer [deftest is testing run-tests]]
             [resolver-sim.protocols.registry :as protocol-registry]
             [resolver-sim.protocols.sew.types        :as t]
+            [resolver-sim.protocols.sew.test-support.operation-resolution :as test-world]
             [resolver-sim.protocols.sew.lifecycle    :as lc]
             [resolver-sim.protocols.sew.accounting   :as acct]
             [resolver-sim.protocols.sew.registry     :as reg]
@@ -53,7 +54,7 @@
   ([] (create-one {}))
   ([settings-overrides]
    (lc/create-escrow
-    (t/empty-world 1000)
+    (test-world/empty-world 1000)
     alice usdc bob 1000
     (merge base-settings settings-overrides)
     base-snapshot)))
@@ -104,23 +105,23 @@
 
 (deftest create-escrow-zero-fee
   (let [snap (snap-fix/escrow-snapshot {:escrow-fee-bps 0})
-        r    (lc/create-escrow (t/empty-world 1000) alice usdc bob 1000 base-settings snap)
+        r    (lc/create-escrow (test-world/empty-world 1000) alice usdc bob 1000 base-settings snap)
         et   (t/get-transfer (:world r) 0)]
     (is (= 1000 (:amount-after-fee et)) "no fee deducted when fee-bps=0")
     (is (= 0    (get-in (:world r) [:total-fees usdc] 0)))))
 
 (deftest create-escrow-guard-nil-token
-  (let [r (lc/create-escrow (t/empty-world) alice nil bob 1000 base-settings base-snapshot)]
+  (let [r (lc/create-escrow (test-world/empty-world) alice nil bob 1000 base-settings base-snapshot)]
     (is (false? (:ok r)))
     (is (= :invalid-token (:error r)))))
 
 (deftest create-escrow-guard-nil-to
-  (let [r (lc/create-escrow (t/empty-world) alice usdc nil 1000 base-settings base-snapshot)]
+  (let [r (lc/create-escrow (test-world/empty-world) alice usdc nil 1000 base-settings base-snapshot)]
     (is (false? (:ok r)))
     (is (= :invalid-recipient (:error r)))))
 
 (deftest create-escrow-guard-zero-amount
-  (let [r (lc/create-escrow (t/empty-world) alice usdc bob 0 base-settings base-snapshot)]
+  (let [r (lc/create-escrow (test-world/empty-world) alice usdc bob 0 base-settings base-snapshot)]
     (is (false? (:ok r)))
     (is (= :amount-zero (:error r)))))
 
@@ -131,27 +132,27 @@
 
 (deftest create-escrow-applies-default-auto-release
   (let [snap (snap-fix/escrow-snapshot {:escrow-fee-bps 0 :default-auto-release-delay 3600})
-        r    (lc/create-escrow (t/empty-world 1000) alice usdc bob 1000 base-settings snap)
+        r    (lc/create-escrow (test-world/empty-world 1000) alice usdc bob 1000 base-settings snap)
         et   (t/get-transfer (:world r) 0)]
     (is (= (+ 1000 3600) (:auto-release-time et))
         "auto-release-time = block-time + default-delay")))
 
 (deftest create-escrow-applies-default-auto-cancel
   (let [snap (snap-fix/escrow-snapshot {:escrow-fee-bps 0 :default-auto-cancel-delay 7200})
-        r    (lc/create-escrow (t/empty-world 1000) alice usdc bob 1000 base-settings snap)
+        r    (lc/create-escrow (test-world/empty-world 1000) alice usdc bob 1000 base-settings snap)
         et   (t/get-transfer (:world r) 0)]
     (is (= (+ 1000 7200) (:auto-cancel-time et)))))
 
 (deftest create-escrow-explicit-auto-times-override-defaults
   (let [snap (snap-fix/escrow-snapshot {:escrow-fee-bps 0 :default-auto-release-delay 3600})
         sett (t/make-escrow-settings {:auto-release-time 9999})
-        r    (lc/create-escrow (t/empty-world 1000) alice usdc bob 1000 sett snap)
+        r    (lc/create-escrow (test-world/empty-world 1000) alice usdc bob 1000 sett snap)
         et   (t/get-transfer (:world r) 0)]
     (is (= 9999 (:auto-release-time et)) "explicit setting overrides default")))
 
 (deftest create-escrow-custom-resolver-in-settings
   (let [sett (t/make-escrow-settings {:custom-resolver "0xResolver"})
-        r    (lc/create-escrow (t/empty-world) alice usdc bob 1000 sett base-snapshot)
+        r    (lc/create-escrow (test-world/empty-world) alice usdc bob 1000 sett base-snapshot)
         et   (t/get-transfer (:world r) 0)]
     (is (= "0xResolver" (:dispute-resolver et)))))
 
@@ -389,7 +390,7 @@
         sett     (t/make-escrow-settings
                   {:auto-cancel-time 2000
                    :custom-resolver  resolver})
-        w0       (t/empty-world 1000)
+        w0       (test-world/empty-world 1000)
         {:keys [world workflow-id]} (lc/create-escrow w0 alice usdc bob 2000 sett snap)
         ;; Register resolver with stake
         w2       (reg/register-stake world resolver 5000)
@@ -484,7 +485,7 @@
                    :appeal-bond-protocol-fee-bps 0})
         sett     (t/make-escrow-settings
                   {:custom-resolver resolver})
-        w0       (-> (t/empty-world 1000)
+        w0       (-> (test-world/empty-world 1000)
                      (assoc-in [:token-fot-bps usdc] fot-bps))
         {:keys [world workflow-id]} (lc/create-escrow w0 alice usdc bob 2000 sett snap)
         w2       (reg/register-stake world resolver 5000)
@@ -562,7 +563,7 @@
    Resolver stake is tracked separately in :resolver-stakes."
   (let [agent-index {0 {:address "0xRes"}}
         ctx         {:agent-index agent-index}
-        world0      (t/empty-world 1000)
+        world0      (test-world/empty-world 1000)
         event       {:params  {:resolver "0xRes" :amount 5000 :token "USDC"}
                      :action  "register-stake"
                      :agent   0}
@@ -582,7 +583,7 @@
    Resolver stake is tracked separately in :resolver-stakes."
   (let [agent-index {0 {:address "0xRes"}}
         ctx         {:agent-index agent-index}
-        world0      (t/empty-world 1000)
+        world0      (test-world/empty-world 1000)
         reg-event   {:params  {:resolver "0xRes" :amount 5000 :token "USDC"}
                      :action  "register-stake"
                      :agent   0}

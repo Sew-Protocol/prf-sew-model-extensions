@@ -46,7 +46,13 @@
    accounting/sub-held). Semantic authority comes from admission-opts
    :operation-id (never the accounting direction or the action name)."
   [accounting-fn world token amount accounting-opts admission-opts]
-  (let [decision (admission/admit-held-mutation admission-opts)]
+  (let [operation-resolution (or (:operation-resolution admission-opts)
+                                 (:operation-resolution world)
+                                 (get-in world [:semantic-composition :resolution]))
+        admission-opts (cond-> admission-opts
+                         operation-resolution
+                         (assoc :operation-resolution operation-resolution))
+        decision (admission/admit-held-mutation admission-opts)]
     (case (:admission decision)
       :proceed-ordinary
       (accounting-fn world token amount accounting-opts)
