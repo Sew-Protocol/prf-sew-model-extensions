@@ -1,0 +1,9 @@
+;; PRF host capabilities supplied by the Sew runner package. Data, not code:
+;; symbols are resolved lazily by resolver-sim.capability in PRF. Any classpath
+;; that includes this package gains these capabilities; PRF itself does not
+;; depend on Sew.
+{:scenario/run-and-report           resolver-sim.io.scenario-runner/run-and-report
+ :scenario/suite-summaries          resolver-sim.io.scenario-runner/known-suite-summaries
+ :invariant/run-registry-suite      resolver-sim.io.scenario-runner/run-registry-suite-and-report
+ :invariant/validate-all-scenarios! resolver-sim.protocols.sew.invariant-scenarios/validate-all-scenarios!
+ :invariant/scenario-type-registry  resolver-sim.protocols.sew.invariant-scenarios/scenario-type-registry}
