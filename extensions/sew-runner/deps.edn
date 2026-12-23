@@ -1,7 +1,7 @@
 ;; Sew runner application assembly extracted from the PRF repository.
 ;; The PRF runner host remains an immutable Git dependency; all Sew model and
 ;; adapter dependencies are composed by the code-free Sew runtime package.
-{:paths ["src"]
+{:paths ["src" "resources"]
  :deps {org.clojure/clojure {:mvn/version "1.12.0"}
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
