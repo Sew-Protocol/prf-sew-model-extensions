@@ -4,6 +4,7 @@
 ;; depend on Sew.
 {:scenario/run-and-report           resolver-sim.io.scenario-runner/run-and-report
  :scenario/suite-summaries          resolver-sim.io.scenario-runner/known-suite-summaries
+ :scenario/resolve-path-run-request resolver-sim.io.scenario-runner/resolve-path-run-request
  :invariant/run-registry-suite      resolver-sim.io.scenario-runner/run-registry-suite-and-report
  :invariant/validate-all-scenarios! resolver-sim.protocols.sew.invariant-scenarios/validate-all-scenarios!
  :invariant/scenario-type-registry  resolver-sim.protocols.sew.invariant-scenarios/scenario-type-registry

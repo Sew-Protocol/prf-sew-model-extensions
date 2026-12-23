@@ -1,0 +1,38 @@
+;; Sew-dependent integration tests that used to live in the PRF repository.
+;; They exercise PRF machinery through Sew's protocol, runner and packs, so they
+;; belong with Sew; PRF itself no longer depends on Sew.
+{:paths ["src" "resources"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.0"}
+        org.protocol-robustness/prf-core
+        {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
+         :git/sha "aa46e0297779a37526bb2be69753677cc94ba9c7"
+         :deps/root "."}
+        org.protocol-robustness/prf-sew-protocol-model
+        {:local/root "../../packages/sew-protocol-model"}
+        org.protocol-robustness/prf-sew-runner
+        {:local/root "../sew-runner"}
+        org.protocol-robustness/prf-sew-yield-integration
+        {:local/root "../sew-yield-integration"}
+        org.protocol-robustness/prf-sew-pro-rata-economics
+        {:local/root "../sew-pro-rata-economics"}
+        org.protocol-robustness/prf-sew-pro-rata-slashing
+        {:local/root "../sew-pro-rata-slashing"}
+        org.protocol-robustness/prf-sew-reference-validation
+        {:local/root "../sew-reference-validation"}
+        org.protocol-robustness/prf-sew-analysis
+        {:local/root "../sew-analysis"}}
+ :aliases {:test {:extra-paths ["test" "../../packages/sew-protocol-model/test"]
+                  :main-opts ["-m" "resolver-sim.integration-test-runner"]
+                  :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}
+                               org.protocol-robustness/prf-concepts
+                               {:git/url "https://github.com/protocol-robustness/prf-extensions.git"
+                                :git/sha "0078ab6c8e4b07d281629ce78a20a76fa8624bd4"
+                                :deps/root "concepts"}
+                               org.protocol-robustness/prf-force-authorisation
+                               {:git/url "https://github.com/protocol-robustness/prf-extensions.git"
+                                :git/sha "754c1705c79e77800f0d31bb5c75d03a4306f7f9"
+                                :deps/root "packages/force-authorisation"}
+                               org.protocol-robustness/prf-held-custody
+                               {:git/url "https://github.com/protocol-robustness/prf-extensions.git"
+                                :git/sha "754c1705c79e77800f0d31bb5c75d03a4306f7f9"
+                                :deps/root "packages/held-custody"}}}}}
