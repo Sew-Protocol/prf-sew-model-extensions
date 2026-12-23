@@ -4,7 +4,7 @@
  :deps {org.clojure/clojure {:mvn/version "1.12.0"}
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "4c4b9ac4b3bbbac3e44a47cb4df7d5197bee7dc3"
+         :git/sha "aa46e0297779a37526bb2be69753677cc94ba9c7"
          :deps/root "."}}
  :aliases {:sew-pro-rata-economics
            {:extra-deps
@@ -20,4 +20,14 @@
                                 :deps/root "extensions/sew-pro-rata-economics"}}}
            :in-tree-test {:extra-paths ["test"
                                         "../../extensions/sew-yield-integration/src"]
-                          :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}}}}}
+                          :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}
+                                       ;; PRF's protocol-neutral extension packages that the
+                                       ;; held-state replay tests load by name.
+                                       org.protocol-robustness/prf-force-authorisation
+                                       {:git/url "https://github.com/protocol-robustness/prf-extensions.git"
+                                        :git/sha "754c1705c79e77800f0d31bb5c75d03a4306f7f9"
+                                        :deps/root "packages/force-authorisation"}
+                                       org.protocol-robustness/prf-held-custody
+                                       {:git/url "https://github.com/protocol-robustness/prf-extensions.git"
+                                        :git/sha "754c1705c79e77800f0d31bb5c75d03a4306f7f9"
+                                        :deps/root "packages/held-custody"}}}}}

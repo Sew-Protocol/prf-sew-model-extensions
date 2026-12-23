@@ -26,7 +26,7 @@
 (deftest ruling-is-closed-rooted-domain-separated-and-field-bound
   (let [artifact (ruling/build-dispute-ruling (input))
         payload (ruling/ruling-payload artifact)
-        old-domain-root (str "sha256:" (hc/domain-hash :sew-resolution-decision-v1
+        old-domain-root (str "sha256:" (hc/domain-hash "SEW_RESOLUTION_DECISION_V1"
                                                        (hc/project-canonical-safe payload)))]
     (is (ruling/valid-dispute-ruling? artifact))
     (is (= (:ruling/root artifact)
