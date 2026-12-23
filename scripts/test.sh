@@ -17,4 +17,5 @@ cd "$repo_root"
 (cd extensions/sew-yield-integration && clojure -Srepro -M:test)
 (cd extensions/sew-financial-lifecycle && clojure -Srepro -M:test)
 (cd extensions/sew-pro-rata-slashing && clojure -Srepro -M:test)
+(cd extensions/sew-reference-validation && clojure -Srepro -M:test)
 (cd qualification/sew-domain-reference-v1 && ./scripts/run.sh && ./scripts/verify.sh)
