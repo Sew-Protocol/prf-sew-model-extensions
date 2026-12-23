@@ -293,6 +293,7 @@
      {:benchmark-id "E5"
       :label "Yield Accrual During Dispute"
       :hypothesis "Yield accrues through resolution with held-delta accounted (100%)"
+      :class :protocol-kernel-evidence ; drives Sew create-escrow/execute-resolution
       :passed? passed?
       :results results
       :summary {:total-trials total-count
