@@ -7,5 +7,7 @@
  :aliases {:test {:extra-paths ["test"
                                 "../sew-yield-integration/src"
                                 "../../packages/sew-protocol-model/test"]
-                  :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}}
+                  :extra-deps {org.protocol-robustness/prf-sew-protocol-model
+                               {:local/root "../../packages/sew-protocol-model"}
+                               org.clojure/test.check {:mvn/version "1.1.1"}}
                   :main-opts ["-m" "resolver-sim.protocols.sew.financial.test-runner"]}}}

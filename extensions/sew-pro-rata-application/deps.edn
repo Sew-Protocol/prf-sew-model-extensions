@@ -10,4 +10,6 @@
          :git/sha "e086a4251f728e6a701d080d236ede7a3bcbcc89"
          :deps/root "packages/sew-protocol-model"}}
  :aliases {:test {:extra-paths ["test" "../../packages/sew-protocol-model/test"]
+                  :extra-deps {org.protocol-robustness/prf-sew-protocol-model
+                               {:local/root "../../packages/sew-protocol-model"}}
                   :main-opts ["-m" "resolver-sim.protocols.sew.pro-rata-application-test-runner"]}}}

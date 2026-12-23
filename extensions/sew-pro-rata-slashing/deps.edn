@@ -14,7 +14,9 @@
          :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
          :deps/root "extensions/sew-pro-rata-economics"}}
  :aliases {:test {:extra-paths ["test" "../../packages/sew-protocol-model/test"]
-                  :extra-deps {org.protocol-robustness/prf-sew-yield-integration
+                  :extra-deps {org.protocol-robustness/prf-sew-protocol-model
+                               {:local/root "../../packages/sew-protocol-model"}
+                               org.protocol-robustness/prf-sew-yield-integration
                                {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
                                 :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
                                 :deps/root "extensions/sew-yield-integration"}
