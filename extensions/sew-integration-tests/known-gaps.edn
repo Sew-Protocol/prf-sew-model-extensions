@@ -3,7 +3,6 @@
 ;; move that are NOT yet triaged. Excluded from the exit code, but still run and
 ;; printed. Remove an entry when fixed.
 {
- "dummy-protocol-passes-scenarios" {:category "protocol-adapter" :reason "DummyProtocol has no metric vocabulary for Sew scenarios' :theory :falsifies-if metrics (:unknown-theory-metric); needs a dummy-side vocabulary or a PRF-neutral scenario set"}
  "canonical-scenario-registry-validates" {:category "scenario-registry" :reason "scenario_registry.clj:106 missing scenario file; test reads PRF-repo-relative evaluation/ data"}
  "forensic-adapter-verifies-real-golden-bundle-and-rejects-substitution" {:category "protocol-commands" :reason "golden bundle written under a temp dir that does not exist; PRF-repo-relative golden data"}
  "retained-execution-check-reconstructs-and-rejects-mutated-evidence" {:category "protocol-commands" :reason "same golden-bundle/temp-dir dependency"}
