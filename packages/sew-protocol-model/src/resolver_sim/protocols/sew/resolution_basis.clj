@@ -17,7 +17,7 @@
             [resolver-sim.protocols.sew.adjudication-case :as adjudication-case]))
 
 (def ^:const schema "sew-resolution-basis.v1")
-(def ^:const domain :sew-resolution-basis-v1)
+(def ^:const domain "SEW_RESOLUTION_BASIS_V1")
 (def ^:const purpose :sew-dispute-resolution)
 
 (def authority-modes #{:primary :fallback})
@@ -133,7 +133,7 @@
 
 (defn- live-root [kind value]
   (ref/sha256-ref
-   (hc/domain-hash :sew-resolution-live-commitment-v1
+   (hc/domain-hash "SEW_RESOLUTION_LIVE_COMMITMENT_V1"
                    (hc/project-canonical-safe {:commitment/kind kind
                                                :commitment/value (canonical-live-value value)}))))
 
@@ -332,7 +332,7 @@
    mutable adjudicator registry."
   [basis]
   (ref/sha256-ref
-   (hc/domain-hash :sew-adjudicator-binding-v1
+   (hc/domain-hash "SEW_ADJUDICATOR_BINDING_V1"
                    (hc/project-canonical-safe
                     (select-keys basis [:resolver/root
                                         :resolver/authorization-root

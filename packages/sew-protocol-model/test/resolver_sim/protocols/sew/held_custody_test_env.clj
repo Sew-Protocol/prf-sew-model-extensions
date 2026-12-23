@@ -7,6 +7,7 @@
             [resolver-sim.protocols.sew.invariants :as invariants]
             [resolver-sim.assurance.custody :as custody]
             [resolver-sim.extensions.force-authorisation :as force-extension]
+            [resolver-sim.protocols.sew.extension-manifest :as sew-extension]
             [resolver-sim.hash.canonical :as hash]
             [resolver-sim.hash.reference :as hash-ref]))
 
@@ -337,10 +338,12 @@
      :snapshot snapshot
      :governance-mode :restricted
      :governance-identity (:governance identities)
-     ;; Force-authorisation actions are admitted via the explicit legacy
-     ;; compatibility path (flag + installed force extension).
+     ;; Legacy test actions require explicit installation of both the Sew
+     ;; capability manifest and the protocol-neutral override package.
      :force-authorisation/allow-local-compatibility? true
-     :extension-map (force-extension/install (force-extension/install-governed-authority {}))
+     :extension-map (sew-extension/install
+                     (force-extension/install
+                      (force-extension/install-governed-authority {})))
      :force-authorisation-policy
      (or force-authorisation-policy
          {:allowed-reasons #{:resolver-overcapacity}

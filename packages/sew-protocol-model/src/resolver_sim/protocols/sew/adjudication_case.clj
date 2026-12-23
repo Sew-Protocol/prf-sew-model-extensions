@@ -39,36 +39,36 @@
                  (ref/valid-sha256-ref? subject-root)
                  (valid-ref? predecessor-decision-root))
     (throw (ex-info "Invalid SEW dispute question inputs" {:type :invalid-dispute-question})))
-  (artifact question-schema :sew-dispute-question-v1 :sew/dispute-question-root
+  (artifact question-schema "SEW_DISPUTE_QUESTION_V1" :sew/dispute-question-root
             {:workflow/id workflow-id :adjudication/round-id round-id
              :subject/root subject-root :issue :escrow-resolution
              :predecessor-decision/root predecessor-decision-root
              :ruling/outcome-mapping outcome-mapping}))
 
 (defn valid-dispute-question? [x]
-  (and (valid-artifact? question-schema :sew-dispute-question-v1 :sew/dispute-question-root
+  (and (valid-artifact? question-schema "SEW_DISPUTE_QUESTION_V1" :sew/dispute-question-root
                         #{:artifact/schema :workflow/id :adjudication/round-id :subject/root :issue
                           :predecessor-decision/root :ruling/outcome-mapping}
                         #{:subject/root :predecessor-decision/root} x)
        (= :escrow-resolution (:issue x)) (= outcome-mapping (:ruling/outcome-mapping x))))
 
 (defn build-ruling-schema []
-  (artifact ruling-schema :sew-ruling-schema-v1 :sew/ruling-schema-root
+  (artifact ruling-schema "SEW_RULING_SCHEMA_V1" :sew/ruling-schema-root
             {:ruling/outcomes [:release :refund :refuse]
              :ruling/outcome-mapping outcome-mapping}))
 (defn valid-ruling-schema? [x]
-  (and (valid-artifact? ruling-schema :sew-ruling-schema-v1 :sew/ruling-schema-root
+  (and (valid-artifact? ruling-schema "SEW_RULING_SCHEMA_V1" :sew/ruling-schema-root
                         #{:artifact/schema :ruling/outcomes :ruling/outcome-mapping} #{} x)
        (= [:release :refund :refuse] (:ruling/outcomes x))
        (= outcome-mapping (:ruling/outcome-mapping x))))
 
 (defn build-adjudication-policy []
-  (artifact policy-schema :sew-adjudication-policy-v1 :sew/adjudication-policy-root
+  (artifact policy-schema "SEW_ADJUDICATION_POLICY_V1" :sew/adjudication-policy-root
             {:policy/allowed-rulings [:release :refund :refuse]
              :policy/refuse-semantics :no-settlement
              :policy/evidence-basis :closed-canonical-round-evidence-set}))
 (defn valid-adjudication-policy? [x]
-  (and (valid-artifact? policy-schema :sew-adjudication-policy-v1 :sew/adjudication-policy-root
+  (and (valid-artifact? policy-schema "SEW_ADJUDICATION_POLICY_V1" :sew/adjudication-policy-root
                         #{:artifact/schema :policy/allowed-rulings :policy/refuse-semantics :policy/evidence-basis} #{} x)
        (= [:release :refund :refuse] (:policy/allowed-rulings x))
        (= :no-settlement (:policy/refuse-semantics x))
@@ -77,7 +77,7 @@
 (defn build-case-definition [question ruling-schema policy]
   (when-not (and (valid-dispute-question? question) (valid-ruling-schema? ruling-schema) (valid-adjudication-policy? policy))
     (throw (ex-info "Invalid Case V1 definition inputs" {:type :invalid-adjudication-case-definition})))
-  (artifact definition-schema :sew-adjudication-case-definition-v1 :sew/adjudication-case-definition-root
+  (artifact definition-schema "SEW_ADJUDICATION_CASE_DEFINITION_V1" :sew/adjudication-case-definition-root
             {:workflow/id (:workflow/id question) :adjudication/round-id (:adjudication/round-id question)
              :question/root (:sew/dispute-question-root question)
              :ruling-schema/root (:sew/ruling-schema-root ruling-schema)
@@ -95,7 +95,7 @@
   (when-not (and (ref/valid-sha256-ref? (:sew/adjudication-case-definition-root definition))
                  (:valid? (evidence-admission/validate-evidence-set evidence-set)))
     (throw (ex-info "Invalid Case V1 inputs" {:type :invalid-adjudication-case})))
-  (artifact case-schema :sew-adjudication-case-v1 :sew/adjudication-case-root
+  (artifact case-schema "SEW_ADJUDICATION_CASE_V1" :sew/adjudication-case-root
             {:workflow/id (:workflow/id definition) :adjudication/round-id (:adjudication/round-id definition)
              :case-definition/root (:sew/adjudication-case-definition-root definition)
              :evidence-set/root (get evidence-set (keyword "sew" "dispute-evidence-set/root"))}))
@@ -111,7 +111,7 @@
        (= adjudication-case (build-adjudication-case definition evidence-set))))
 
 (defn- subject-root [world workflow-id]
-  (root :sew-adjudication-case-subject-v1
+  (root "SEW_ADJUDICATION_CASE_SUBJECT_V1"
         {:workflow/id workflow-id
          :escrow (get-in world [:escrow-transfers workflow-id])}))
 
@@ -139,7 +139,7 @@
 
 (defn adjudication-round-fence-root [world workflow-id round-id]
   "The exact state projection Case V1 publication compares before selection."
-  (root :sew-adjudication-case-fence-v1
+  (root "SEW_ADJUDICATION_CASE_FENCE_V1"
         {:workflow/id workflow-id :adjudication/round-id round-id
          :escrow (get-in world [:escrow-transfers workflow-id])
          :level (get-in world [:dispute-levels workflow-id] 0)

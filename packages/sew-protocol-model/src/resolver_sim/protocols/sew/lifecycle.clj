@@ -21,6 +21,7 @@
             [resolver-sim.protocols.registry :as protocol-registry]
             [resolver-sim.protocols.sew.economics     :as sew-econ]
             [resolver-sim.accounting.held-adjustment  :as held-adj]
+            [resolver-sim.protocols.sew.settlement-attribution :as settlement-attribution]
             [resolver-sim.util.attribution             :as attr]
             [resolver-sim.util.attributed-monad        :as am]
             [resolver-sim.util.state-monad             :as monad]
@@ -240,7 +241,7 @@
         ;; held-adjustment this settlement emits carries this root, and the
         ;; settlement commits :settlement/held-adjustment-set-root over its
         ;; attributed adjustments so the attribution is a verifiable bijection.
-        settlement-root (held-adj/settlement-identity
+        settlement-root (settlement-attribution/settlement-identity
                          {:workflow-id workflow-id :token token
                           :direction direction :filled settled-amt
                           :recipient recipient})
@@ -323,7 +324,7 @@
                          :settlement/adjustment-ids
                          [(:held-adjustment/id settlement-adjustment)]
                          :settlement/held-adjustment-set-root
-                         (held-adj/settlement-held-adjustment-set-root
+                         (settlement-attribution/settlement-held-adjustment-set-root
                           [settlement-adjustment])}))]
         (attr/with-attribution {:subject/type :escrow
                                 :subject/id workflow-id
@@ -415,7 +416,7 @@
     ((yield-capability :yield/validate-partial-fill-application!) current-position decision)
     (let [settlement-filled ((yield-capability :yield/filled-total) decision)
           ;; Settlement-scoped custody attribution identity (P2 / L4b).
-          settlement-root (held-adj/settlement-identity
+          settlement-root (settlement-attribution/settlement-identity
                            {:workflow-id workflow-id :token token
                             :direction (if (pos? principal) :released :refunded)
                             :filled settlement-filled
@@ -456,7 +457,7 @@
                        :settlement/adjustment-ids
                        (mapv :held-adjustment/id settlement-adjustments)
                        :settlement/held-adjustment-set-root
-                       (held-adj/settlement-held-adjustment-set-root
+                       (settlement-attribution/settlement-held-adjustment-set-root
                         settlement-adjustments)})
             settled)]
       (attr/with-attribution {:subject/type :escrow
@@ -516,7 +517,7 @@
                        :workflow-id workflow-id
                        :workflow-token token
                        :position-token (:token position)})))
-    (let [settlement-root (held-adj/settlement-identity
+    (let [settlement-root (settlement-attribution/settlement-identity
                            {:workflow-id workflow-id :token token
                             :direction :released :filled reclaimed
                             :recipient recipient})
@@ -548,7 +549,7 @@
                        :settlement/adjustment-ids
                        [(:held-adjustment/id settlement-adjustment)]
                        :settlement/held-adjustment-set-root
-                       (held-adj/settlement-held-adjustment-set-root
+                       (settlement-attribution/settlement-held-adjustment-set-root
                         [settlement-adjustment])})
             settled)]
       (attr/with-attribution {:subject/type :escrow

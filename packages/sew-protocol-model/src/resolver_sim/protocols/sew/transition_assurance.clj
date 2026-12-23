@@ -46,7 +46,7 @@
                                     (canonical/canonical-bytes right)))
 
 (defn- transition-root [basis]
-  (sha256-ref :sew-dispute-transition-basis-v1
+  (sha256-ref "SEW_DISPUTE_TRANSITION_BASIS_V1"
               (select-keys basis [:transition/schema :state-before/root
                                   :state-after/root :event/root])))
 
@@ -54,11 +54,11 @@
   (let [basis {:transition/schema schema
                ;; Replay advances its logical clock between action frames. Event
                ;; roots carry that timestamp; state roots cover protocol state.
-               :state-before/root (sha256-ref :sew-dispute-transition-state-v1
+               :state-before/root (sha256-ref "SEW_DISPUTE_TRANSITION_STATE_V1"
                                               (dissoc world-before :context/time :block-time))
-               :state-after/root (sha256-ref :sew-dispute-transition-state-v1
+               :state-after/root (sha256-ref "SEW_DISPUTE_TRANSITION_STATE_V1"
                                              (dissoc world-after :context/time :block-time))
-               :event/root (sha256-ref :sew-dispute-transition-event-v1 event)}
+               :event/root (sha256-ref "SEW_DISPUTE_TRANSITION_EVENT_V1" event)}
         root (transition-root basis)]
     (assoc basis :transition/root root :root root)))
 

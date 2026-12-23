@@ -11,7 +11,7 @@
             [resolver-sim.time.context :as time-ctx]))
 
 (def ^:const schema "sew-adjudication-source-envelope.v1")
-(def ^:const domain :sew-adjudication-source-envelope-v1)
+(def ^:const domain "SEW_ADJUDICATION_SOURCE_ENVELOPE_V1")
 (def ^:private root-key :sew/adjudication-source-root)
 (def ^:private component-fields
   #{:dispute/question-root

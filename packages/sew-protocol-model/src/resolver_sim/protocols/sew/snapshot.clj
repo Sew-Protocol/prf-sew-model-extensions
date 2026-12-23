@@ -56,7 +56,7 @@
                hint (assoc :hint hint)))))
 
 (def ^:const resolver-ladder-schema "sew-resolver-ladder.v1")
-(def ^:const resolver-ladder-domain :sew-resolver-ladder-v1)
+(def ^:const resolver-ladder-domain "SEW_RESOLVER_LADDER_V1")
 
 (defn- normalize-resolver-level
   [level]

@@ -13,6 +13,8 @@
             [resolver-sim.protocols.sew.lifecycle :as lc]
             [resolver-sim.protocols.sew.resolution :as res]
             [resolver-sim.protocols.sew.registry :as reg]
+            [resolver-sim.protocols.sew.live-registry]
+            [resolver-sim.protocols.sew.state-extension]
             [resolver-sim.protocols.sew.accounting :as acct]
             [resolver-sim.accounting.held-adjustment :as held-adjustment]
             [resolver-sim.protocols.sew.authority :as auth]
@@ -26,10 +28,12 @@
             [resolver-sim.contract-model.idempotency :as idem]
             [resolver-sim.protocols.sew.snapshot :as sew-snapshot]
             [resolver-sim.protocols.sew.compat :as compat]
+            [resolver-sim.protocols.sew.semantic-contract :as semantic-contract]
+            [resolver-sim.protocols.sew.extension-manifest :as extension-manifest]
             [resolver-sim.protocols.sew.action-context :as actx]
             [resolver-sim.extensions.force-authorisation :as force-extension]
+            [resolver-sim.extensions.resolution :as extension-resolution]
             [resolver-sim.composition.semantic :as semantic]
-            [resolver-sim.protocols.sew.force-authorisation-vocabulary :as fa-vocab]
             [resolver-sim.time.context :as time-ctx]
             [resolver-sim.hash.canonical :as hash]
             [resolver-sim.hash.reference :as hash-ref]
@@ -64,18 +68,18 @@
 ;;      composition?                                -> composition-selected-action?
 ;;   3. Is legacy compatibility explicitly allowed? -> legacy-compatibility-allowed?
 ;;
-;; Action-class membership is owned by the semantic-composition artifact layer
-;; (`resolver-sim.composition.semantic`), selection is answered by the
-;; context's active composition, and legacy compatibility is explicit,
-;; non-authoritative only.
+;; Action-class membership is declared by the Sew capability manifest and
+;; committed in rooted extension resolution; semantic composition answers
+;; whether the selected capability activates those actions. Legacy
+;; compatibility remains explicit and non-authoritative.
 ;; ---------------------------------------------------------------------------
 
 (defn force-authorisation-action?
   "True when `action` belongs to the force-authorisation action class.
-   Class membership is owned by the Sew-owned vocabulary namespace
-   (`resolver-sim.protocols.sew.force-authorisation-vocabulary`)."
+   Action membership is declared by the Sew capability and committed into
+   the selected semantic composition."
   [action]
-  (contains? fa-vocab/force-authorisation-actions action))
+  (contains? semantic-contract/force-authorisation-actions action))
 
 (defn composition-selected-action?
   "True when the context's active semantic composition selects `action`
@@ -99,7 +103,7 @@
    force-extension package is installed."
   [context]
   (and (legacy-compatibility-allowed? context)
-       (force-extension/installed? (:extension-map context))))
+       (extension-manifest/installed? (:extension-map context))))
 
 (defn- semantic-force-authorisation-active?
   "A supplied semantic composition is authoritative: classpath, extension-map,
@@ -123,7 +127,7 @@
       (and (:valid? (semantic/validate composition))
            (semantic/selected-capability?
             composition
-            fa-vocab/custody-execution-capability))
+            semantic-contract/custody-execution-capability-key))
        ;; No composition: authoritative fails closed; legacy requires the
        ;; explicit compatibility path.
       (if (= :authoritative (:execution-mode context :legacy))
@@ -2461,6 +2465,34 @@
           s-tokens (into #{} (keep #(get-in % [:params :token]) (:events scenario)))
           composition (:semantic-composition scenario)
           execution-mode (:execution-mode scenario :legacy)
+          operation-resolution (or (:operation-resolution pp)
+                                   (get-in composition [:resolution]))
+          _ (when operation-resolution
+              (try
+                (extension-resolution/verify-portable! operation-resolution)
+                (catch Throwable cause
+                  (throw (ex-info "invalid operation-resolution snapshot"
+                                  {:type :sew/invalid-operation-resolution}
+                                  cause)))))
+          _ (when (and operation-resolution (nil? composition))
+              (throw (ex-info "operation-resolution requires a semantic composition"
+                              {:type :sew/operation-resolution-without-composition})))
+          expected-resolution-root (or (:resolution-root composition)
+                                       (:semantic-composition/resolution-root composition))
+          _ (when (and operation-resolution
+                       (not= expected-resolution-root
+                             (:extensions/resolution-root operation-resolution)))
+              (throw (ex-info "operation-resolution does not match semantic composition"
+                              {:type :sew/operation-resolution-composition-mismatch
+                               :expected expected-resolution-root
+                               :actual (:extensions/resolution-root operation-resolution)})))
+          _ (when operation-resolution
+              (try
+                (semantic/verify-resolution-binding! composition operation-resolution)
+                (catch Throwable cause
+                  (throw (ex-info "semantic composition does not match rooted operation declarations"
+                                  {:type :sew/invalid-semantic-composition-resolution-binding}
+                                  cause)))))
           _ (when (and (= execution-mode :authoritative) (nil? composition))
               (throw (ex-info "authoritative execution requires semantic-composition"
                               {:execution-mode execution-mode
@@ -2481,6 +2513,9 @@
                            ;; clear this flag, keeping strong replay honestly :not-evaluated.
                    (assoc-in [:params :held-adjustments/complete?] true)
                    ((yield-capability :yield/init-world) pp (:yield-config scenario)))
+          base (cond-> base
+                 operation-resolution
+                 (assoc :operation-resolution operation-resolution))
           base (if (contains? scenario :accounting-metadata)
                  (accounting-projection/with-accounting-metadata
                   base (:accounting-metadata scenario))
@@ -2493,8 +2528,9 @@
         ;; A supplied semantic composition owns live-region admission. Legacy
          ;; scenarios without one retain their pre-Phase-2 initialized shape.
         (if (and composition
-                 (not (semantic/state-regions-selected? composition)))
-          (apply dissoc world fa-vocab/force-authorisation-state-regions)
+                 (not (semantic/state-regions-selected?
+                       composition semantic-contract/force-authorisation-state-regions)))
+          (apply dissoc world semantic-contract/force-authorisation-state-regions)
           world))))
 
   (build-execution-context [_ agents protocol-params]
@@ -2549,7 +2585,9 @@
          :execution-mode (get pp :execution-mode :legacy)
          :force-authorisation/allow-local-compatibility? (get pp :force-authorisation/allow-local-compatibility? false)
          :extension-map (when (get pp :force-authorisation/allow-local-compatibility? false)
-                          (force-extension/install (force-extension/install-governed-authority {})))})))
+                          (-> {}
+                              force-extension/install
+                              extension-manifest/install))})))
 
   (dispatch-action [_ context world event]
     (let [event (resolve-scenario-bindings world event)
@@ -2559,7 +2597,8 @@
           composition (semantic-composition context)
           region-violations (when composition
                               (seq (semantic/state-region-invalidation
-                                    composition world)))
+                                    composition world
+                                    semantic-contract/force-authorisation-state-regions)))
           apply! (fn [w]
                    (let [result (apply-action context w event)]
                      (if (:ok result)
@@ -2590,10 +2629,12 @@
   ;; state ownership check, not a force-auth-only exception.
         (and (= (:execution-mode context :legacy) :authoritative)
              (seq (semantic/state-region-invalidation
-                   (semantic-composition context) world)))
+                   (semantic-composition context) world
+                   semantic-contract/force-authorisation-state-regions)))
         {:ok false :error :semantic-composition-state-region-violation
          :detail {:violations (semantic/state-region-invalidation
-                               (semantic-composition context) world)}}
+                               (semantic-composition context) world
+                               semantic-contract/force-authorisation-state-regions)}}
 
         (and require-id? (replay-sensitive-action? event) (nil? eid))
         {:ok false :error :missing-event-id

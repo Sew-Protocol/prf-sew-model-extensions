@@ -6,7 +6,7 @@
             [resolver-sim.protocols.sew.resolution-basis :as basis]))
 
 (def ^:const schema "sew-resolution-decision.v1")
-(def ^:const domain :sew-resolution-decision-v1)
+(def ^:const domain "SEW_RESOLUTION_DECISION_V1")
 (def outcomes #{:release :refund :split :refused})
 
 (def ^:private root-key :sew-resolution-decision/root)

@@ -2,9 +2,11 @@
   "Tests for contract_model/accounting.clj and invariants.clj."
   (:require [resolver-sim.protocols.sew.snapshot-fixtures :as snap-fix]
             [clojure.test :refer [deftest is testing]]
+            [resolver-sim.composition.semantic :as semantic]
             [resolver-sim.protocols.protocol      :as proto]
             [resolver-sim.protocols.sew           :as sew]
             [resolver-sim.protocols.sew.types      :as t]
+            [resolver-sim.protocols.sew.test-support.operation-resolution :as test-world]
             [resolver-sim.protocols.sew.lifecycle  :as lc]
             [resolver-sim.protocols.sew.accounting :as ac]
             [resolver-sim.protocols.sew.invariants :as inv]
@@ -26,7 +28,7 @@
 (def snap (snap-fix/escrow-snapshot {:escrow-fee-bps 50}))
 
 (defn- base-world []
-  (let [r (lc/create-escrow (t/empty-world 1000) alice usdc bob 1000
+  (let [r (lc/create-escrow (test-world/empty-world 1000) alice usdc bob 1000
                             (t/make-escrow-settings {}) snap)]
     (:world r)))
 
@@ -66,24 +68,24 @@
 ;; ---------------------------------------------------------------------------
 
 (deftest resolve-fee-recipient-defaults-to-zero-address
-  (is (= t/zero-address (ac/resolve-fee-recipient (t/empty-world) usdc))))
+  (is (= t/zero-address (ac/resolve-fee-recipient (test-world/empty-world) usdc))))
 
 (deftest resolve-fee-recipient-uses-default
-  (let [w (assoc-in (t/empty-world) [:fee-recipients :default] treasury)]
+  (let [w (assoc-in (test-world/empty-world) [:fee-recipients :default] treasury)]
     (is (= treasury (ac/resolve-fee-recipient w usdc)))))
 
 (deftest resolve-fee-recipient-uses-token-override
-  (let [w (-> (t/empty-world)
+  (let [w (-> (test-world/empty-world)
               (assoc-in [:fee-recipients :default] "0xDefault")
               (assoc-in [:fee-recipients :by-token usdc] treasury))]
     (is (= treasury (ac/resolve-fee-recipient w usdc)))))
 
 (deftest set-fee-recipient-sets-default
-  (let [w (ac/set-fee-recipient (t/empty-world) :default treasury)]
+  (let [w (ac/set-fee-recipient (test-world/empty-world) :default treasury)]
     (is (= treasury (get-in w [:fee-recipients :default])))))
 
 (deftest set-fee-recipient-sets-token-override
-  (let [w (ac/set-fee-recipient (t/empty-world) usdc treasury)]
+  (let [w (ac/set-fee-recipient (test-world/empty-world) usdc treasury)]
     (is (= treasury (get-in w [:fee-recipients :by-token usdc])))))
 
 ;; ---------------------------------------------------------------------------
@@ -103,7 +105,7 @@
         "fee-payouts recorded per recipient")))
 
 (deftest withdraw-fees-nothing-to-withdraw
-  (let [r (ac/withdraw-fees (t/empty-world) usdc treasury gov)]
+  (let [r (ac/withdraw-fees (test-world/empty-world) usdc treasury gov)]
     (is (false? (:ok r)))
     (is (= :no-fees-to-withdraw (:error r)))))
 
@@ -115,7 +117,7 @@
   (let [resolver "0xUnstakedResolver"
         snapshot (snap-fix/escrow-snapshot {:resolver-bond-bps 10000
                                             :dispute-resolver resolver})
-        result (lc/create-escrow (t/empty-world 1000) alice usdc bob 1000
+        result (lc/create-escrow (test-world/empty-world 1000) alice usdc bob 1000
                                  (t/make-escrow-settings {}) snapshot)]
     (is (true? (:ok result)))
     (is (nil? (:error result)))))
@@ -127,7 +129,7 @@
 (deftest add-held-records-custody-adjustment
   (let [auth {:authorization/type :governance
               :authorization/basis :scenario-declared}
-        world (ac/add-held (t/empty-world)
+        world (ac/add-held (test-world/empty-world)
                            usdc
                            100
                            {:action "appeal-slash"
@@ -204,7 +206,7 @@
     (is (= "release" (:held/action adjustment)))))
 
 (deftest held-adjustment-replay-reconstructs-total-held
-  (let [world (-> (t/empty-world)
+  (let [world (-> (test-world/empty-world)
                   (ac/add-held usdc 100 {:action "create-escrow"
                                          :reason :escrow-principal-deposited
                                          :extra {:held/workflow-id 0
@@ -231,7 +233,7 @@
                   (assoc-in world [:params :held-adjustments/complete?] true))))))
 
 (deftest held-custody-closed-form-checks-pass-on-valid-artifacts
-  (let [world (-> (t/empty-world)
+  (let [world (-> (test-world/empty-world)
                   (ac/add-held usdc 100 {:action "create-escrow"
                                          :reason :escrow-principal-deposited
                                          :extra {:held/workflow-id 0
@@ -256,7 +258,7 @@
     (is (every? #(= :pass (:status %)) checks))))
 
 (deftest held-custody-closed-form-checks-2-arity-full-battery
-  (let [world (-> (t/empty-world)
+  (let [world (-> (test-world/empty-world)
                   (ac/add-held usdc 100 {:action "create-escrow"
                                          :reason :escrow-principal-deposited
                                          :extra {:held/workflow-id 0
@@ -285,7 +287,7 @@
            (mapv :check/id checks)))
     (is (every? #(= :pass (:status %)) checks)))
   (testing "a dropped artifact fails the bijection/order checks"
-    (let [world (-> (t/empty-world)
+    (let [world (-> (test-world/empty-world)
                     (ac/add-held usdc 100 {:action "create-escrow"
                                            :reason :escrow-principal-deposited
                                            :extra {:held/workflow-id 0
@@ -300,7 +302,7 @@
         (is (contains? (:failed-checks result) :held-custody/ledger-artifact-order))
         (is (not (contains? (:failed-checks result) :held-custody/reason-position-policy))))))
   (testing "an unknown reason fails reason-position-policy"
-    (let [world (ac/add-held (t/empty-world) usdc 5
+    (let [world (ac/add-held (test-world/empty-world) usdc 5
                              {:action "x"
                               :reason :totally-unknown-reason
                               :extra {:held/workflow-id 0 :owner/address alice}})
@@ -310,7 +312,7 @@
       (is (= :unknown-reason-outside-policy
              (get-in policy [:details :violations 0 :error])))))
   (testing "a committed policy-exempt reason (effect projection) passes"
-    (let [world (-> (t/empty-world)
+    (let [world (-> (test-world/empty-world)
                     (ac/add-held usdc 5 {:action "add-held"
                                          :reason :bounty-reserve-reservation
                                          :extra {:held/workflow-id 0
@@ -324,7 +326,7 @@
       (is (every? #(= :pass (:status %)) (vals by-id))))))
 
 (deftest complete-held-ledger-allows-create-and-release
-  (let [world0 (assoc-in (t/empty-world 1000) [:params :held-adjustments/complete?] true)
+  (let [world0 (assoc-in (test-world/empty-world 1000) [:params :held-adjustments/complete?] true)
         created (lc/create-escrow world0 alice usdc bob 1000
                                   (t/make-escrow-settings {}) snap)
         released (lc/release (:world created) 0 alice (fn [_ _ _] {:allowed? true}))
@@ -346,7 +348,7 @@
     (is (:holds? (inv/held-adjustments-reconstruct-total-held? world')))))
 
 (deftest held-history-zero-origin-predicate
-  (let [zero-origin (-> (t/empty-world)
+  (let [zero-origin (-> (test-world/empty-world)
                         (ac/add-held usdc 100 {:action "create-escrow"
                                                :reason :escrow-principal-deposited
                                                :extra {:held/workflow-id 0
@@ -357,7 +359,7 @@
                                                                          :authorization/basis :scenario-declared}
                                               :extra {:held/workflow-id 0
                                                       :held/actor alice}}))
-        non-zero-origin (assoc (t/empty-world) :held-adjustments
+        non-zero-origin (assoc (test-world/empty-world) :held-adjustments
                                [{:held-adjustment/id "held-adjustment-0"
                                  :held/direction :in
                                  :token usdc
@@ -396,7 +398,7 @@
     (is (= :held-history-invalid-opening-state (:reason result)))))
 
 (deftest final-held-summary-reports-missing-opening-state
-  (let [non-zero-origin (assoc (t/empty-world) :held-adjustments
+  (let [non-zero-origin (assoc (test-world/empty-world) :held-adjustments
                                [{:held-adjustment/id "held-adjustment-0"
                                  :held/direction :in
                                  :token usdc
@@ -413,7 +415,7 @@
 
 (deftest final-held-summary-live-matches-replay
   (testing "live add-held/sub-held world derives a summary that matches replay"
-    (let [w0 (t/empty-world)
+    (let [w0 (test-world/empty-world)
           w1 (ac/add-held w0 usdc 100
                           {:action "create-escrow"
                            :reason :escrow-principal-deposited
@@ -432,11 +434,32 @@
       (is (= 40 (get-in summary [:by-token usdc :out])))
       (is (= 2 (count (:held-adjustments w2)))))))
 
+(deftest init-world-rejects-operation-resolution-from-another-composition
+  (let [scenario (test-world/selected-scenario {:initial-block-time 1000})
+        scenario (update scenario :semantic-composition
+                         assoc :semantic-composition/resolution-root "sha256:other-resolution")]
+    (is (thrown? clojure.lang.ExceptionInfo
+                 (proto/init-world sew/protocol scenario)))))
+
+(deftest init-world-rejects-root-consistent-composition-module-forgery
+  (let [scenario (test-world/selected-scenario {:initial-block-time 1000})
+        forged (assoc (:semantic-composition scenario)
+                      :action-modules ["attacker-action"]
+                      :semantic-composition/action-modules ["attacker-action"])
+        body (semantic/portable-body forged)
+        root (hash/domain-hash semantic/composition-domain-tag
+                               (hash/project-canonical-safe
+                                (dissoc body :semantic-composition/root)))
+        forged (assoc forged :root root :semantic-composition/root root)
+        scenario (assoc scenario :semantic-composition forged)]
+    (is (thrown? clojure.lang.ExceptionInfo
+                 (proto/init-world sew/protocol scenario)))))
+
 (deftest ordinary-sew-run-reaches-evaluated-strong-replay
   (testing "An ordinary non-test-style Sew run (init-world + create + release) declares
             held-adjustment completeness, so strong replay is evaluated/pass, reconstructs
             the final :total-held, and satisfies the zero-origin contract."
-    (let [world0  (proto/init-world sew/protocol {:initial-block-time 1000})
+    (let [world0  (test-world/init-world sew/protocol {:initial-block-time 1000})
           snap    (snap-fix/escrow-snapshot {:escrow-fee-bps 50 :appeal-window-duration 0})
           created (lc/create-escrow world0 alice usdc bob 1000
                                     (t/make-escrow-settings {}) snap)
@@ -457,7 +480,7 @@
 (deftest custody-classification-distinguishes-incomplete-from-evaluated-pass
   (testing "Incomplete history is never positive assurance, while the same
             complete world has an explicit evaluated-pass classification."
-    (let [world0  (proto/init-world sew/protocol {:initial-block-time 1000})
+    (let [world0  (test-world/init-world sew/protocol {:initial-block-time 1000})
           snap    (snap-fix/escrow-snapshot {:escrow-fee-bps 50 :appeal-window-duration 0})
           created (lc/create-escrow world0 alice usdc bob 1000
                                     (t/make-escrow-settings {}) snap)
@@ -474,7 +497,7 @@
 (deftest canonical-held-mutation-preserves-completeness
   (testing "The canonical accounting mutation path (acct/add-held / acct/sub-held) does
             not invalidate :held-adjustments/complete?: the ledger stays reconstructable."
-    (let [world (-> (proto/init-world sew/protocol {:initial-block-time 1000})
+    (let [world (-> (test-world/init-world sew/protocol {:initial-block-time 1000})
                     (ac/add-held usdc 100 {:action "create-escrow"
                                            :reason :escrow-principal-deposited
                                            :extra {:held/workflow-id 0
@@ -514,7 +537,7 @@
             :held-adjustments/complete? is caught by strong replay: reconstruction
             must fail. (This is the invariant-level consequence that the liquid-lending
             pro-rata direct write clears the flag to avoid.)"
-    (let [world  (proto/init-world sew/protocol {:initial-block-time 1000})
+    (let [world  (test-world/init-world sew/protocol {:initial-block-time 1000})
           created (lc/create-escrow world alice usdc bob 1000
                                     (t/make-escrow-settings {}) snap)
           base   (:world created)
@@ -539,7 +562,7 @@
           scenario {:initial-block-time 1000
                     :yield-config {:modules {:fixed-rate {:tokens {"USDC" {:apy -0.5
                                                                            :failure-modes #{:negative-yield}}}}}}}
-          world0   (proto/init-world sew/protocol scenario)
+          world0   (test-world/init-world sew/protocol scenario)
           snap     (snap-fix/escrow-snapshot {:yield-generation-module :fixed-rate
                                               :escrow-fee-bps 50
                                               :yield-protocol-fee-bps 0
@@ -585,7 +608,7 @@
 (deftest settlement-reconciliation-normal
   (testing "Normal one-shot release: write-down 0, evidence fidelity holds, and the
             settlement equation owed = claimable + write-down + deferred + haircut holds."
-    (let [w0 (proto/init-world sew/protocol {:initial-block-time 1000})
+    (let [w0 (test-world/init-world sew/protocol {:initial-block-time 1000})
           snap (snap-fix/escrow-snapshot {:escrow-fee-bps 50 :appeal-window-duration 0})
           created (lc/create-escrow w0 alice "USDC" bob 10000
                                     (t/make-escrow-settings {}) snap)
@@ -608,7 +631,7 @@
     (let [scenario {:initial-block-time 1000
                     :yield-config {:modules {:fixed-rate {:tokens {"USDC" {:apy -0.5
                                                                            :failure-modes #{:negative-yield}}}}}}}
-          w0 (proto/init-world sew/protocol scenario)
+          w0 (test-world/init-world sew/protocol scenario)
           snap (snap-fix/escrow-snapshot {:yield-generation-module :fixed-rate
                                           :escrow-fee-bps 50
                                           :yield-protocol-fee-bps 0
@@ -639,7 +662,7 @@
                                                     :failure-modes #{:partial-liquidity}
                                                     :shortfall {:available-ratio 0.5
                                                                 :reason :liquidity-shortfall}}}}}}
-          w0 (-> (proto/init-world sew/protocol {:initial-block-time 1000})
+          w0 (-> (test-world/init-world sew/protocol {:initial-block-time 1000})
                  (yr/apply-yield-config cfg))
           snap (snap-fix/escrow-snapshot {:yield-generation-module :yield.provider/liquid-lending
                                           :yield-protocol-fee-bps 1000
@@ -673,7 +696,7 @@
     (let [scenario {:initial-block-time 1000
                     :yield-config {:modules {:fixed-rate {:tokens {"USDC" {:apy -0.5
                                                                            :failure-modes #{:negative-yield}}}}}}}
-          w0 (proto/init-world sew/protocol scenario)
+          w0 (test-world/init-world sew/protocol scenario)
           snap (snap-fix/escrow-snapshot {:yield-generation-module :fixed-rate
                                           :escrow-fee-bps 50
                                           :yield-protocol-fee-bps 0
@@ -701,7 +724,7 @@
           "recomputed leaf hash is not covered by the committed evidence-hash-set root"))))
 
 (deftest held-artifacts-must-match-derived-ledger-view
-  (let [world (-> (assoc-in (t/empty-world) [:params :held-adjustments/complete?] true)
+  (let [world (-> (assoc-in (test-world/empty-world) [:params :held-adjustments/complete?] true)
                   (ac/add-held usdc 100 {:action "create-escrow"
                                          :reason :escrow-principal-deposited
                                          :extra {:held/workflow-id 0
@@ -724,7 +747,7 @@
                  :parameter-context/version 1
                  :parameter-context/scope-id 42}
         address {:parameter/id :sew/escrow-principal}
-        world (ac/add-held (t/empty-world) usdc 100
+        world (ac/add-held (test-world/empty-world) usdc 100
                            {:action "create-escrow"
                             :reason :escrow-principal-deposited
                             :parameter/context context
@@ -753,33 +776,33 @@
                          (catch clojure.lang.ExceptionInfo e
                            (:reason (ex-data e)))))]
     (is (= :parameter-context-without-address
-           (reason-of #(ac/add-held (t/empty-world) usdc 1
+           (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                     {:parameter/context context}))))
     (is (= :parameter-address-without-context
-           (reason-of #(ac/add-held (t/empty-world) usdc 1
+           (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                     {:parameter/address address}))))
     (is (= :invalid-parameter-context
-           (reason-of #(ac/add-held (t/empty-world) usdc 1
+           (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                     {:parameter/context {:parameter-context/type :protocol-parameters}
                                      :parameter/address address}))))
     (is (= :invalid-parameter-address
-           (reason-of #(ac/add-held (t/empty-world) usdc 1
+           (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                     {:parameter/context context
                                      :parameter/address {:parameter/id nil}})))
         "empty parameter addresses are rejected")
     (is (= :invalid-parameter-context
-           (reason-of #(ac/add-held (t/empty-world) usdc 1
+           (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                     {:parameter/context (assoc context :parameter-context/id :sew/default)
                                      :parameter/address address})))
         "root/version and interim id forms are mutually exclusive")
     (is (= :invalid-parameter-address
-           (reason-of #(ac/add-held (t/empty-world) usdc 1
+           (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                     {:parameter/context context
                                      :parameter/address {:parameter/id :sew/escrow-principal
                                                          :parameter/path [:escrow :principal]}})))
         "semantic-id and path forms are mutually exclusive")
     (is (= :invalid-parameter-context
-           (reason-of #(ac/add-held (t/empty-world) usdc 1
+           (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                     {:parameter/context {:parameter-context/type :world-params
                                                          :parameter-context/id :sew/default
                                                          :parameter-context/version 1}
@@ -789,18 +812,18 @@
                       {:parameter/id :sew/escrow-principal
                        :parameter/path [{:runtime "map"}]}]]
       (is (= :invalid-parameter-address
-             (reason-of #(ac/add-held (t/empty-world) usdc 1
+             (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                       {:parameter/context context
                                        :parameter/address address'})))
           "semantic IDs cannot mask malformed path-form fields"))
     (is (= :invalid-parameter-context
-           (reason-of #(ac/add-held (t/empty-world) usdc 1
+           (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                     {:parameter/context (assoc context :parameter-context/root "not-really-a-root")
                                      :parameter/address address})))
         "roots must be canonical sha256 references")
     (doseq [path [[] [[:unexpected "nested"]] [{:runtime "map"}]]]
       (is (= :invalid-parameter-address
-             (reason-of #(ac/add-held (t/empty-world) usdc 1
+             (reason-of #(ac/add-held (test-world/empty-world) usdc 1
                                       {:parameter/context context
                                        :parameter/address {:parameter/path path}})))
           (str "path is limited to canonical scalar segments: " (pr-str path))))))
@@ -830,7 +853,7 @@
                          (catch clojure.lang.ExceptionInfo e
                            (= :reserved-parameter-attribution-in-extra
                               (:reason (ex-data e))))))]
-    (is (rejected? #(ac/add-held (t/empty-world) usdc 1
+    (is (rejected? #(ac/add-held (test-world/empty-world) usdc 1
                                  {:extra {:parameter/context context
                                           :parameter/address address}})))
     (is (rejected? #(ac/sub-held base usdc 1
@@ -1017,17 +1040,17 @@
 (deftest add-held-rejects-invalid-inputs
   (is (thrown-with-msg? clojure.lang.ExceptionInfo
                         #"requires token"
-                        (ac/add-held (t/empty-world) nil 10 {:action "test"})))
+                        (ac/add-held (test-world/empty-world) nil 10 {:action "test"})))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo
                         #"non-negative amount"
-                        (ac/add-held (t/empty-world) usdc -1 {:action "test"})))
+                        (ac/add-held (test-world/empty-world) usdc -1 {:action "test"})))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo
                         #"integer amount"
-                        (ac/add-held (t/empty-world) usdc 1.5 {:action "test"}))
+                        (ac/add-held (test-world/empty-world) usdc 1.5 {:action "test"}))
       "a fractional amount is rejected upfront rather than failing in canonical hashing")
   (is (thrown-with-msg? clojure.lang.ExceptionInfo
                         #"requires authorization provenance"
-                        (ac/add-held (t/empty-world)
+                        (ac/add-held (test-world/empty-world)
                                      usdc
                                      10
                                      {:action "governance-correction"
@@ -1036,7 +1059,7 @@
 (deftest update-ledger-index-rejects-unknown-direction
   (testing "the canonical ledger mutator fails closed on an unknown direction,
             matching the pure replay path rather than silently subtracting"
-    (let [world (t/empty-world)
+    (let [world (test-world/empty-world)
           bad-adj {:held/direction :diagonal :token usdc :amount 10}]
       (is (thrown-with-msg? clojure.lang.ExceptionInfo
                             #"invalid held direction"
@@ -1856,7 +1879,7 @@
                   :deferred {:principal 60 :realized-yield 10 :deferred-yield 0}
                   :haircut {}
                   :policy {:post-partial-fill-accrual :accrue-residual-as-unrealized}}
-        world (-> (t/empty-world 1000)
+        world (-> (test-world/empty-world 1000)
                   (ac/add-held usdc 100
                                {:action "seed-principal"
                                 :reason :escrow-principal-deposited
@@ -1881,7 +1904,7 @@
 (deftest partial-fill-settlement-rejects-position-bucket-underflow
   (let [position {:owner/id "yield-owner" :token usdc :principal 10
                   :realized-yield 0 :deferred-yield 0}
-        world (assoc-in (t/empty-world 1000) [:yield/positions "yield-owner"] position)
+        world (assoc-in (test-world/empty-world 1000) [:yield/positions "yield-owner"] position)
         decision {:filled {:principal 11} :deferred {} :haircut {} :policy {}}
         error (try
                 (lc/apply-partial-fill-settlement world position decision
@@ -1893,7 +1916,7 @@
 (deftest partial-fill-settlement-rejects-held-custody-shortfall
   (let [position {:owner/id "yield-owner" :token usdc :principal 100
                   :realized-yield 0 :deferred-yield 0}
-        world (-> (t/empty-world 1000)
+        world (-> (test-world/empty-world 1000)
                   (ac/add-held usdc 50
                                {:action "seed-principal"
                                 :reason :escrow-principal-deposited
@@ -2017,7 +2040,7 @@
 ;; ---------------------------------------------------------------------------
 
 (deftest post-appeal-bond-deducts-fee
-  (let [w    (assoc-in (t/empty-world) [:escrow-transfers 0]
+  (let [w    (assoc-in (test-world/empty-world) [:escrow-transfers 0]
                        {:token usdc :escrow-state :disputed})
         snap (snap-fix/escrow-snapshot {:appeal-bond-protocol-fee-bps 200}) ; 2%
         w'   (ac/post-appeal-bond w 0 alice snap usdc 1000)
@@ -2030,7 +2053,7 @@
     (is (= alice (:held/actor adjustment)))))
 
 (deftest post-appeal-bond-rejects-workflow-token-mismatch
-  (let [world (assoc-in (t/empty-world) [:escrow-transfers 0]
+  (let [world (assoc-in (test-world/empty-world) [:escrow-transfers 0]
                         {:token usdc :escrow-state :disputed})
         error (try
                 (ac/post-appeal-bond world 0 alice {} :DAI 100)
@@ -2041,7 +2064,7 @@
 
 (deftest deferred-yield-claim-settlement-moves-custody-to-claimable
   (let [owner-id [:sew/escrow 0]
-        world (-> (t/empty-world)
+        world (-> (test-world/empty-world)
                   (assoc-in [:escrow-transfers 0]
                             {:token usdc :escrow-state :released :to bob :from alice})
                   (assoc-in [:yield/positions owner-id]
@@ -2060,7 +2083,7 @@
            (:held/reason (last (:held-adjustments settled)))))))
 
 (deftest slash-bond-happy
-  (let [w  (-> (t/empty-world)
+  (let [w  (-> (test-world/empty-world)
                (assoc-in [:escrow-transfers 0] {:token usdc
                                                 :escrow-state :disputed
                                                 :to bob
@@ -2091,12 +2114,12 @@
            (:held/reason (last (:held-adjustments (:world r))))))))
 
 (deftest slash-bond-nothing-to-slash
-  (let [r (ac/slash-bond (t/empty-world) 0 alice)]
+  (let [r (ac/slash-bond (test-world/empty-world) 0 alice)]
     (is (false? (:ok r)))
     (is (= :no-bond-to-slash (:error r)))))
 
 (deftest return-bond-happy
-  (let [w (-> (t/empty-world)
+  (let [w (-> (test-world/empty-world)
               (assoc-in [:escrow-transfers 0] {:token usdc
                                                :escrow-state :disputed
                                                :to bob
@@ -2127,7 +2150,7 @@
            (:held/reason (last (:held-adjustments (:world r))))))))
 
 (deftest return-all-bonds-uses-each-canonical-bond-custody-position
-  (let [world (-> (t/empty-world)
+  (let [world (-> (test-world/empty-world)
                   (assoc-in [:escrow-transfers 0]
                             {:token usdc :escrow-state :disputed})
                   (ac/post-appeal-bond 0 alice snap usdc 500)
@@ -2199,7 +2222,7 @@
     (is (= :unavailable (:coverage result)) "coverage unavailable, never verified")))
 
 (deftest contract-payout-solvency-includes-held-claims-and-fees
-  (let [world (-> (t/empty-world)
+  (let [world (-> (test-world/empty-world)
                   (assoc :total-held {usdc 100})
                   (assoc :total-fees {usdc 20})
                   (assoc-in [:escrow-transfers 7] {:token usdc})
@@ -2214,7 +2237,7 @@
     (is (= 1 (:shortfall violation)))))
 
 (deftest contract-payout-solvency-requires-every-observed-token-balance
-  (let [world (-> (t/empty-world)
+  (let [world (-> (test-world/empty-world)
                   (assoc :total-held {usdc 100})
                   (assoc :solvency/contract-balances {}))
         result (inv/contract-payout-solvency? world)]
@@ -2227,7 +2250,7 @@
     (is (:holds? (inv/fees-non-negative? w)))))
 
 (deftest fee-monotonicity-holds-after-create
-  (let [w0 (t/empty-world 1000)
+  (let [w0 (test-world/empty-world 1000)
         w1 (:world (lc/create-escrow w0 alice usdc bob 1000
                                      (t/make-escrow-settings {}) snap))]
     (is (:holds? (inv/fee-increased-or-equal? w0 w1))
@@ -2258,7 +2281,7 @@
 
 (deftest fraud-slash-executions-accounted-detects-missing-stake-debit
   (let [resolver "0xResolver"
-        world (-> (t/empty-world 1000)
+        world (-> (test-world/empty-world 1000)
                   (assoc-in [:pending-fraud-slashes "wf0"]
                             {:resolver resolver
                              :amount 200
@@ -2280,19 +2303,19 @@
 
 (deftest empty-world-has-expected-structure
   (testing "empty-world produces a valid initial Sew world state"
-    (let [w (t/empty-world 1000)]
+    (let [w (test-world/empty-world 1000)]
       (is (map? w))
       (is (= {} (:escrow-transfers w)))
       (is (= {} (:resolver-stakes w)))
       (is (= {:insurance 0 :protocol 0 :burned 0} (:bond-distribution w)))
       (is (= nil (:reentrancy-guard w))))
-    (let [w (t/empty-world)]
+    (let [w (test-world/empty-world)]
       (is (map? w))
       (is (nil? (:current-block w))))))
 
 (deftest empty-world-supports-held-operations
   (testing "add-held on an empty world produces correct initial state"
-    (let [w (ac/add-held (t/empty-world 1000) usdc 100
+    (let [w (ac/add-held (test-world/empty-world 1000) usdc 100
                          {:action "test" :reason :escrow-created
                           :extra {:held/workflow-id 0 :held/actor alice}})
           idx (:held-ledger/index w)]
@@ -2303,14 +2326,14 @@
 
 (deftest add-held-zero-amount
   (testing "add-held with zero amount is valid"
-    (let [w (ac/add-held (t/empty-world 1000) usdc 0
+    (let [w (ac/add-held (test-world/empty-world 1000) usdc 0
                          {:action "test" :reason :escrow-created
                           :extra {:held/workflow-id 0 :held/actor alice}})]
       (is (= 0 (get-in w [:total-held usdc]))))))
 
 (deftest add-held-repeated-calls-sum
   (testing "multiple add-held calls accumulate correctly"
-    (let [w0 (t/empty-world 1000)
+    (let [w0 (test-world/empty-world 1000)
           w1 (ac/add-held w0 usdc 50 {:action "test-1" :reason :escrow-created
                                       :extra {:held/workflow-id 0 :held/actor alice}})
           w2 (ac/add-held w1 usdc 30 {:action "test-2" :reason :appeal-bond-posted
@@ -2323,14 +2346,14 @@
 (deftest add-held-large-amount
   (testing "add-held with very large amount works"
     (let [large (long 1e15)
-          w (ac/add-held (t/empty-world 1000) usdc large
+          w (ac/add-held (test-world/empty-world 1000) usdc large
                          {:action "test" :reason :escrow-created
                           :extra {:held/workflow-id 0 :held/actor alice}})]
       (is (= large (get-in w [:total-held usdc]))))))
 
 (deftest add-held-multiple-tokens
   (testing "add-held tracks multiple token types independently"
-    (let [w0 (t/empty-world 1000)
+    (let [w0 (test-world/empty-world 1000)
           w1 (ac/add-held w0 usdc 100 {:action "usdc-test" :reason :escrow-created
                                        :extra {:held/workflow-id 0 :held/actor alice}})
           w2 (ac/add-held w1 :0xETH 50 {:action "eth-test" :reason :escrow-created
@@ -2343,7 +2366,7 @@
 
 (deftest add-held-regular-reason-no-auth-required
   (testing "regular (non-exceptional) reasons do not require authorization provenance"
-    (let [w (ac/add-held (t/empty-world 1000) usdc 100
+    (let [w (ac/add-held (test-world/empty-world 1000) usdc 100
                          {:action "test" :reason :escrow-created
                           :extra {:held/workflow-id 0 :held/actor alice}})]
       (is (= 100 (get-in w [:total-held usdc]))))))
@@ -2352,14 +2375,14 @@
   (testing "exceptional reasons require authorization provenance"
     (is (thrown-with-msg? clojure.lang.ExceptionInfo
                           #"requires authorization provenance"
-                          (ac/add-held (t/empty-world 1000) usdc 100
+                          (ac/add-held (test-world/empty-world 1000) usdc 100
                                        {:action "governance-correction"
                                         :reason :governance-authorised-correction
                                         :extra {:held/workflow-id 0 :held/actor alice}})))))
 
 (deftest sub-held-consumes-held-balance
   (testing "sub-held after add-held produces correct net state"
-    (let [w0 (t/empty-world 1000)
+    (let [w0 (test-world/empty-world 1000)
           w1 (ac/add-held w0 usdc 100 {:action "add" :reason :escrow-created
                                        :extra {:held/workflow-id 0 :held/actor alice}})
           w2 (ac/sub-held w1 usdc 40 {:action "sub" :reason :escrow-created
