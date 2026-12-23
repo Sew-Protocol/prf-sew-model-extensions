@@ -177,7 +177,7 @@
   [world token]
   (+ (reduce + 0 (for [[wf cmap] (:claimable world {})
                        :let [et (get-in world [:escrow-transfers wf])]
-                       :when (= (name (:token et)) (name token))
+                       :when (some-> (:token et) name (= (name token)))
                        [_ amt] cmap]
                    (or amt 0)))
      (get-token-claimable-v2-non-principal-sum world token)))

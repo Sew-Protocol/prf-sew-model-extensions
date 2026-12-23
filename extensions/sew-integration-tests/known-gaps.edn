@@ -18,11 +18,6 @@
  "test-benchmark-run-basic" {:category "benchmark" :reason "value outside canonical type domain when hashing the run record; needs projection"}
  "test-benchmark-run-new-format" {:category "benchmark" :reason "same canonical-domain failure"}
  "test-evidence-shape" {:category "benchmark" :reason "same canonical-domain failure"}
- "test-negative-payoff-count-ignores-nil-replay-metric" {:category "sew-invariants" :reason "NPE: invariants/get-token-claimable-sum calls name on nil token (invariants.clj:180)"}
- "test-negative-payoff-count-ignores-replay-metric-override" {:category "sew-invariants" :reason "same NPE"}
- "test-trace-end-projection-coalition-net-profit" {:category "sew-invariants" :reason "same NPE"}
- "test-trace-end-projection-includes-financial-loss" {:category "sew-invariants" :reason "same NPE"}
- "test-trace-end-projection-payoff-ledger-v1" {:category "sew-invariants" :reason "same NPE"}
  "forensic-argv-resolves-paths-against-request-and-rejects-option-injection" {:category "protocol-commands" :reason "document.clj:10 reads PRF-repo-relative document data"}
  "source-derivation-preserves-frozen-identities" {:category "data-path" :reason "reads PRF-repo-relative evaluation/ or data/ files; passes only with the PRF checkout as cwd"}
  "test-bitemporal-entity-events-query" {:category "telemetry" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
