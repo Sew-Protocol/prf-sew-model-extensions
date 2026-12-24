@@ -17,7 +17,6 @@
  "test-bitemporal-query" {:category "telemetry" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
  "test-bitemporal-summary-ordering" {:category "telemetry" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
  "test-escrow-events-written" {:category "telemetry" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
- "test-suite-resolution-in-adapter" {:category "data-path" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
  "executor-worker-failure-cancels-outstanding-and-quiesces" {:category "timing" :reason "Passes locally, fails on the CI runner: asserts fewer than all 6 executions started after a worker failure; depends on scheduling and core count."}
  "test-repo-metadata" {:category "environment" :reason "Passes locally, fails on the CI checkout: repo metadata :dirty? is nil there (git state of the checkout)."}
  "test-batch-roundtrip-strategy-variety" {:category "telemetry" :reason "Needs a PostgreSQL server on localhost:5432; not available in CI."}
