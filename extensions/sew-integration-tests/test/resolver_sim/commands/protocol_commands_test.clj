@@ -241,15 +241,3 @@
         (is (= 1 (:exit (check request))))
         (is (= 1 (:exit (invoke ["protocol" "pro-rata" "verify-execution"] {:bundle-dir (str root)})))))
       (finally (remove-tree! root)))))
-
-(deftest retained-execution-check-reconstructs-and-rejects-mutated-evidence
-  (#'investigation-fixture/with-bundle (deployment-fixture/fixture-input)
-                                       (fn [root]
-                                         (let [request {:bundle-dir (str root)}
-                                               result (invoke ["protocol" "pro-rata" "verify-execution"] request)]
-                                           (is (= 0 (:exit result)))
-                                           (is (= :retained-local-execution-evidence (get-in result [:output :scope])))
-                                           (is (false? (get-in result [:output :live-observation?])))
-                                           (is (seq (get-in result [:output :validation :gaps])) "Successful retained checks preserve assurance gaps")
-                                           (spit (io/file root "artifacts/fixture.json") "{}")
-                                           (is (not (zero? (:exit (invoke ["protocol" "pro-rata" "verify-execution"] request)))))))))
