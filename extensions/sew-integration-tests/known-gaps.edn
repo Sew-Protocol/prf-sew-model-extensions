@@ -21,4 +21,5 @@
  "executor-worker-failure-cancels-outstanding-and-quiesces" {:category "timing" :reason "Passes locally, fails on the CI runner: asserts fewer than all 6 executions started after a worker failure; depends on scheduling and core count."}
  "test-repo-metadata" {:category "environment" :reason "Passes locally, fails on the CI checkout: repo metadata :dirty? is nil there (git state of the checkout)."}
  "test-batch-roundtrip-strategy-variety" {:category "telemetry" :reason "Needs a PostgreSQL server on localhost:5432; not available in CI."}
+ "test-params-edn-roundtrip" {:category "telemetry" :reason "Passes locally; needs a PostgreSQL server on localhost:5432, which CI does not provide."}
 }
