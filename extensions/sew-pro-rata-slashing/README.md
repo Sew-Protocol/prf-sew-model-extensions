@@ -5,7 +5,7 @@ generic pro-rata evaluation and evidence APIs. Its compatibility namespace
 re-exports the explicit `resolver-sim.protocols.sew.pro-rata.evidence`
 implementation.
 
-The runtime pins PRF core to `21a5f7c2fdc85a2993725e74ddbd7e2977c98e11` and
+The runtime pins PRF core to `befd8a12ea0c44b2dd66915bc2645f4258176ec1` and
 uses the sibling Sew model and pro-rata economics packages from this candidate
 repository. Tests also compose the yield and reference-validation adapters
 because the slashing scenarios exercise those optional capabilities.
