@@ -125,14 +125,18 @@
                                                 :deps-hash "sha256:test-deps-hash"
                                                 :input-hash "sha256:test-input-hash"
                                                 :dirty? false})
-                  sew/replay-with-sew-protocol (fn [_scenario _opts]
+                  sew/replay-with-sew-protocol (fn [& _]
                                                  {:events-processed 3
                                                   :outcome :pass
                                                   :halt-reason nil
                                                   :metrics {:invariant-results {}}
                                                   :world {:status :ok}})
-                  sew-inv/check-all (fn [_world] {:results {}})]
-      (let [evidence (runner/run-benchmark "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn")
+                  sew-inv/check-all (fn [& _] {:results {}})]
+      (let [evidence (runner/run-benchmark "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn"
+                                             runner/default-adapter
+                                             {:scenario-output-dir (str (java.nio.file.Files/createTempDirectory "cert-bench-" (make-array java.nio.file.attribute.FileAttribute 0)))
+                                              :benchmark/executable-artifact-root
+                                              "sha256:2222222222222222222222222222222222222222222222222222222222222222"})
             stored (:benchmark-certification evidence)
             manifest (:benchmark evidence)
             claim-results (:claim-results evidence)
