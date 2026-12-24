@@ -1,5 +1,6 @@
 (ns resolver-sim.validation.scenario-registry-test
-  (:require [clojure.test :refer [deftest is]]
+  (:require [resolver-sim.test-support.prf-data :as prf-data]
+            [clojure.test :refer [deftest is]]
             [resolver-sim.protocols.sew.invariant-scenarios :as inv-sc]
             [resolver-sim.validation.scenario-registry :as registry]))
 
@@ -20,10 +21,10 @@
     (is (pos? (get-in summary [:registry/file-backed :scenario-count])))))
 
 (deftest file-backed-registry-rejects-duplicate-scenario-ids
-  (let [suite-registry {:suite/a {:paths ["evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn"]
+  (let [suite-registry {:suite/a {:paths [(prf-data/path "evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn")]
                                   :protocol-id "yield-v1"
                                   :kind :file-path-suite}
-                        :suite/b {:paths ["evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn"]
+                        :suite/b {:paths [(prf-data/path "evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn")]
                                   :protocol-id "yield-v1"
                                   :kind :file-path-suite}}]
     (try
@@ -45,7 +46,7 @@
         (is (= "evaluation/scenarios/DOES_NOT_EXIST.edn" (:scenario/path (ex-data e))))))))
 
 (deftest file-backed-registry-rejects-protocol-dispatch-mismatch
-  (let [suite-registry {:suite/wrong-protocol {:paths ["evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn"]
+  (let [suite-registry {:suite/wrong-protocol {:paths [(prf-data/path "evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn")]
                                                :protocol-id "sew-v1"
                                                :kind :file-path-suite}}]
     (try
@@ -57,7 +58,7 @@
         (is (= "yield-v1" (:actual (ex-data e))))))))
 
 (deftest file-backed-registry-rejects-malformed-suite-definition
-  (let [suite-registry {:suite/bad {:paths '("evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn")
+  (let [suite-registry {:suite/bad {:paths '((prf-data/path "evaluation/scenarios/edn/Y01_vault-shared-liquidity.edn"))
                                     :protocol-id "yield-v1"
                                     :kind :file-path-suite}}]
     (try

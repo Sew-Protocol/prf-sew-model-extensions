@@ -1,5 +1,6 @@
 (ns resolver-sim.benchmark.runner-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [resolver-sim.test-support.prf-data :as prf-data]
+            [clojure.test :refer [deftest is testing]]
             [resolver-sim.benchmark.runner :as runner]
             [resolver-sim.benchmark.execution-identity :as execution-identity]
             [resolver-sim.io.input-source :as input-source]
@@ -299,9 +300,9 @@
 (deftest test-pack-manifest-loading
   (testing "Canonical pack manifests load and reference registered suites"
     (doseq [[path expected-suite expected-count]
-            [["evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn"
+            [[(prf-data/path "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn")
               :suite/prf-replay-v1 65]
-             ["evaluation/benchmarks/packs/prf-core/protocol-robustness-v0.edn"
+             [(prf-data/path "evaluation/benchmarks/packs/prf-core/protocol-robustness-v0.edn")
               :suite/reference-validation-v1 3]]]
       (let [manifest (edn/read-string (slurp path))
             suite-kw (:benchmark/scenario-suite manifest)
@@ -342,7 +343,7 @@
   (testing "Can run a benchmark (old format) and generate evidence"
     (with-redefs [repo/metadata (fn [] {:repo {:commit "test-commit" :dirty? false}})
                   vcs/source-provenance clean-source-provenance]
-      (let [manifest-path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn"
+      (let [manifest-path (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
             evidence (runner/run-benchmark manifest-path runner/default-adapter
                                            {:scenario-output-dir (.getPath (temp-dir!))
                                             :benchmark/executable-artifact-root
@@ -356,7 +357,7 @@
   (testing "Can run a benchmark (new pack format) and generate evidence"
     (with-redefs [repo/metadata (fn [] {:repo {:commit "test-commit" :dirty? false}})
                   vcs/source-provenance clean-source-provenance]
-      (let [manifest-path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn"
+      (let [manifest-path (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
             evidence (runner/run-benchmark manifest-path runner/default-adapter
                                            {:scenario-output-dir (.getPath (temp-dir!))
                                             :benchmark/executable-artifact-root
@@ -375,7 +376,7 @@
 
 (deftest test-suite-resolution-in-adapter
   (testing "Benchmark adapter resolves :benchmark/scenario-suite keyword"
-    (let [manifest (edn/read-string (slurp "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn"))
+    (let [manifest (edn/read-string (slurp (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")))
           adapter runner/default-adapter
           scenarios (adapter/load-scenarios adapter manifest)]
       (is (= 2 (count scenarios))
@@ -395,7 +396,7 @@
     (with-redefs [repo/metadata (fn [] {:repo {:commit "test-commit" :dirty? false}})
                   vcs/source-provenance clean-source-provenance]
       (let [evidence (runner/run-benchmark
-                      "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn"
+                      (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
                       runner/default-adapter
                       {:scenario-output-dir (.getPath (temp-dir!))
                        :benchmark/executable-artifact-root
@@ -445,7 +446,7 @@
                                                     :world {:status :ok}})
                     sew-inv/check-all (fn [_world] {:results {}})]
         (let [evidence (runner/run-benchmark
-                        "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn"
+                        (prf-data/path "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn")
                         runner/default-adapter
                         {:scenario-output-dir (.getPath (temp-dir!))
                          :benchmark/executable-artifact-root

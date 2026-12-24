@@ -1,5 +1,6 @@
 (ns resolver-sim.commands.protocol-commands-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [resolver-sim.test-support.prf-data :as prf-data]
+            [clojure.test :refer [deftest is testing]]
             [clojure.data.json :as json]
             [clojure.edn :as edn]
             [clojure.java.io :as io]
@@ -206,7 +207,7 @@
                                 (assoc-in [:world :params :max-dispute-level] 1))))))))
 
 (deftest source-derivation-preserves-frozen-identities
-  (let [fixture (json/read-str (slurp "evaluation/conformance/vectors/source-bound-entitlement-v1.json") :key-fn keyword)
+  (let [fixture (json/read-str (slurp (prf-data/path "evaluation/conformance/vectors/source-bound-entitlement-v1.json")) :key-fn keyword)
         base (:base-input fixture)
         derived (source/derive base)
         bound (assoc-in base [:prepared-operation :policy-root] (str "0x" (:realized-statement-root derived)))
