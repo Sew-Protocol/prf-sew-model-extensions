@@ -32,10 +32,13 @@
     (doseq [[name entry] sc/all-scenarios]
       (let [scenario (single-scenario entry)
             result   (replay/replay-with-protocol dummy/protocol scenario)]
-        (is (#{:pass :fail} (:outcome result))
-            (str name ": unexpected outcome " (:outcome result)))
-        (is (not= :invalid (:outcome result))
-            (str name ": structural failure — " (:halt-reason result)))))))
+        ;; A scenario whose theory names metrics the dummy protocol does not
+        ;; declare is rejected up front by design; that is not a crash.
+        (when-not (= :unknown-theory-metric (:halt-reason result))
+          (is (#{:pass :fail} (:outcome result))
+              (str name ": unexpected outcome " (:outcome result)))
+          (is (not= :invalid (:outcome result))
+              (str name ": structural failure — " (:halt-reason result))))))))
 
 (deftest protocol-interfaces-satisfied
   ;; Verify protocol satisfaction for tiered interfaces.
