@@ -3,24 +3,21 @@
 ;; move that are NOT yet triaged. Excluded from the exit code, but still run and
 ;; printed. Remove an entry when fixed.
 {
- "canonical-scenario-registry-validates" {:category "scenario-registry" :reason "scenario_registry.clj:106 missing scenario file; test reads PRF-repo-relative evaluation/ data"}
- "forensic-adapter-verifies-real-golden-bundle-and-rejects-substitution" {:category "protocol-commands" :reason "golden bundle written under a temp dir that does not exist; PRF-repo-relative golden data"}
- "retained-execution-check-reconstructs-and-rejects-mutated-evidence" {:category "protocol-commands" :reason "same golden-bundle/temp-dir dependency"}
- "scenario-comparison-json-has-one-machine-readable-result" {:category "protocol-commands" :reason "command output path/data dependency"}
- "from-snap-real-snapshot" {:category "data-path" :reason "reads PRF-repo-relative data/params snapshot (FileInputStream)"}
- "param-bridge-partial-snap" {:category "data-path" :reason "reads PRF-repo-relative data/params snapshot"}
- "test-write-and-read-batch" {:category "data-path" :reason "batch artifact path dependency"}
- "test-summarise-batch" {:category "data-path" :reason "batch artifact path dependency"}
+ "canonical-scenario-registry-validates" {:category "scenario-registry" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
+ "forensic-adapter-verifies-real-golden-bundle-and-rejects-substitution" {:category "protocol-commands" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
+ "retained-execution-check-reconstructs-and-rejects-mutated-evidence" {:category "protocol-commands" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
+ "scenario-comparison-json-has-one-machine-readable-result" {:category "protocol-commands" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
+ "from-snap-real-snapshot" {:category "data-path" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
+ "param-bridge-partial-snap" {:category "data-path" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
+ "test-write-and-read-batch" {:category "data-path" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
+ "test-summarise-batch" {:category "data-path" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
  "serialize-replay-result-with-yield-modules" {:category "serialization" :reason "S19 serialisation result is :fail under current PRF"}
- "forensic-argv-resolves-paths-against-request-and-rejects-option-injection" {:category "protocol-commands" :reason "document.clj:10 reads PRF-repo-relative document data"}
- "source-derivation-preserves-frozen-identities" {:category "data-path" :reason "reads PRF-repo-relative evaluation/ or data/ files; passes only with the PRF checkout as cwd"}
+ "forensic-argv-resolves-paths-against-request-and-rejects-option-injection" {:category "protocol-commands" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
  "test-bitemporal-entity-events-query" {:category "telemetry" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
  "test-bitemporal-query" {:category "telemetry" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
  "test-bitemporal-summary-ordering" {:category "telemetry" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
  "test-escrow-events-written" {:category "telemetry" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
- "test-pack-manifest-loading" {:category "data-path" :reason "reads PRF-repo-relative evaluation/ or data/ files; passes only with the PRF checkout as cwd"}
- "test-params-edn-roundtrip" {:category "data-path" :reason "reads PRF-repo-relative evaluation/ or data/ files; passes only with the PRF checkout as cwd"}
- "test-suite-resolution-in-adapter" {:category "data-path" :reason "reads PRF-repo-relative evaluation/ or data/ files; passes only with the PRF checkout as cwd"}
+ "test-suite-resolution-in-adapter" {:category "data-path" :reason "Still needs repo-relative file layout (asserts :file inputs, walks the evaluation/ directory or reads data/params by relative path); PRF data is on the classpath via benchmark-data but this test does not use it. Unconverted."}
  "executor-worker-failure-cancels-outstanding-and-quiesces" {:category "timing" :reason "Passes locally, fails on the CI runner: asserts fewer than all 6 executions started after a worker failure; depends on scheduling and core count."}
  "test-repo-metadata" {:category "environment" :reason "Passes locally, fails on the CI checkout: repo metadata :dirty? is nil there (git state of the checkout)."}
  "test-batch-roundtrip-strategy-variety" {:category "telemetry" :reason "Needs a PostgreSQL server on localhost:5432; not available in CI."}
