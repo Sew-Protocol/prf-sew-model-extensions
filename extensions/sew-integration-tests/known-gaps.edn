@@ -12,8 +12,8 @@
  "test-write-and-read-batch" {:category "data-path" :reason "batch artifact path dependency"}
  "test-summarise-batch" {:category "data-path" :reason "batch artifact path dependency"}
  "serialize-replay-result-with-yield-modules" {:category "serialization" :reason "S19 serialisation result is :fail under current PRF"}
- "run-benchmark-binds-claims-into-certification" {:category "benchmark" :reason "Execution distribution binding is unavailable: test predates the executable-distribution preflight; needs a runtime execution context"}
- "run-benchmark-bundle-is-verifiable" {:category "benchmark" :reason "same execution-distribution preflight"}
+ "run-benchmark-binds-claims-into-certification" {:category "benchmark" :reason "Execution distribution binding is unavailable without an executable-artifact-root. Supplying one gets further but then fails: plan entries lack a SHA-256 :scenario/input-root (fixed_chunks.clj:80) because the test mocks are stale against the current coordinated runner; PRF parallel_runner_integration_test redefs the private freeze/execute fns. Needs the mocks rewritten."}
+ "run-benchmark-bundle-is-verifiable" {:category "benchmark" :reason "Execution distribution binding is unavailable without an executable-artifact-root. Supplying one gets further but then fails: plan entries lack a SHA-256 :scenario/input-root (fixed_chunks.clj:80) because the test mocks are stale against the current coordinated runner; PRF parallel_runner_integration_test redefs the private freeze/execute fns. Needs the mocks rewritten."}
  "test-benchmark-run-basic" {:category "benchmark" :reason "value outside canonical type domain when hashing the run record; needs projection"}
  "test-benchmark-run-new-format" {:category "benchmark" :reason "same canonical-domain failure"}
  "test-evidence-shape" {:category "benchmark" :reason "same canonical-domain failure"}
