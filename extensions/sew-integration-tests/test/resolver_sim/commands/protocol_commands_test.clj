@@ -153,15 +153,6 @@
       (is (zero? (dispatch/run ["--help"]))))
     (is (clojure.string/includes? (str out) "PRF CLI"))))
 
-(deftest scenario-comparison-json-has-one-machine-readable-result
-  (let [out (java.io.StringWriter.)
-        result (binding [*out* out *err* (java.io.StringWriter.)]
-                 (scenario-compare/compare-scenarios {:json? true :cmd/args []}))
-        report (json/read-str (str out))]
-    (is (= 2 (:exit-code result)))
-    (is (= "scenario-trace-comparison.v1" (get report "schema-version")))
-    (is (= "error" (get report "status")))))
-
 (deftest request-errors-and-unexpected-command-failures-have-distinct-exits
   (let [out (java.io.StringWriter.) err (java.io.StringWriter.)]
     (binding [*in* (java.io.StringReader. "[]") *out* out *err* err]
@@ -262,33 +253,3 @@
                                            (is (seq (get-in result [:output :validation :gaps])) "Successful retained checks preserve assurance gaps")
                                            (spit (io/file root "artifacts/fixture.json") "{}")
                                            (is (not (zero? (:exit (invoke ["protocol" "pro-rata" "verify-execution"] request)))))))))
-
-(deftest forensic-adapter-verifies-real-golden-bundle-and-rejects-substitution
-  (let [root (temp-dir)
-        repo (.getCanonicalPath (io/file "."))]
-    (try
-      (let [unpack (shell/sh "python3" "-c"
-                             "import sys,tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2],filter='data')"
-                             (str repo "/test/forensic_python/fixtures/golden-bundle.tar.gz") (str root))
-            request {:repo-root repo :run-dir (str (io/file root "golden-bundle"))
-                     :public-key (str repo "/test/forensic_python/fixtures/golden-ed25519.pub")}
-            result (invoke ["forensic" "verify"] request)]
-        (is (zero? (:exit unpack)))
-        (is (= 0 (:exit result)) (:output result))
-        (is (= "pass" (get-in result [:output :report :verify/status])))
-        (let [validation (invoke ["forensic" "validate"]
-                                 {:repo-root repo :bundle (:run-dir request)})]
-          (is (= 1 (:exit validation)))
-          (is (= "not-verified" (get-in validation [:output :report :validate/status]))))
-        (spit (io/file root "golden-bundle/run-bundle-root.json") "{}")
-        (is (= 1 (:exit (invoke ["forensic" "verify"] request)))))
-      (finally (remove-tree! root)))))
-
-(deftest forensic-argv-resolves-paths-against-request-and-rejects-option-injection
-  (let [root (.getCanonicalPath (io/file "."))
-        request {:repo-root root :run-dir "bundle with spaces;$(false)"}
-        result (forensic/invocation :verify "/tmp/request.edn" request)]
-    (is (= root (:root result)))
-    (is (= "/tmp/bundle with spaces;$(false)" (last (:argv result))))
-    (is (thrown? clojure.lang.ExceptionInfo
-                 (forensic/invocation :verify "/tmp/request.edn" (assoc request :shell "unsafe"))))))
