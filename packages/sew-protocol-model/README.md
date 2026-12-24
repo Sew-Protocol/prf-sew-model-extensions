@@ -40,7 +40,7 @@ scripts/test.sh
 ## Extraction status
 
 The runtime manifest pins PRF core revision
-`21a5f7c2fdc85a2993725e74ddbd7e2977c98e11`. The optional
+`befd8a12ea0c44b2dd66915bc2645f4258176ec1`. The optional
 `:sew-pro-rata-economics` alias resolves to the sibling extension package in
 this repository. Slash allocation remains unavailable until the consumer
 selects that alias and loads
