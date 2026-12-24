@@ -381,11 +381,11 @@
           scenarios (adapter/load-scenarios adapter manifest)]
       (is (= 2 (count scenarios))
           "Adapter should resolve the registered force-authorisation suite")
-      (is (every? #(= :file (:input/type %)) scenarios)
-          "All scenarios should be file-backed input sources")))
+      (is (every? #(#{:file :classpath} (:input/type %)) scenarios)
+          "All scenarios should be file- or classpath-backed input sources")))
 
   (testing "Benchmark adapter falls back to :scenario-suites (old format)"
-    (let [old-manifest {:scenario-suites ["evaluation"]}
+    (let [old-manifest {:scenario-suites [(.getPath (io/file (.toURI (io/resource "evaluation"))))]}
           adapter runner/default-adapter
           scenarios (adapter/load-scenarios adapter old-manifest)]
       (is (pos? (count scenarios))
