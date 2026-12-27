@@ -11,6 +11,7 @@
             [resolver-sim.protocols.sew.types :as sew-types]
             [resolver-sim.scenario.equilibrium :as equilibrium]
             [resolver-sim.scenario.suites]
+            [resolver-sim.protocols.sew.suites :as sew-suites]
             [resolver-sim.benchmark.game-theory-validation :as sut]
             [resolver-sim.benchmark.strategic-claim-validation :as scv]
             [resolver-sim.benchmark.strategic-property-results :as spr]
@@ -191,12 +192,13 @@
                          :scenario/evidence-root (apply str (repeat 64 "b"))
                          :invariant-results [{:id :inv/b :result :pass}]}]}
         {:keys [exit-code artifact output-files]}
-        (with-redefs [resolver-sim.benchmark.runner/run-benchmark (fn [_] mock-evidence)]
+        (with-redefs [resolver-sim.benchmark.runner/run-benchmark (fn [& _] mock-evidence)]
           (binding [resolver-sim.evidence.chain/*allow-dirty* true]
             ;; PRF's default shortfall manifest is the generic yield pack; this test
             ;; exercises the Sew-owned shortfall pack through an explicit registry.
             (sut/run-strategic-claim-validation
              :out-dir out-dir
+             :suite-registry (sew-suites/registry)
              :claim-registry
              (scv/build-strategic-claim-registry
               :sources [{:origin :framework

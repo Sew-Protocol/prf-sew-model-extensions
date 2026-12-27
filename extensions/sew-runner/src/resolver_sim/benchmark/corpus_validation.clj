@@ -9,6 +9,7 @@
             [resolver-sim.io.input-source :as input-source]
             [resolver-sim.io.resource-path :as resource-path]
             [resolver-sim.scenario.suites :as suites]
+            [resolver-sim.protocols.sew.suites :as sew-suites]
             [resolver-sim.hash.canonical :as canonical]
             [resolver-sim.yield.invariants :as yield-invariants]
 
@@ -788,7 +789,7 @@
             (when manifest
               (swap! manifests conj [manifest-path manifest])
               (if-let [suite-key (:benchmark/scenario-suite manifest)]
-                (if-let [paths (suites/suite-paths suite-key)]
+                (if-let [paths (suites/suite-paths (sew-suites/registry) suite-key)]
                   (doseq [path paths]
                     (try
                       (input-source/source path)
