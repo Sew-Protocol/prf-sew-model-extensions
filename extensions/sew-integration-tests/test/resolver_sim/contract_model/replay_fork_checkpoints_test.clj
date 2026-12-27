@@ -105,7 +105,9 @@
   []
   (let [stub (fn [_] nil)]
     (into {#'chain/register-evidence! stub}
-          (when-let [v (requiring-resolve 'resolver-sim.evidence.chain-registry/register-evidence!)]
+          ;; chain-registry only exists on newer PRF lines.
+          (when-let [v (try (requiring-resolve 'resolver-sim.evidence.chain-registry/register-evidence!)
+                            (catch java.io.FileNotFoundException _ nil))]
             {v stub}))))
 
 (deftest mandatory-checkpoint-evidence-registration-failure-prevents-completion
