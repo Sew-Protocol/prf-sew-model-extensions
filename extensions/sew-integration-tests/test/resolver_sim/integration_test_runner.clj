@@ -17,16 +17,25 @@
        (mapv symbol)))
 
 (defn- known-gaps
-  "Test var names recorded in known-gaps.edn as untriaged move regressions."
+  "Qualified test identities (ns/var) recorded in known-gaps.edn that are
+   skipped in this run. Matching by bare name would also skip same-named tests
+   in other namespaces.
+   Entries with category xtdb-required run only when SEW_XTDB is set, which
+   the XTDB CI job does; the default run stays database-independent."
   []
-  (set (keys (edn/read-string (slurp "known-gaps.edn")))))
+  (let [xtdb? (some? (System/getenv "SEW_XTDB"))]
+    (->> (edn/read-string (slurp "known-gaps.edn"))
+         (remove (fn [[_ {:keys [category]}]] (and xtdb? (= category "xtdb-required"))))
+         (map key)
+         set)))
 
 (defn- run-namespace
   "Run every test var of ns except the recorded known gaps; those run
    separately so their status stays visible without failing the build."
   [ns-sym gaps]
   (let [vars (->> (ns-interns ns-sym) vals (filter (comp :test meta)))
-        {gap true core false} (group-by #(contains? gaps (str (:name (meta %)))) vars)]
+        gap-id (fn [v] (str (ns-name ns-sym) "/" (:name (meta v))))
+        {gap true core false} (group-by #(contains? gaps (gap-id %)) vars)]
     (binding [test/*report-counters* (ref test/*initial-report-counters*)]
       (test/test-vars core)
       (let [counters @test/*report-counters*]
