@@ -58,7 +58,7 @@
 
 
 (deftest parity-sew-basic-escrow-release
-  (let [scenario (io-scenarios/load-scenario-file "evaluation/scenarios/edn/S-DR-001-basic-release-ruling.edn")
+  (let [scenario (io-scenarios/load-scenario-file "scenarios/edn/S-DR-001-basic-release-ruling.edn")
         protocol sew/protocol
         simple-result (replay/simple-replay protocol scenario)
         events-result (replay/replay-events protocol scenario {:minimal true})
@@ -69,7 +69,7 @@
           "S-DR-001 basic release passes under simple-replay"))))
 
 (deftest parity-sew-expected-error-scenario
-  (let [scenario (io-scenarios/load-scenario-file "evaluation/scenarios/edn/S-DR-003-duplicate-dispute-rejected.edn")
+  (let [scenario (io-scenarios/load-scenario-file "scenarios/edn/S-DR-003-duplicate-dispute-rejected.edn")
         protocol sew/protocol
         simple-result (replay/simple-replay protocol scenario)
         events-result (replay/replay-events protocol scenario {:minimal true})
@@ -80,7 +80,7 @@
           "S-DR-003 passes (expected errors matched)"))))
 
 (deftest parity-sew-rich-scenario
-  (let [scenario (io-scenarios/load-scenario-file "evaluation/scenarios/edn/S-DR-030-biased-resolver-appealed.edn")
+  (let [scenario (io-scenarios/load-scenario-file "scenarios/edn/S-DR-030-biased-resolver-appealed.edn")
         protocol sew/protocol
         simple-result (replay/simple-replay protocol scenario)
         events-result (replay/replay-events protocol scenario {:minimal true})

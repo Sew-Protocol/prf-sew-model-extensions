@@ -24,7 +24,7 @@
 
 (deftest fork-continuation-inherits-event-id-from-main-trace
   (testing "SPE fork replay preserves event-id on continuation events"
-    (let [scenario   (scen-io/load-scenario-file "evaluation/scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
+    (let [scenario   (scen-io/load-scenario-file "scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
           result     (replay/replay-with-protocol sew/protocol scenario
                                                   {:flags {:world-checkpoint-policy :retain-all}})
           trace      (:trace result)
@@ -48,7 +48,7 @@
 
 (deftest fork-continuation-dedupes-duplicate-settlement-event-id
   (testing "Inherited event-id activates replay dedupe in fork continuations"
-    (let [scenario   (scen-io/load-scenario-file "evaluation/scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
+    (let [scenario   (scen-io/load-scenario-file "scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
           result     (replay/replay-with-protocol sew/protocol scenario
                                                   {:flags {:world-checkpoint-policy :retain-all}})
           trace      (:trace result)
@@ -70,7 +70,7 @@
 
 (deftest spe-tree-expansion-passes-with-event-id-scenario
   (testing "SPE evaluation with tree expansion on S65"
-    (let [scenario    (scen-io/load-scenario-file "evaluation/scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
+    (let [scenario    (scen-io/load-scenario-file "scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
           result      (replay/replay-with-protocol sew/protocol scenario)
           projection  (assoc (proto/trace-projection sew/protocol result)
                              :spe-config {:regret-threshold 1000
@@ -85,7 +85,7 @@
       (is (pos? (count (:alternatives row)))))))
 
 (deftest strategic-counterfactual-is-bound-to-a-retained-world-checkpoint
-  (let [scenario (scen-io/load-scenario-file "evaluation/scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
+  (let [scenario (scen-io/load-scenario-file "scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
         result (replay/replay-with-protocol
                 sew/protocol scenario
                 {:flags {:world-checkpoint-policy :retain-all}})
@@ -223,7 +223,7 @@
 
 (deftest checkpoint-rooted-counterfactual-identifies-profitable-resolution-deviation
   (let [scenario (scen-io/load-scenario-file
-                  "evaluation/scenarios/edn/DR-D-001-reversal-slashing-auto-track.edn")
+                  "scenarios/edn/DR-D-001-reversal-slashing-auto-track.edn")
         result (replay/replay-with-protocol
                 sew/protocol scenario
                 {:flags {:world-checkpoint-policy :retain-all}})

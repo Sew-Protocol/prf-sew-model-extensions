@@ -21,3 +21,11 @@ disposition per file: `docs/migration/scenario-ownership.tsv` in the PRF repo
   generated deterministically from the authoritative Sew definition.
 - Files are unmodified, so scenario ids, expectations and negative controls are
   as they were in PRF.
+
+## Single copy
+
+Sew keeps one copy of its scenarios, under `scenarios/edn`. The earlier
+`evaluation/scenarios/edn` mirror was removed; callers load
+`scenarios/edn/<file>` instead. Only PRF-owned generic scenarios (for example
+Y01 and Y04) are still read from the `evaluation/scenarios/edn` path, and those
+come from PRF's benchmark data.
