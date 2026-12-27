@@ -4,7 +4,8 @@
             [resolver-sim.protocols.sew.temporal-trace-artifact-test]
             [resolver-sim.protocols.sew.replay-batch-appeal-test]
             [resolver-sim.protocols.sew.replay-batch-sew-test]
-            [resolver-sim.protocols.sew.replay-temporal-test]))
+            [resolver-sim.protocols.sew.replay-temporal-test]
+            [resolver-sim.protocols.sew.scenario-resources-test]))
 
 (defn -main [& _]
   (let [{:keys [fail error]}
@@ -12,5 +13,6 @@
                         'resolver-sim.protocols.sew.temporal-trace-artifact-test
                         'resolver-sim.protocols.sew.replay-batch-appeal-test
                         'resolver-sim.protocols.sew.replay-batch-sew-test
-                        'resolver-sim.protocols.sew.replay-temporal-test)]
+                        'resolver-sim.protocols.sew.replay-temporal-test
+                        'resolver-sim.protocols.sew.scenario-resources-test)]
     (System/exit (+ fail error))))
