@@ -98,6 +98,16 @@
            (:halt-reason result)))
     (is (empty? (:trace result)))))
 
+(defn- register-evidence-redefs
+  "Stub every registration entry point: PRF routes checkpoint evidence through
+   evidence.chain/register-evidence! on older lines and through
+   evidence.chain-registry/register-evidence! on newer ones."
+  []
+  (let [stub (fn [_] nil)]
+    (into {#'chain/register-evidence! stub}
+          (when-let [v (requiring-resolve 'resolver-sim.evidence.chain-registry/register-evidence!)]
+            {v stub}))))
+
 (deftest mandatory-checkpoint-evidence-registration-failure-prevents-completion
   (let [scenario {:scenario-id "failed-required-checkpoint-evidence"
                   :schema-version "1.0"
@@ -106,8 +116,8 @@
                   :events [{:seq 0 :time 1000 :agent "a" :action "strategic-choice"
                             :params {}}]}
         error (try
-                (with-redefs [chain/register-evidence! (fn [_] nil)]
-                  (replay/replay-with-protocol
+                (with-redefs-fn (register-evidence-redefs)
+                  #(replay/replay-with-protocol
                    dummy/protocol scenario
                    {:flags {:world-checkpoint-policy :retain-all
                             :world-checkpoint-actions ["strategic-choice"]
