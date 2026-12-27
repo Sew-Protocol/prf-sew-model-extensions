@@ -31,7 +31,6 @@ jobs:
     env:
       XTDB_IMAGE: ghcr.io/xtdb/xtdb@sha256:15b6aa9d37d1e1a4e21748788db9275a57b87c339e5eb66d86376cf1e6899816
       XTDB_CONTAINER: sew-xtdb-ci
-      XTDB_DATA_DIR: ${{ runner.temp }}/xtdb-data
       XTDB_HOST: 127.0.0.1
       XTDB_PORT: "5432"
       SEW_XTDB: "1"
@@ -42,6 +41,8 @@ jobs:
           cli: 1.11.1.1435
       - name: Start XTDB (fresh data directory per run)
         run: |
+          export XTDB_DATA_DIR="$RUNNER_TEMP/xtdb-data"
+          echo "XTDB_DATA_DIR=$XTDB_DATA_DIR" >> "$GITHUB_ENV"
           mkdir -p "$XTDB_DATA_DIR"
           chmod 777 "$XTDB_DATA_DIR"
           docker run -d --name "$XTDB_CONTAINER" \
@@ -67,7 +68,7 @@ jobs:
         run: |
           docker ps -a --filter "name=$XTDB_CONTAINER"
           docker logs --tail 500 "$XTDB_CONTAINER" || true
-          ls -la "$XTDB_DATA_DIR" || true
+          ls -la "${XTDB_DATA_DIR:-$RUNNER_TEMP}" || true
       - name: Stop XTDB
         if: always()
         run: docker rm -f "$XTDB_CONTAINER" || true
