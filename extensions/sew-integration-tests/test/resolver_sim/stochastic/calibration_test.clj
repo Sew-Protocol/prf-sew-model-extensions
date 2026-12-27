@@ -40,6 +40,7 @@
             [resolver-sim.stochastic.dispute   :as dispute]
             [resolver-sim.stochastic.rng       :as rng]
             [resolver-sim.stochastic.params    :as params]
+            [resolver-sim.stochastic.types     :as types]
             [resolver-sim.protocols.sew.snapshot :as snap]
             [resolver-sim.protocols.sew.types  :as t]
             [resolver-sim.protocols.sew.economics :as sew-econ]
@@ -271,7 +272,8 @@
   (testing "from-snap handles partial snapshots without error"
     (let [snap {:escrow-fee-bps 200}
           out  (params/from-snap snap)]
-      (is (= 200 (:fee-bps out)))
+      (is (= 200 (:resolver-fee-bps out)))
+      (is (not (contains? out :fee-bps)) "from-snap writes the MC key :resolver-fee-bps")
       (is (nil? (:bond-bps out)))
       (is (nil? (:reversal-slash-bps out)) "partial snap drops unset keys"))))
 
@@ -284,6 +286,18 @@
       (is (= 2500 (:reversal-slash-bps out)) "snap value overrides base")
       (is (= 99  (:other out))       "non-overridden base fields kept"))))
 
+(deftest from-snap-resolver-fee-reaches-effective-params
+  (testing "the snapshot escrow fee is the effective resolver fee after merging into MC defaults"
+    (let [base types/default-params
+          snap {:escrow-fee-bps 275}
+          merged (params/merge-snap base snap)]
+      (is (= 275 (:resolver-fee-bps merged))
+          "merged params carry the snapshot fee under the key engines read")
+      (is (not= (:resolver-fee-bps base) (:resolver-fee-bps merged))
+          "the snapshot value overrides the default, not silently dropped")
+      (is (= (:resolver-fee-bps base) (:resolver-fee-bps (params/merge-snap base {})))
+          "an empty snapshot leaves the default fee in place"))))
+
 (deftest from-snap-real-snapshot
   (testing "from-snap works with a real snapshot from snapshot-from-protocol-params"
     (let [snap (snap/snapshot-from-protocol-params
@@ -291,8 +305,9 @@
                  :resolver-bond-bps 1000 :reversal-slash-bps 2500
                  :reversal-detection-probability 0.25})
           out (params/from-snap snap)]
-      (is (= 150 (:fee-bps out)))
-      (is (= 700 (:bond-bps out)))
+      (is (= 150 (:resolver-fee-bps out)))
+      (is (not (contains? out :fee-bps)) "from-snap writes the MC key :resolver-fee-bps")
+      (is (= 700 (:appeal-bond-bps out)))
       (is (= 1000 (:resolver-bond-bps out)))
       (is (= 2500 (:reversal-slash-bps out)))
       (is (= 0.25 (:reversal-detection-probability out)))

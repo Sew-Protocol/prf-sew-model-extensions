@@ -764,13 +764,20 @@
   (testing "first worker failure cancels outstanding work and quiesces authoritatively"
     (let [{:keys [root plan source-by-id]} (make-hermetic-plan! 6)
           started (atom 0)
+          ;; Deterministic synchronisation: the failing execution throws only
+          ;; once the other parallel workers are in flight (bounded wait), and
+          ;; the other workers stay blocked until the test releases them, so
+          ;; the worker pool is saturated when the failure happens.
+          in-flight (java.util.concurrent.CountDownLatch. 3)
           gate (promise)
           fake-exec (fn [_suite _source entry _run-count _staging]
                       (let [ordinal (:execution/ordinal entry)]
                         (swap! started inc)
-                        (when (= ordinal 1)
-                          (throw (ex-info "boom" {:ordinal ordinal})))
-                        (deref gate 10000 nil)
+                        (if (= ordinal 1)
+                          (do (.await in-flight 10 java.util.concurrent.TimeUnit/SECONDS)
+                              (throw (ex-info "boom" {:ordinal ordinal})))
+                          (do (.countDown in-flight)
+                              (deref gate 10000 nil)))
                         {:execution/id (:execution/id entry)
                          :execution/ordinal ordinal
                          :execution/descriptor (:execution/descriptor entry)}))]

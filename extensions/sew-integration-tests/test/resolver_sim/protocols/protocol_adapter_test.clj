@@ -25,20 +25,48 @@
         (is (not= :invalid (:outcome result))
             (str name ": outcome is invalid — " (:halt-reason result)))))))
 
+(defn- dummy-valid-fixture
+  "The invariant scenarios name theory metrics that the dummy protocol does not
+   declare, so replay rejects them up front with :unknown-theory-metric. This
+   fixture keeps only the theory clauses over the dummy's own metric vocabulary,
+   so the structural assertions below run against a valid scenario. Rejection of
+   unknown metrics is tested separately, not by skipping here."
+  [scenario]
+  (let [vocab (into replay/base-metrics (proto/metric-vocabulary dummy/protocol))]
+    (cond-> scenario
+      (contains? (:theory scenario) :falsifies-if)
+      (update-in [:theory :falsifies-if]
+                 (fn [clauses]
+                   (let [kept (filterv #(contains? vocab (:metric %)) clauses)]
+                     ;; Theories written only in Sew metrics keep one clause over a
+                     ;; base metric, so the theory stays well-formed (non-empty).
+                     (if (seq kept)
+                       kept
+                       [{:metric :reverts :op :> :value 0}])))))))
+
 (deftest dummy-protocol-passes-scenarios
-  "DummyProtocol (no invariant enforcement) must complete without crash for
-   every invariant scenario."
+  "DummyProtocol (no invariant enforcement) must complete without structural
+   failure for every invariant scenario, given a valid fixture."
   (testing "all scenarios complete without structural failure"
     (doseq [[name entry] sc/all-scenarios]
-      (let [scenario (single-scenario entry)
+      (let [scenario (dummy-valid-fixture (single-scenario entry))
             result   (replay/replay-with-protocol dummy/protocol scenario)]
-        ;; A scenario whose theory names metrics the dummy protocol does not
-        ;; declare is rejected up front by design; that is not a crash.
-        (when-not (= :unknown-theory-metric (:halt-reason result))
-          (is (#{:pass :fail} (:outcome result))
-              (str name ": unexpected outcome " (:outcome result)))
-          (is (not= :invalid (:outcome result))
-              (str name ": structural failure — " (:halt-reason result))))))))
+        (is (not= :unknown-theory-metric (:halt-reason result))
+            (str name ": fixture still names undeclared metrics"))
+        (is (#{:pass :fail} (:outcome result))
+            (str name ": unexpected outcome " (:outcome result)))
+        (is (not= :invalid (:outcome result))
+            (str name ": structural failure — " (:halt-reason result)))))))
+
+(deftest dummy-protocol-rejects-unknown-theory-metric
+  (testing "a theory naming a metric the dummy does not declare is rejected by name"
+    (let [base     (dummy-valid-fixture (single-scenario (second (first sc/all-scenarios))))
+          scenario (assoc base :theory {:claim-id :test/unknown-metric
+                                        :assumptions []
+                                        :falsifies-if [{:metric :not-a-dummy-metric
+                                                        :op :> :value 0}]})
+          result   (replay/replay-with-protocol dummy/protocol scenario)]
+      (is (= :unknown-theory-metric (:halt-reason result))))))
 
 (deftest protocol-interfaces-satisfied
   ;; Verify protocol satisfaction for tiered interfaces.

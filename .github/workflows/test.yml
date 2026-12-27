@@ -21,3 +21,54 @@ jobs:
         run: clojure -Srepro -M:test
       - name: Run extracted model, extension, and qualification suites
         run: scripts/test.sh
+
+  xtdb-integration:
+    # Required. Runs the Sew integration lane against a disposable, CI-only
+    # XTDB container. The image digest and environment mirror the PRF compose
+    # definition (tooling/config/docker-compose.yaml @ 81a32d9a).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      XTDB_IMAGE: ghcr.io/xtdb/xtdb@sha256:15b6aa9d37d1e1a4e21748788db9275a57b87c339e5eb66d86376cf1e6899816
+      XTDB_CONTAINER: sew-xtdb-ci
+      XTDB_HOST: 127.0.0.1
+      XTDB_PORT: "5432"
+      SEW_XTDB: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeLaGuardo/setup-clojure@12.5
+        with:
+          cli: 1.11.1.1435
+      - name: Start XTDB (fresh data directory per run)
+        run: |
+          export XTDB_DATA_DIR="$RUNNER_TEMP/xtdb-data"
+          echo "XTDB_DATA_DIR=$XTDB_DATA_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$XTDB_DATA_DIR"
+          chmod 777 "$XTDB_DATA_DIR"
+          docker run -d --name "$XTDB_CONTAINER" \
+            -p 127.0.0.1:5432:5432 \
+            -v "$XTDB_DATA_DIR:/var/lib/xtdb" \
+            -e XTDB_PGWIRE_PORT=5432 \
+            -e XTDB_PGWIRE_USER=xtdb \
+            -e XTDB_PGWIRE_PASSWORD=xtdb \
+            -e XTDB_DBNAME=xtdb \
+            "$XTDB_IMAGE"
+      - name: Wait for XTDB (bounded, query-based)
+        working-directory: extensions/sew-integration-tests
+        run: |
+          timeout 300 java -cp "$(clojure -Srepro -A:test -Spath)" clojure.main scripts/wait_for_xtdb.clj
+      - name: Resolve pinned dependencies
+        working-directory: extensions/sew-integration-tests
+        run: clojure -Srepro -P -A:test
+      - name: Run XTDB-backed integration tests
+        working-directory: extensions/sew-integration-tests
+        run: clojure -Srepro -M:test
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker ps -a --filter "name=$XTDB_CONTAINER"
+          docker logs --tail 500 "$XTDB_CONTAINER" || true
+          ls -la "${XTDB_DATA_DIR:-$RUNNER_TEMP}" || true
+      - name: Stop XTDB
+        if: always()
+        run: docker rm -f "$XTDB_CONTAINER" || true

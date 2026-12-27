@@ -23,11 +23,17 @@
 (def ^:dynamic *ds* nil)
 (def ^:dynamic *batch-id* nil)
 
+(declare run-n-trials)
+
 (defn xtdb-fixture [f]
   (let [ds       (xtdb/->datasource)
         batch-id (str "integ-test-" (UUID/randomUUID))]
     (binding [*ds* ds *batch-id* batch-id]
       (try
+        ;; Seed the shared honest batch here, so each read-side test is
+        ;; independent of which other test ran first (and of whether the
+        ;; write test is excluded from a given run).
+        (run-n-trials 5 :honest)
         (f)
         (finally
           ;; Remove all Sew test rows so re-runs start clean
@@ -65,8 +71,9 @@
 
 (deftest test-write-and-read-batch
   (testing "Writing 5 honest trials and reading them back"
-    (let [_outcomes (run-n-trials 5 :honest)
-          stored   (sew-db/sew-trial-outcomes *ds* {:batch-id *batch-id*})]
+    (let [write-batch (str *batch-id* "-write")
+          _outcomes   (binding [*batch-id* write-batch] (run-n-trials 5 :honest))
+          stored      (sew-db/sew-trial-outcomes *ds* {:batch-id write-batch})]
       (is (= 5 (count stored)) "5 rows written")
       (is (every? #(= :honest (:trial/strategy %)) stored) "all strategy=honest")
       (is (every? #(= :released (:trial/outcome %)) stored)
