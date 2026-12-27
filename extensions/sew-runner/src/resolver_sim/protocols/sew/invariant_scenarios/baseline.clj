@@ -502,7 +502,12 @@
                      {:id "l1resolver" :address "0xl1"     :role "resolver"}]
    :protocol-params kleros
    :events
-   [(kleros-create-escrow-event 0 1000)
+   [;; The escrow's exclusive custom resolver is L0: the dispute is L0's from
+    ;; creation (authority priority 1). Without it no L0 authority exists in the
+    ;; protocol, because the escalation ladder's level-0 entry grants none.
+    {:seq 0 :time 1000 :agent "buyer" :action "create_escrow"
+     :params {:token "USDC" :to "0xseller" :amount kleros-default-escrow-amount
+              :custom-resolver "0xl0"}}
     {:seq 1 :time 1060 :agent "buyer" :action "raise_dispute"
      :params {:workflow-id 0}}
     ;; Escalation before any resolution → rejected (:no-resolution-to-appeal)
