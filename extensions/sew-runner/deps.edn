@@ -10,6 +10,9 @@
         org.protocol-robustness/prf-sew-prf-runtime
         {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
          :git/sha "e904825af68dd4893fde223cbc542132ff5f3b88"
-         :deps/root "extensions/sew-prf-runtime"}}
+         :deps/root "extensions/sew-prf-runtime"}
+        ;; Sew-owned suite definitions (explicit registry composed with PRF's).
+        org.protocol-robustness/prf-sew-reference-validation
+        {:local/root "../sew-reference-validation"}}
  :aliases {:test {:extra-paths ["test"]
                   :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}}}}}

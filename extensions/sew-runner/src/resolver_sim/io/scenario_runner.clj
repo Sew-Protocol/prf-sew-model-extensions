@@ -27,6 +27,7 @@
             [resolver-sim.scenario.report :as report]
             [resolver-sim.scenario.runner :as runner]
             [resolver-sim.scenario.suites :as suites]
+            [resolver-sim.protocols.sew.suites :as sew-suites]
             [resolver-sim.sensitivity.propagation :as prop]
             [resolver-sim.validation.scenario-id :as sid]
             [resolver-sim.yield.invariant-catalog :as yield-inv-cat]
@@ -509,7 +510,7 @@
                   :type-meta-fn sew-scenario-type}
                  (merge {:suite-id (or suite-id :sew-invariants)} opts))))
    "yield-v1" (fn [opts]
-                (run-paths (suites/suite-paths :yield-provider-scenarios)
+                (run-paths (suites/suite-paths (sew-suites/registry) :yield-provider-scenarios)
                            (assoc opts :protocol "yield-v1")))})
 
 (defn run-registry-suite
@@ -677,12 +678,12 @@
 (defn run-named-suite-and-report
   "Run a registered suite keyword (e.g. :yield-provider-scenarios). Returns exit code."
   [suite-key opts]
-  (if-let [paths (suites/suite-paths suite-key)]
+  (if-let [paths (suites/suite-paths (sew-suites/registry) suite-key)]
     (run-paths-and-report
      (if-let [scenario-filter (:scenario-filter opts)]
        (let [selector (parse-scenario-selector scenario-filter)
              enriched (mapv (fn [path]
-                              (let [entry (scenario-entry-for-path path (or (:protocol opts) (suites/suite-protocol-id suite-key)))]
+                              (let [entry (scenario-entry-for-path path (or (:protocol opts) (suites/suite-protocol-id (sew-suites/registry) suite-key)))]
                                 (assoc entry :raw-path path)))
                             paths)
              filtered (filterv (fn [{:keys [scenario]}]
@@ -693,10 +694,10 @@
      (assoc opts
             :suite-id suite-key
             :protocol (or (:protocol opts)
-                          (suites/suite-protocol-id suite-key))))
+                          (suites/suite-protocol-id (sew-suites/registry) suite-key))))
     (do
       (println (str "Unknown suite: " suite-key
-                    ". Known: " (str/join ", " (map name (suites/known-suite-keys)))))
+                    ". Known: " (str/join ", " (map name (sew-suites/known-suite-keys)))))
       1)))
 
 (defn suite-scenario-details
@@ -728,7 +729,7 @@
   []
   (mapv (fn [suite-key]
           (let [{:keys [title description kind ci-tier protocol-id paths]}
-                (suites/suite-definition suite-key)
+                (suites/suite-definition (sew-suites/registry) suite-key)
                 scenario-path->id (fn [path]
                                     (-> (java.io.File. path)
                                         (.getName)
@@ -745,7 +746,7 @@
              :suite/title         title
              :suite/description   description
              :suite/ci-tier       ci-tier}))
-        (suites/known-suite-keys)))
+        (sew-suites/known-suite-keys)))
 
 (defn run-fixture-suite
   "Run a composed EDN fixture suite (e.g. :suites/all-invariants).
@@ -782,7 +783,7 @@
                                                      {:protocol default})
                            [:scenario-run/request :entries 0 :protocol]))
         suite-pid (when (:suite dispatch)
-                    (suites/suite-protocol-id (:suite dispatch)))]
+                    (suites/suite-protocol-id (sew-suites/registry) (:suite dispatch)))]
     (or inferred suite-pid default)))
 
 ;; ── Canonicality ────────────────────────────────────────────────────────────────
@@ -877,15 +878,15 @@
   [dispatch opts protocol-id]
   (case (dispatch-keyword dispatch)
     :fixture-suite (run-fixture-suite (:fixture-suite dispatch) nil opts)
-    :suite (if-let [paths (suites/suite-paths (:suite dispatch))]
+    :suite (if-let [paths (suites/suite-paths (sew-suites/registry) (:suite dispatch))]
              (run-paths paths
                         (assoc opts
                                :suite-id (:suite dispatch)
                                :protocol (or (:protocol opts)
-                                             (suites/suite-protocol-id (:suite dispatch)))))
+                                             (suites/suite-protocol-id (sew-suites/registry) (:suite dispatch)))))
              (throw (ex-info "Unknown suite"
                              {:suite (:suite dispatch)
-                              :known (vec (suites/known-suite-keys))})))
+                              :known (vec (sew-suites/known-suite-keys))})))
     :scenario (run-scenario-file (:scenario dispatch)
                                  (assoc opts :protocol protocol-id))
     :registry (run-registry-suite (assoc opts :protocol protocol-id))))
@@ -1006,7 +1007,7 @@
        (let [suite (io-fix/load-fixture (:fixture-suite dispatch))]
          (count (:traces suite [])))
        :suite
-       (if-let [paths (suites/suite-paths suite-key)]
+       (if-let [paths (suites/suite-paths (sew-suites/registry) suite-key)]
          (count paths)
          0)
        :scenario 1

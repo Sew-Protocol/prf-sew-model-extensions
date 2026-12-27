@@ -14,6 +14,7 @@
             [resolver-sim.protocols.sew.invariants :as sew-inv]
             [resolver-sim.protocols.registry :as protocols]
             [resolver-sim.scenario.suites :as suites]
+            [resolver-sim.protocols.sew.suites :as sew-suites]
             [resolver-sim.commands.run-benchmark :as command]
             [resolver-sim.benchmark.claims :as claims]
             [resolver-sim.util.thread-quiescence :as quiesce]
@@ -174,14 +175,14 @@
       (let [source (input-source/source (.getPath scenario-file))
             manifest {:benchmark/scenario-suite :suite/force-authorisation-custody-v1
                       :benchmark/evidence-class :analytic}
-            plan (runner/build-execution-plan manifest [source])
+            plan (runner/build-execution-plan manifest [source] (sew-suites/registry))
             descriptor (:execution/descriptor (first plan))]
         (is (= "sew-v1" (:protocol/id descriptor)))
         (is (= :analytic (:benchmark/evidence-class descriptor)))
         (let [conflict (try
                          (runner/build-execution-plan
                           (assoc manifest :benchmark/execution-protocol "research-v1")
-                          [source])
+                          [source] (sew-suites/registry))
                          nil
                          (catch clojure.lang.ExceptionInfo e e))]
           (is (= :benchmark/protocol-conflict (:reason (ex-data conflict))))))
@@ -288,13 +289,13 @@
 
 (deftest test-suite-resolution
   (testing "Pack suite keywords resolve to scenario paths"
-    (is (= 65 (count (suites/suite-paths :suite/sew-dispute-safety-v1)))
+    (is (= 65 (count (suites/suite-paths (sew-suites/registry) :suite/sew-dispute-safety-v1)))
         ":suite/sew-dispute-safety-v1 should resolve to 65 dispute-resolution scenarios")
-    (is (= 15 (count (suites/suite-paths :suite/sew-yield-safety-v1)))
+    (is (= 15 (count (suites/suite-paths (sew-suites/registry) :suite/sew-yield-safety-v1)))
         ":suite/sew-yield-safety-v1 should resolve to 15 yield scenarios")
-    (is (= 65 (count (suites/suite-paths :suite/prf-replay-v1)))
+    (is (= 65 (count (suites/suite-paths (sew-suites/registry) :suite/prf-replay-v1)))
         ":suite/prf-replay-v1 should resolve to 65 core replay scenarios")
-    (is (nil? (suites/suite-paths :suite/non-existent))
+    (is (nil? (suites/suite-paths (sew-suites/registry) :suite/non-existent))
         "Unknown suite keyword should return nil")))
 
 (deftest test-pack-manifest-loading
@@ -306,7 +307,7 @@
               :suite/reference-validation-v1 3]]]
       (let [manifest (edn/read-string (slurp path))
             suite-kw (:benchmark/scenario-suite manifest)
-            paths (suites/suite-paths suite-kw)]
+            paths (suites/suite-paths (sew-suites/registry) suite-kw)]
         (is (= expected-suite suite-kw)
             (str (:benchmark/id manifest) " references " expected-suite))
         (is (= expected-count (count paths))
@@ -344,7 +345,7 @@
     (with-redefs [repo/metadata (fn [] {:repo {:commit "test-commit" :dirty? false}})
                   vcs/source-provenance clean-source-provenance]
       (let [manifest-path (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
-            evidence (runner/run-benchmark manifest-path runner/default-adapter
+            evidence (runner/run-benchmark manifest-path (sew-suites/adapter)
                                            {:scenario-output-dir (.getPath (temp-dir!))
                                             :benchmark/executable-artifact-root
                                             deterministic-executable-artifact-root})]
@@ -358,7 +359,7 @@
     (with-redefs [repo/metadata (fn [] {:repo {:commit "test-commit" :dirty? false}})
                   vcs/source-provenance clean-source-provenance]
       (let [manifest-path (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
-            evidence (runner/run-benchmark manifest-path runner/default-adapter
+            evidence (runner/run-benchmark manifest-path (sew-suites/adapter)
                                            {:scenario-output-dir (.getPath (temp-dir!))
                                             :benchmark/executable-artifact-root
                                             deterministic-executable-artifact-root})]
@@ -377,7 +378,7 @@
 (deftest test-suite-resolution-in-adapter
   (testing "Benchmark adapter resolves :benchmark/scenario-suite keyword"
     (let [manifest (edn/read-string (slurp (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")))
-          adapter runner/default-adapter
+          adapter (sew-suites/adapter)
           scenarios (adapter/load-scenarios adapter manifest)]
       (is (= 2 (count scenarios))
           "Adapter should resolve the registered force-authorisation suite")
@@ -386,7 +387,7 @@
 
   (testing "Benchmark adapter falls back to :scenario-suites (old format)"
     (let [old-manifest {:scenario-suites [(.getPath (io/file (.toURI (io/resource "evaluation"))))]}
-          adapter runner/default-adapter
+          adapter (sew-suites/adapter)
           scenarios (adapter/load-scenarios adapter old-manifest)]
       (is (pos? (count scenarios))
           "Old format should still resolve scenarios via directory walking"))))
@@ -397,7 +398,7 @@
                   vcs/source-provenance clean-source-provenance]
       (let [evidence (runner/run-benchmark
                       (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
-                      runner/default-adapter
+                      (sew-suites/adapter)
                       {:scenario-output-dir (.getPath (temp-dir!))
                        :benchmark/executable-artifact-root
                        deterministic-executable-artifact-root})]
@@ -447,7 +448,7 @@
                     sew-inv/check-all (fn [_world] {:results {}})]
         (let [evidence (runner/run-benchmark
                         (prf-data/path "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn")
-                        runner/default-adapter
+                        (sew-suites/adapter)
                         {:scenario-output-dir (.getPath (temp-dir!))
                          :benchmark/executable-artifact-root
                          deterministic-executable-artifact-root})

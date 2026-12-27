@@ -10,6 +10,7 @@
    :not-exercised, :error, or otherwise not explicitly permitted by the profile."
   (:require [clojure.test :refer [deftest is testing]]
             [resolver-sim.benchmark.runner :as runner]
+            [resolver-sim.protocols.sew.suites :as sew-suites]
             [resolver-sim.benchmark.integrity :as integrity]
             [resolver-sim.benchmark.certification-verification :as cv]
             [resolver-sim.benchmark.repo :as repo]
@@ -295,7 +296,7 @@
                                                   :world {:status :ok}})
                   sew-inv/check-all (fn [& _] {:results {}})]
       (let [evidence (runner/run-benchmark "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn"
-                                             runner/default-adapter
+                                             (sew-suites/adapter)
                                              {:scenario-output-dir (str (java.nio.file.Files/createTempDirectory "cert-bench-" (make-array java.nio.file.attribute.FileAttribute 0)))
                                               :benchmark/executable-artifact-root
                                               "sha256:2222222222222222222222222222222222222222222222222222222222222222"})
