@@ -250,7 +250,10 @@
         deviation-result (replay/resume-from-snapshot
                           sew/protocol (:agents scenario) (:protocol-params scenario)
                           (:scenario-id scenario) checkpoint deviation-events [] {}
-                          {:scenario scenario :agents (:agents scenario)})
+                          ;; A counterfactual deviation is exploratory: continuation events the
+                          ;; deviation makes illegitimate must not fail the replay.
+                          {:scenario (assoc scenario :strict-expected-errors? false)
+                           :agents (:agents scenario)})
         projection (assoc (proto/trace-projection sew/protocol result)
                           :spe-config {:regret-threshold 0
                                        :enable-tree-expansion? true
