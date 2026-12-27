@@ -302,7 +302,7 @@
     (doseq [[path expected-suite expected-count]
             [[(prf-data/path "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn")
               :suite/prf-replay-v1 65]
-             [(prf-data/path "evaluation/benchmarks/packs/prf-core/protocol-robustness-v0.edn")
+             [(.getPath (io/file "../../packages/sew-protocol-model/resources/benchmarks/packs/sew/protocol-robustness-v0.edn"))
               :suite/reference-validation-v1 3]]]
       (let [manifest (edn/read-string (slurp path))
             suite-kw (:benchmark/scenario-suite manifest)

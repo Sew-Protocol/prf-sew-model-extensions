@@ -193,7 +193,17 @@
         {:keys [exit-code artifact output-files]}
         (with-redefs [resolver-sim.benchmark.runner/run-benchmark (fn [_] mock-evidence)]
           (binding [resolver-sim.evidence.chain/*allow-dirty* true]
-            (sut/run-strategic-claim-validation :out-dir out-dir)))
+            ;; PRF's default shortfall manifest is the generic yield pack; this test
+            ;; exercises the Sew-owned shortfall pack through an explicit registry.
+            (sut/run-strategic-claim-validation
+             :out-dir out-dir
+             :claim-registry
+             (scv/build-strategic-claim-registry
+              :sources [{:origin :framework
+                         :entries (vals (assoc-in scv/strategic-claim-catalog
+                                                  [:claim/pro-rata-shortfall-conservation :benchmark/manifest-path]
+                                                  (.getCanonicalPath
+                                                   (io/file "../../packages/sew-protocol-model/resources/benchmarks/packs/sew/shortfall-allocation-v0.edn"))))}]))))
         level-verdicts (into {}
                              (map (juxt :mechanism-level identity))
                              (:level-verdicts artifact))
