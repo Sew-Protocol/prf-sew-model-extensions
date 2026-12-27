@@ -34,3 +34,7 @@ resolver-sim.stochastic.oracle-fixture-exhaustion-test
 resolver-sim.testing.scenario-builder
 resolver-sim.trace-metadata-test
 resolver-sim.validation.scenario-registry-test
+resolver-sim.contract-model.replay-simple-parity-sew-test
+resolver-sim.sim.determinism-sew-test
+resolver-sim.notebooks.speds.narrative-sew-test
+resolver-sim.benchmark.report-sew-test

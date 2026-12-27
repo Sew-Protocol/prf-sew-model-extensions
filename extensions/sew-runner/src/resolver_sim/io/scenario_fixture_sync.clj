@@ -1,6 +1,7 @@
 (ns resolver-sim.io.scenario-fixture-sync
   "Sync invariant scenario maps to trace.json and public scenarios/edn/*.edn fixtures."
   (:require [clojure.data.json :as json]
+            [clojure.edn]
             [clojure.java.io :as io]
             [resolver-sim.io.scenario-export :as export]
             [resolver-sim.io.scenarios :as sc]
@@ -54,10 +55,18 @@
   (some-> scenario-id export/scenario-id->public-json-filename
           (str sc/*scenario-dir* "/")))
 
+(def default-export-metadata
+  "Sew-owned titles/purposes/threat tags keyed by scenario-id. Moved from PRF's
+   scenario-export; supplied explicitly through export-scenario-files! :metadata."
+  (with-open [r (java.io.PushbackReader. (io/reader (io/resource "sew/default-export-metadata.edn")))]
+    (clojure.edn/read r)))
+
 (defn export-scenario-fixtures!
   [scenario & {:keys [write-public-json?]}]
   (export/export-scenario-files!
    scenario
+   :metadata (merge (get default-export-metadata (:scenario-id scenario))
+                    (select-keys scenario [:title :purpose :threat-tags]))
    :write-public-json? (boolean write-public-json?)))
 
 (defn sync-scenario!
