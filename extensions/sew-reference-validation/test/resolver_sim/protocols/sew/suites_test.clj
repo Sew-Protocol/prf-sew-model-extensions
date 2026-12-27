@@ -1,5 +1,6 @@
 (ns resolver-sim.protocols.sew.suites-test
-  (:require [clojure.java.io :as io]
+  (:require [clojure.edn :as edn]
+            [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is]]
             [resolver-sim.protocols.sew.suites :as suites]))
@@ -22,3 +23,15 @@
 (deftest paths-are-unique-within-a-suite
   (doseq [[k d] suites/suites]
     (is (apply distinct? (:paths d)) (str k))))
+
+(defn- scenario-id [p]
+  (when-let [r (io/resource (resource-name p))]
+    (let [d (edn/read-string (slurp r))]
+      (when (map? d) (or (:scenario/id d) (:id d))))))
+
+(deftest no-suite-selects-both-copies-of-one-scenario-id
+  ;; A kebab source and its snake_case export share an id; a suite must pick
+  ;; exactly one so a consumer can never silently run the wrong copy.
+  (doseq [[k d] suites/suites
+          :let [ids (keep scenario-id (filter #(str/starts-with? % "resource:scenarios/") (:paths d)))]]
+    (is (= (count ids) (count (distinct ids))) (str k " selects a scenario id twice"))))
