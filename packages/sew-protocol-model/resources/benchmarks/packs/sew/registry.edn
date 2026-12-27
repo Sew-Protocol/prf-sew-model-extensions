@@ -38,4 +38,22 @@
     :benchmark/domain :domain/protocol-value-conservation
     :benchmark/file "reversal-slashing-v1.edn"
     :benchmark/status :active
-    :benchmark/status-updated "2026-07-01"}]}
+    :benchmark/status-updated "2026-07-01"}
+
+   {:benchmark/id :benchmark/prf-protocol-robustness-v0
+    :benchmark/domain :domain/escrow-dispute-resolution
+    :benchmark/file "protocol-robustness-v0.edn"
+    :benchmark/status :experimental
+    :benchmark/status-updated "2026-06-30"}
+
+   {:benchmark/id :benchmark/prf-shortfall-allocation-v0
+    :benchmark/domain :domain/protocol-value-conservation
+    :benchmark/file "shortfall-allocation-v0.edn"
+    :benchmark/status :experimental
+    :benchmark/status-updated "2026-06-30"}
+
+   {:benchmark/id :benchmark/prf-redistribution-fairness-v0
+    :benchmark/domain :domain/protocol-value-conservation
+    :benchmark/file "redistribution-fairness-v0.edn"
+    :benchmark/status :experimental
+    :benchmark/status-updated "2026-07-13"}]}
