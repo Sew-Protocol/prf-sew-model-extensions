@@ -4,6 +4,7 @@ resolver-sim.benchmark.game-theory-validation-test
 resolver-sim.benchmark.research-observation-test
 resolver-sim.benchmark.runner-test
 resolver-sim.commands.protocol-commands-test
+resolver-sim.commands.scenario-cli-parity-test
 resolver-sim.contract-model.replay-fork-checkpoints-test
 resolver-sim.contract-model.replay-validation-test
 resolver-sim.contract-model.replay.analysis-test
