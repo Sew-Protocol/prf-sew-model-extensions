@@ -2,6 +2,7 @@
   (:require [resolver-sim.test-support.prf-data :as prf-data]
             [clojure.test :refer [deftest is]]
             [resolver-sim.protocols.sew.invariant-scenarios :as inv-sc]
+            [resolver-sim.scenario.suites :as suites]
             [resolver-sim.validation.scenario-registry :as registry]))
 
 (defn- first-invariant-scenario
@@ -13,9 +14,28 @@
             :else nil))
         inv-sc/all-scenarios))
 
+(def ^:private sew-invariant-registry
+  "Sew's explicit invariant registry, handed to PRF's validator by the host."
+  {:validate-all! inv-sc/validate-all-scenarios!
+   :scenario-type-registry inv-sc/scenario-type-registry})
+
+(deftest invariant-registry-is-unavailable-unless-the-host-supplies-one
+  (let [summary (registry/validate-all! {})]
+    (is (= :unavailable (get-in summary [:registry/invariants :status])))
+    (is (= :no-invariant-registry-supplied (get-in summary [:registry/invariants :reason])))))
+
+(deftest host-registry-without-validate-fn-throws-naming-the-option
+  (let [e (try (registry/validate-all! {} {:invariant-registry {:scenario-type-registry {"a" :x}}})
+               nil
+               (catch clojure.lang.ExceptionInfo e e))]
+    (is (some? e))
+    (is (= :invariant-registry/validate-all! (:missing-option (ex-data e))))))
+
 (deftest canonical-scenario-registry-validates
-  (let [summary (registry/validate-all!)]
+  (let [summary (registry/validate-all! (suites/known-suite-definitions)
+                                        {:invariant-registry sew-invariant-registry})]
     (is (:ok? summary))
+    (is (= :available (get-in summary [:registry/invariants :status])))
     (is (pos? (get-in summary [:registry/invariants :scenario-count])))
     (is (pos? (get-in summary [:registry/file-backed :suite-count])))
     (is (pos? (get-in summary [:registry/file-backed :scenario-count])))))
