@@ -111,3 +111,40 @@
     (doseq [claim-id (map claims/claim-ref->id (claims/normalize-claim-refs (:benchmark/claims manifest)))]
       (is (some? (claims/evaluator-resolver claim-id evaluators))
           (str "no evaluator for " claim-id)))))
+
+(deftest evaluator-source-is-hash-pinned
+  (let [pin (edn/read-string (slurp (io/resource "sew/claim-evaluators-pin.edn")))
+        source (io/resource (:source pin))
+        digest (java.security.MessageDigest/getInstance "SHA-256")
+        actual (format "%064x" (BigInteger. 1 (.digest digest (.getBytes (slurp source) "UTF-8"))))]
+    (is (some? source))
+    (is (= (:sha256 pin) actual)
+        "claim_evaluators.clj changed: review the change and update resources/sew/claim-evaluators-pin.edn")))
+
+(defn- claim-ids [x]
+  (set (for [n (tree-seq coll? seq x) :when (and (map? n) (:claim/id n)) :let [id (:claim/id n)]] id)))
+
+(deftest prf-application-owned-bindings-resolve-in-sew-pack-registry
+  (let [registry (edn/read-string (slurp (io/resource "evaluation/benchmarks/public-headline-claims.edn")))
+        pack (edn/read-string (slurp (io/resource "benchmarks/packs/sew/registry.edn")))
+        entries (into {} (map (juxt :benchmark/id identity)) (:benchmarks pack))
+        bindings (for [c (:claims registry) b (:benchmark/claims c)
+                       :when (or (= :application (:manifest/owner b))
+                                 (contains? claims/application-evaluated-claims (:evaluator/id c)))]
+                   (assoc b :phc (:claim/id c)))]
+    (is (seq bindings))
+    (doseq [{:benchmark/keys [id] :keys [claims phc manifest/owner]} bindings]
+      (testing (str phc " " id)
+        (let [entry (get entries id)]
+          (is (some? entry) "benchmark id is registered in Sew's pack registry")
+          (when entry
+            (let [m (edn/read-string (slurp (io/resource (str "benchmarks/packs/sew/" (:benchmark/file entry)))))]
+              (is (= id (:benchmark/id m)))
+              (doseq [cid claims]
+                (is (contains? (claim-ids m) cid)
+                    (str cid " is declared in the Sew manifest for " id))))))
+        (when (= :application owner)
+          (is (contains? (:application/manifests registry) id)
+              "application-owned binding is on PRF's allowlist"))))
+    (doseq [id (keys (:application/manifests registry))]
+      (is (contains? entries id) (str id " allowlisted by PRF resolves in Sew")))))

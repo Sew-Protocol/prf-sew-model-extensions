@@ -1,0 +1,7 @@
+;; Review pin for the Sew claim evaluators. PRF's public-headline-claims.edn no
+;; longer hash-pins the application evaluators (they live here), so this file
+;; is the visible, reviewed commitment: changing claim_evaluators.clj requires
+;; a matching change here, asserted by claim-evaluators-test.
+{:pin/schema "sew.claim-evaluators-pin.v1"
+ :source "resolver_sim/protocols/sew/claim_evaluators.clj"
+ :sha256 "ae1f58ab0021706331fbd1e9cac40a6e345dedc281327a5d6b462ecc50c93c57"}
