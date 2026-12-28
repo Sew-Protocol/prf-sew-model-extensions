@@ -29,3 +29,13 @@ Sew keeps one copy of its scenarios, under `scenarios/edn`. The earlier
 `scenarios/edn/<file>` instead. Only PRF-owned generic scenarios (for example
 Y01 and Y04) are still read from the `evaluation/scenarios/edn` path, and those
 come from PRF's benchmark data.
+
+## Known stale definition: S19
+
+`edn/S19_dr3-kleros-escalation-rejected-l0-resolves.edn` is the old PRF
+definition, kept byte-identical. Replayed, it ends `fail`. The corrected
+definition is `baseline/s19` in the Sew invariant scenarios
+(`protocols/sew/invariant_scenarios/baseline.clj`, Sew PR #27). Do not treat this
+EDN copy as a passing or authoritative scenario until it is regenerated from
+`baseline/s19`; resource tests only check that it parses and that its path and id
+layout are consistent.

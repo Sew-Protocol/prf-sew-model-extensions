@@ -3,7 +3,8 @@
    guard the layout: every file parses, destination paths are unique
    case-insensitively (case-insensitive filesystems must not collide), scenario
    ids are unique within each directory, and the restricted S99 scenario is
-   never present."
+   never present. These checks make no claim that a scenario replays or passes:
+   the S19 EDN copy is a known stale definition (see scenarios/MIGRATION.md)."
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.string :as str]
@@ -66,3 +67,15 @@
   (is (not-any? #(str/starts-with? (.getName ^java.io.File (:file %)) "S99_")
                 (scenario-files))
       "S99 stays outside generated or published resources pending security review"))
+
+(def ^:private known-stale-definitions
+  "Byte-identical copies of old definitions that do not replay to a pass. They
+   are checked for layout only; the authoritative definition lives elsewhere."
+  {"S19_dr3-kleros-escalation-rejected-l0-resolves.edn"
+   "old definition; fixed definition is invariant-scenarios baseline/s19 (Sew PR #27)"})
+
+(deftest known-stale-definitions-are-layout-checked-only
+  (let [names (set (map (comp #(.getName ^java.io.File %) :file) (scenario-files)))]
+    (doseq [[stale-name _] known-stale-definitions]
+      (is (contains? names stale-name)
+          (str stale-name " is listed as stale but not present; update MIGRATION.md and this list")))))
