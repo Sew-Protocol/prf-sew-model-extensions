@@ -47,11 +47,14 @@
             (str ns " failed to load:\n" (apply str (take-last 1500 (:output result)))))))))
 
 (deftest prf-delegations-are-owned-here
-  (testing "when PRF ships a delegation list, every :sew delegation is validated here"
-    (when-let [r (io/resource "data/notebook-delegations.edn")]
-      (let [delegated (->> (:delegations (edn/read-string (slurp r)))
-                           (filter #(= :sew (:owner %)))
-                           (map :path)
-                           set)
-            owned (set (map :path (:notebooks registry)))]
-        (is (= delegated owned))))))
+  (testing "every :sew delegation in PRF's list is validated here (and vice versa)"
+    (let [r (io/resource "data/notebook-delegations.edn")]
+      (is (some? r) "PRF's data/notebook-delegations.edn must be on the classpath; absence must not pass silently")
+      (when r
+        (let [delegated (->> (:delegations (edn/read-string (slurp r)))
+                             (filter #(= :sew (:owner %)))
+                             (map :path)
+                             set)
+              owned (set (map :path (:notebooks registry)))]
+          (is (seq delegated))
+          (is (= delegated owned)))))))
