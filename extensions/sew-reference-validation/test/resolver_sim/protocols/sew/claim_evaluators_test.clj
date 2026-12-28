@@ -3,6 +3,7 @@
             [clojure.java.io :as io]
             [clojure.test :refer [deftest is testing]]
             [resolver-sim.benchmark.claims :as claims]
+            [resolver-sim.benchmark.coverage :as coverage]
             [resolver-sim.protocols.sew.claim-evaluators :as sew-claims]))
 
 (defn- reversal-result
@@ -148,3 +149,14 @@
               "application-owned binding is on PRF's allowlist"))))
     (doseq [id (keys (:application/manifests registry))]
       (is (contains? entries id) (str id " allowlisted by PRF resolves in Sew")))))
+
+(deftest active-sew-pack-validates-with-sew-evaluators-supplied
+  (let [manifest (edn/read-string
+                  (slurp (io/resource "benchmarks/packs/sew/reversal-slashing-v1.edn")))
+        known (set (coverage/claim-ids manifest))]
+    (testing "negative control: PRF alone cannot run the Sew claims"
+      (is (contains? (set (coverage/active-benchmark-errors manifest known))
+                     :active/unrunnable-required-claims)))
+    (testing "with Sew's evaluators supplied the active pack has no lifecycle errors"
+      (is (empty? (coverage/active-benchmark-errors
+                   manifest known {:evaluators (sew-claims/evaluators)}))))))
