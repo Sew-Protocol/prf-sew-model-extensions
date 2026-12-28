@@ -8,7 +8,7 @@
         {:local/root "../../packages/sew-protocol-model"}
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "7fc81a8a6d10100025fe7826e6dae795b893c585"
+         :git/sha "aba91c5eeaac11ff752da382cc0ef1826293b8f6"
          :deps/root "."}
         org.protocol-robustness/prf-sew-yield-integration
         {:local/root "../sew-yield-integration"}}
