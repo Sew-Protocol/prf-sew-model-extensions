@@ -39,3 +39,4 @@ resolver-sim.contract-model.replay-simple-parity-sew-test
 resolver-sim.sim.determinism-sew-test
 resolver-sim.notebooks.speds.narrative-sew-test
 resolver-sim.benchmark.report-sew-test
+resolver-sim.benchmark.sew-pack-registry-test

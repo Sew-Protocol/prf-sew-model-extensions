@@ -1,5 +1,5 @@
 (ns resolver-sim.benchmark.runner-test
-  (:require [resolver-sim.test-support.prf-data :as prf-data]
+  (:require [resolver-sim.test-support.sew-packs :as sew-packs]
             [clojure.test :refer [deftest is testing]]
             [resolver-sim.benchmark.runner :as runner]
             [resolver-sim.benchmark.execution-identity :as execution-identity]
@@ -301,7 +301,7 @@
 (deftest test-pack-manifest-loading
   (testing "Canonical pack manifests load and reference registered suites"
     (doseq [[path expected-suite expected-count]
-            [[(prf-data/path "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn")
+            [[(sew-packs/path "deterministic-replay-v1.edn")
               :suite/prf-replay-v1 65]
              [(.getPath (io/file "../../packages/sew-protocol-model/resources/benchmarks/packs/sew/protocol-robustness-v0.edn"))
               :suite/reference-validation-v1 3]]]
@@ -344,7 +344,7 @@
   (testing "Can run a benchmark (old format) and generate evidence"
     (with-redefs [repo/metadata (fn [] {:repo {:commit "test-commit" :dirty? false}})
                   vcs/source-provenance clean-source-provenance]
-      (let [manifest-path (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
+      (let [manifest-path (sew-packs/path "force-authorisation-custody-v1.edn")
             evidence (runner/run-benchmark manifest-path (sew-suites/adapter)
                                            {:scenario-output-dir (.getPath (temp-dir!))
                                             :benchmark/executable-artifact-root
@@ -358,7 +358,7 @@
   (testing "Can run a benchmark (new pack format) and generate evidence"
     (with-redefs [repo/metadata (fn [] {:repo {:commit "test-commit" :dirty? false}})
                   vcs/source-provenance clean-source-provenance]
-      (let [manifest-path (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
+      (let [manifest-path (sew-packs/path "force-authorisation-custody-v1.edn")
             evidence (runner/run-benchmark manifest-path (sew-suites/adapter)
                                            {:scenario-output-dir (.getPath (temp-dir!))
                                             :benchmark/executable-artifact-root
@@ -377,7 +377,7 @@
 
 (deftest test-suite-resolution-in-adapter
   (testing "Benchmark adapter resolves :benchmark/scenario-suite keyword"
-    (let [manifest (edn/read-string (slurp (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")))
+    (let [manifest (edn/read-string (slurp (sew-packs/path "force-authorisation-custody-v1.edn")))
           adapter (sew-suites/adapter)
           scenarios (adapter/load-scenarios adapter manifest)]
       (is (= 2 (count scenarios))
@@ -397,7 +397,7 @@
     (with-redefs [repo/metadata (fn [] {:repo {:commit "test-commit" :dirty? false}})
                   vcs/source-provenance clean-source-provenance]
       (let [evidence (runner/run-benchmark
-                      (prf-data/path "evaluation/benchmarks/packs/prf-core/force-authorisation-custody-v1.edn")
+                      (sew-packs/path "force-authorisation-custody-v1.edn")
                       (sew-suites/adapter)
                       {:scenario-output-dir (.getPath (temp-dir!))
                        :benchmark/executable-artifact-root
@@ -447,7 +447,7 @@
                                                     :world {:status :ok}})
                     sew-inv/check-all (fn [_world] {:results {}})]
         (let [evidence (runner/run-benchmark
-                        (prf-data/path "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn")
+                        (sew-packs/path "deterministic-replay-v1.edn")
                         (sew-suites/adapter)
                         {:scenario-output-dir (.getPath (temp-dir!))
                          :benchmark/executable-artifact-root

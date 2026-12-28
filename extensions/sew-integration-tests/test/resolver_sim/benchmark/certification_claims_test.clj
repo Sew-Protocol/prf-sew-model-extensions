@@ -11,6 +11,7 @@
   (:require [clojure.test :refer [deftest is testing]]
 
             [resolver-sim.benchmark.runner :as runner]
+            [resolver-sim.test-support.sew-packs :as sew-packs]
             [resolver-sim.protocols.sew.suites :as sew-suites]
             [resolver-sim.benchmark.repo :as repo]
             [resolver-sim.protocols.sew :as sew]
@@ -133,7 +134,7 @@
                                                   :metrics {:invariant-results {}}
                                                   :world {:status :ok}})
                   sew-inv/check-all (fn [& _] {:results {}})]
-      (let [evidence (runner/run-benchmark "evaluation/benchmarks/packs/prf-core/deterministic-replay-v1.edn"
+      (let [evidence (runner/run-benchmark (sew-packs/path "deterministic-replay-v1.edn")
                                              (sew-suites/adapter)
                                              {:scenario-output-dir (str (java.nio.file.Files/createTempDirectory "cert-bench-" (make-array java.nio.file.attribute.FileAttribute 0)))
                                               :benchmark/executable-artifact-root

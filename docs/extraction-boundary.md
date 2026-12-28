@@ -140,6 +140,22 @@ and illustrative inputs. It records the remaining PRF ownership boundaries.
 | Examples and sample claims | The non-authoritative Sew economic assumptions example is now in `examples/economic-assumptions.edn` and has been removed from PRF. Generic pro-rata requests and yield demos remain PRF examples. The `sew-claims.edn` registry remains bundled with PRF's `sew-runner`; its claims have no validation dates, cite scenario files outside the extracted Sew suite, and include force-authorisation claims owned by other work. Do not present it as qualified evidence or move it as part of this extraction. |
 | PRF README economic language | The current README already describes pro-rata parameters as versioned reference-application inputs, not PRF-wide defaults. Keep that distinction when the repository documentation changes. |
 
+## Benchmark packs and PRF conformance CI
+
+Sew's pack registry
+(`packages/sew-protocol-model/resources/benchmarks/packs/sew/registry.edn`) owns every
+Sew-workload benchmark, including `:benchmark/prf-deterministic-replay-v1`,
+`:benchmark/prf-evidence-integrity-v1` and `:benchmark/force-authorisation-custody-v1`
+(moved from PRF's `prf-core` pack with unchanged ids and bytes). PRF validates only its generic
+`prf-core` pack; `sew-pack-registry-test` (in `extensions/sew-integration-tests`) validates the
+Sew registry and its suite references.
+
+PRF no longer builds a Sew-enabled runner jar. Its former conformance job (Sew jar build,
+`artifact-lock.json` content-root check, PRF versus native Rust allocation-kernel gate in
+`scripts/conformance/conformance.sh`) is not ported here: it needs the Rust coprocessor
+checkout, a Foundry install and a pinned runner jar, none of which `.github/workflows/test.yml`
+provides. Porting it means adding a Sew runner build and a lock of its own first.
+
 ## Removal gate
 
 The published package revision and PRF adapter consumer gate are in place.

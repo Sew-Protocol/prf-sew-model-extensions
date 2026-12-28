@@ -7,7 +7,10 @@
  :pack/capabilities
  [{:capability/id :capability/game-theory-validation
    :capability/status :research
-   :capability/benchmarks []}]
+   :capability/benchmarks []}
+  {:capability/id :capability/sew-workload-determinism
+   :capability/status :demonstrated
+   :capability/benchmarks [:benchmark/prf-deterministic-replay-v1]}]
 
   :benchmarks
   [{:benchmark/id :benchmark/sew-escrow-dispute-v1
@@ -58,4 +61,26 @@
     :benchmark/domain :domain/protocol-value-conservation
     :benchmark/file "redistribution-fairness-v0.edn"
     :benchmark/status :experimental
-    :benchmark/status-updated "2026-07-13"}]}
+    :benchmark/status-updated "2026-07-13"}
+
+   ;; Moved from the PRF prf-core pack: these run the Sew replay and custody
+   ;; workloads. Benchmark ids are unchanged so evidence identity is preserved.
+   {:benchmark/id :benchmark/prf-deterministic-replay-v1
+    :benchmark/domain :domain/evidence-integrity
+    :benchmark/file "deterministic-replay-v1.edn"
+    :benchmark/status :active
+    :benchmark/status-updated "2026-06-30"}
+
+   {:benchmark/id :benchmark/prf-evidence-integrity-v1
+    :benchmark/domain :domain/evidence-integrity
+    :benchmark/file "evidence-integrity-v1.edn"
+    :benchmark/status :deprecated
+    :deprecated-on "2026-06-30"
+    :replaced-by :benchmark/prf-deterministic-replay-v1
+    :benchmark/status-updated "2026-06-30"}
+
+   {:benchmark/id :benchmark/force-authorisation-custody-v1
+    :benchmark/domain :domain/protocol-value-conservation
+    :benchmark/file "force-authorisation-custody-v1.edn"
+    :benchmark/status :experimental
+    :benchmark/status-updated "2026-07-12"}]}

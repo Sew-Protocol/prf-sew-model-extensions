@@ -194,4 +194,20 @@
    :destination "test/foundry/traces/v2/review-dr-n-002.json"
    :cdrs-version "0.2"
    :review-scenario "DR-N-002-reversal-slash-appeal-rejected.edn"
-    :purpose "EF review: reversal slash appeal rejected adversarial path"}]}
+    :purpose "EF review: reversal slash appeal rejected adversarial path"}
+ ]
+
+ :benchmarks
+ [{:id "force-authorisation-custody-v1"
+   :kind :benchmark
+   ;; Moved from PRF's prf-core pack; relative to this extension's resources root.
+   :source "../../../packages/sew-protocol-model/resources/benchmarks/packs/sew/force-authorisation-custody-v1.edn"
+   ;; The PRF record carried b2434100... which did not match the file at the
+   ;; time of the move; this is the sha256 of the moved (byte-identical) file.
+   :source-sha256 "c6ae9331847a1899c671616fbfd73b4acfffedd2e3d764c3387e54d6f84c0844"
+   :review-scenario "force-authorisation-custody-v1"
+   :purpose "EF review: multi-execution conservation and assurance finalization"
+   :notes "Benchmark runs multiple scenario executions under a shared evidence
+           policy and conservation projection.  Solidity equivalence requires
+           replaying each constituent scenario through TraceEquivalenceTest.
+           No single CDRS trace — the benchmark is a bundle of results."}]}
