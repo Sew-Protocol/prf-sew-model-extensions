@@ -42,3 +42,4 @@ resolver-sim.benchmark.report-sew-test
 resolver-sim.benchmark.sew-pack-registry-test
 resolver-sim.boundary.sew-host-boundary-test
 resolver-sim.notebooks.sew-owned-load-test
+resolver-sim.validation.scenario-registry-main-test
