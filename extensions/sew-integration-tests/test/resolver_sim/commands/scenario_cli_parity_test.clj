@@ -72,11 +72,11 @@
   ;; evidence artifact ids are content-addressed over content that embeds the
   ;; run-root path, so equivalent runs only produce identical ids at one path.
   (let [root (temp-root "scenario-parity-")
-        jar-expression (str "(require (quote resolver-sim.cli.dispatch)) "
-                            "(System/exit (resolver-sim.cli.dispatch/run "
+        jar-expression (str "(require (quote resolver-sim.protocols.sew.host)) "
+                            "(System/exit (resolver-sim.protocols.sew.host/run-cli "
                             "[\"run-scenario\" \"" scenario "\" \"--run-root\" \"" root "\"]))")]
     (try
-      (let [bb-result (clojure-main "-m" "resolver-sim.commands.scenario" scenario "--run-root" root)
+      (let [bb-result (clojure-main "-m" "resolver-sim.protocols.sew.host" "run-scenario-only" scenario "--run-root" root)
             bb-contract (when (.isFile (io/file root "completion.json")) (bundle-contract root))
             _ (delete-tree! root)
             jar-result (clojure-main "-e" jar-expression)
