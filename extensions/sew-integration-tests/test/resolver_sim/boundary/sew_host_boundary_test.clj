@@ -1,0 +1,57 @@
+(ns resolver-sim.boundary.sew-host-boundary-test
+  "Configuration 2 (PRF with Sew) of the application boundary contract
+   (PRF docs/architecture/application-boundary.md): with Sew on the classpath
+   and Sew's explicit host options supplied, Sew's protocol, suites and
+   scenarios are discovered and execute. Configurations 1 and 3 (PRF alone;
+   unavailable application) are PRF's `boundary.application-boundary-test`;
+   the last test here checks Sew's own host map against that contract."
+  (:require [clojure.test :refer [deftest is testing]]
+            [resolver-sim.commands.scenario-extraction :as extraction]
+            [resolver-sim.contract-model.replay :as replay]
+            [resolver-sim.io.scenarios :as sc]
+            [resolver-sim.protocols.registry :as preg]
+            [resolver-sim.protocols.sew :as sew]
+            [resolver-sim.protocols.sew.host :as host]
+            [resolver-sim.protocols.sew.suites :as sew-suites]
+            [resolver-sim.scenario.suites :as suites]))
+
+(def ^:private scenario-resource "scenarios/edn/S65_spe-fork-event-id-inheritance.edn")
+
+(deftest sew-protocol-is-discovered-when-sew-is-on-the-classpath
+  (is (some? (preg/get-protocol "sew-v1")))
+  (is (some #{"sew-v1"} (preg/known-protocol-ids)))
+  (is (some #{"yield-v1"} (preg/known-protocol-ids)) "generic protocols stay available"))
+
+(deftest sew-suites-resolve-from-sews-explicit-registry
+  (let [registry (sew-suites/registry)]
+    (is (= "sew-v1" (suites/suite-protocol-id registry :suite/prf-replay-v1)))
+    (is (pos? (count (suites/suite-paths registry :suite/prf-replay-v1))))
+    (is (some #{:suite/yield-partial-fill-v1} (keys registry)) "composed with the generic registry")
+    (testing "the generic registry alone does not carry the Sew suite"
+      (is (not-any? #{:suite/prf-replay-v1} (keys (suites/compose-suite-registry {})))))))
+
+(deftest sew-v1-scenario-executes-and-host-options-supply-classification
+  (let [scenario (sc/load-scenario-file scenario-resource)
+        result (replay/replay-with-protocol sew/protocol scenario)]
+    (is (= :pass (:outcome result)))
+    (testing "the sew-v1 bridges resolve once Sew has registered the adapter"
+      (is (some? (replay/sew-check-invariants-single (:world result)))))
+    (testing "host options supply the claimable classification Sew owns"
+      (let [replay-result {:protocol/id "sew-v1" :outcome (:outcome result) :world (:world result)
+                           :source {:scenario-id (:scenario-id scenario)}}
+            doc (extraction/claimable-classification
+                 replay-result "run-boundary" (:claimable-classification-fns host/host-opts))]
+        (is (= "claimable-classification.v2" (get doc :schema_version (get doc "schema_version"))))))))
+
+(deftest sews-host-options-satisfy-the-contract-prf-validates
+  ;; PRF rejects a missing or non-function entry with an ex-info naming
+  ;; :claimable-classification-fns (PRF boundary test, configuration 3). Sew's
+  ;; own map must therefore carry a function for its protocol id, and the
+  ;; missing-option leg is reproducible against the Sew replay.
+  (is (fn? (get-in host/host-opts [:claimable-classification-fns "sew-v1"])))
+  (let [replay-result {:protocol/id "sew-v1" :outcome :pass :world {} :source {:scenario-id "x"}}
+        data (try (extraction/claimable-classification replay-result "run-boundary" {"other" identity})
+                  nil
+                  (catch clojure.lang.ExceptionInfo e (ex-data e)))]
+    (is (= :claimable-classification-fns (:missing-option data))
+        "a host map that lacks sew-v1 is rejected with a named option, even with Sew on the classpath")))

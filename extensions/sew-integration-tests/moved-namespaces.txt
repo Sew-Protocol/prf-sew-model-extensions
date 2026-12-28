@@ -40,3 +40,4 @@ resolver-sim.sim.determinism-sew-test
 resolver-sim.notebooks.speds.narrative-sew-test
 resolver-sim.benchmark.report-sew-test
 resolver-sim.benchmark.sew-pack-registry-test
+resolver-sim.boundary.sew-host-boundary-test
