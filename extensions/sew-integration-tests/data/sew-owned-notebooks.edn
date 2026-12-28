@@ -1,0 +1,25 @@
+;; Notebooks whose sources live in the pinned prf-notebooks repository but that
+;; require Sew namespaces or Sew-owned runner sources. PRF's standalone notebook
+;; lane delegates them (protocol-robustness-framework data/notebook-delegations.edn,
+;; :owner :sew); Sew validates that each still loads against the same pin.
+;; :known-blocker marks a notebook that fails at this pin for a documented
+;; reason: the pinned sources fingerprint PRF files at the old root layout
+;; ("src/resolver_sim/pro_rata/...", "src/resolver_sim/hash/canonical.clj"), which
+;; no longer exist now that PRF is a standalone dependency. The test then asserts
+;; the notebook still fails with exactly that message, so any change of cause, or
+;; a fix (e.g. a prf-notebooks pin bump), is noticed and the marker must be removed.
+;; The notebook sources are not copied: they stay byte-identical in prf-notebooks.
+{:schema "sew.owned-notebooks.v1"
+ :notebooks-pin "2e3175ac4722c3d8b6d0db8d099403ac64b4744b"
+ :notebooks
+ [{:path "notebooks/appeal_analysis.clj" :ns notebooks.appeal-analysis}
+  {:path "notebooks/dispute_resolution.clj" :ns notebooks.dispute-resolution}
+  {:path "notebooks/ef_demo_dispute_refund.clj" :ns notebooks.ef-demo-dispute-refund}
+  {:path "notebooks/ef_demo_pro_rata_allocation.clj" :ns notebooks.ef-demo-pro-rata-allocation
+   :known-blocker "Forensic source file is unavailable"}
+  {:path "notebooks/not_governance.clj" :ns notebooks.not-governance}
+  {:path "notebooks/pro_rata_allocation_result.clj" :ns notebooks.pro-rata-allocation-result
+   :known-blocker "Forensic source file is unavailable"}
+  {:path "notebooks/security_validation.clj" :ns notebooks.security-validation}
+  {:path "notebooks/workbench_v2.clj" :ns notebooks.workbench-v2}
+  {:path "notebooks/report.clj" :ns notebooks.report}]}
