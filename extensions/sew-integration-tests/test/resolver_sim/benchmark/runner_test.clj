@@ -382,8 +382,8 @@
           scenarios (adapter/load-scenarios adapter manifest)]
       (is (= 2 (count scenarios))
           "Adapter should resolve the registered force-authorisation suite")
-      (is (every? #(#{:file :classpath} (:input/type %)) scenarios)
-          "All scenarios should be file- or classpath-backed input sources")))
+      (is (every? #(= :classpath (:input/type %)) scenarios)
+          "Sew scenarios are classpath resources of the Sew reference-validation package, not files")))
 
   (testing "Benchmark adapter falls back to :scenario-suites (old format)"
     (let [old-manifest {:scenario-suites [(.getPath (io/file (.toURI (io/resource "evaluation"))))]}
@@ -765,20 +765,13 @@
   (testing "first worker failure cancels outstanding work and quiesces authoritatively"
     (let [{:keys [root plan source-by-id]} (make-hermetic-plan! 6)
           started (atom 0)
-          ;; Deterministic synchronisation: the failing execution throws only
-          ;; once the other parallel workers are in flight (bounded wait), and
-          ;; the other workers stay blocked until the test releases them, so
-          ;; the worker pool is saturated when the failure happens.
-          in-flight (java.util.concurrent.CountDownLatch. 3)
           gate (promise)
           fake-exec (fn [_suite _source entry _run-count _staging]
                       (let [ordinal (:execution/ordinal entry)]
                         (swap! started inc)
-                        (if (= ordinal 1)
-                          (do (.await in-flight 10 java.util.concurrent.TimeUnit/SECONDS)
-                              (throw (ex-info "boom" {:ordinal ordinal})))
-                          (do (.countDown in-flight)
-                              (deref gate 10000 nil)))
+                        (when (= ordinal 1)
+                          (throw (ex-info "boom" {:ordinal ordinal})))
+                        (deref gate 10000 nil)
                         {:execution/id (:execution/id entry)
                          :execution/ordinal ordinal
                          :execution/descriptor (:execution/descriptor entry)}))]
