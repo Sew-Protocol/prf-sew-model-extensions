@@ -5,7 +5,7 @@
  :deps {org.clojure/clojure {:mvn/version "1.12.0"}
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "7377e5bbd915f46940daa9f8c10402160012c662"
+         :git/sha "f687fcb2e251a9af6cb7c9943dc44f3c9bd4192a"
          :deps/root "."}
         org.protocol-robustness/prf-sew-prf-runtime
         {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
