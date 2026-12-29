@@ -1,15 +1,34 @@
 #!/usr/bin/env bash
-# Compact external-review acceptance gate for the canonical Sew JAR path.
+# Compact external-review acceptance gate for the Sew runner.
 #
 # Usage:
-#   bb build:sew
-#   bash scripts/ef-review-acceptance.sh
+#   SEW_UBERJAR=/abs/path/prf-runner-sew-<version>-uber.jar \
+#     bash scripts/ef-review-acceptance.sh
+#
+# Current invocation contract (repaired):
+#   Sew's host entry is resolver-sim.protocols.sew.host. Commands run as
+#     clojure -M -m resolver-sim.protocols.sew.host <command> ...
+#   from extensions/sew-integration-tests, the only Sew project whose classpath
+#   resolves (extensions/sew-runner alone fails dependency resolution because
+#   prf-sew-protocol-model is declared both as a local and a git dependency).
+#   The former `bb build:sew` task and `resolver-sim.cli.main` JAR entry do not
+#   exist in this repository; this gate no longer builds a JAR itself.
+#
+# Known blockers (the gate fails loudly rather than skipping them):
+#   1. run-scenario on S-DR-084: the single-scenario command has no protocol
+#      selection and S-DR-084 declares no :protocol, so the execute phase fails
+#      ("this.name is null"). This is the first stage and stops the gate.
+#   2. The EF packet stage needs a prebuilt Sew uberjar with a .provenance.json
+#      sidecar (SEW_UBERJAR). No build task exists in this repository.
+#   3. run-benchmark: the benchmark index used by the host is the PRF index, so
+#      the Sew-pack force-authorisation benchmark is not resolved by id.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-JAR="$PROJECT_DIR/target/prf-runner-sew-0.1.0-uber.jar"
+SEW_HOST_PROJECT="$(cd "$PROJECT_DIR/../sew-integration-tests" && pwd)"
+SEW_BENCHMARK_MANIFEST="$(cd "$PROJECT_DIR/../../packages/sew-protocol-model/resources/benchmarks/packs/sew" && pwd)/force-authorisation-custody-v1.edn"
 WORK="$(mktemp -d)"
 CWD="$WORK/external-cwd"
 SCENARIO_ROOT="$WORK/scenario"
@@ -37,21 +56,19 @@ require_absent() {
   fi
 }
 
+sew_host() {
+  (cd "$SEW_HOST_PROJECT" && clojure -M -m resolver-sim.protocols.sew.host "$@")
+}
+
 run_scenario() {
-  java -jar "$JAR" -m resolver-sim.cli.main run-scenario \
+  sew_host run-scenario \
     classpath:scenarios/edn/S-DR-084-evidence-after-settlement-rejected.edn \
     --run-root "$1"
 }
 
 verify_scenario() {
-  java -jar "$JAR" -m resolver-sim.cli.main verify-scenario --run-root "$1"
+  sew_host verify-scenario --run-root "$1"
 }
-
-(cd "$PROJECT_DIR" && bb build:sew)
-if [ ! -f "$JAR" ]; then
-  echo "Sew build did not produce the required JAR: $JAR" >&2
-  exit 2
-fi
 
 mkdir -p "$CWD"
 cd "$CWD"
@@ -78,8 +95,8 @@ if missing:
 print("scenario diagnostic references resolve")
 PY
 
-java -jar "$JAR" -m resolver-sim.cli.main run-benchmark prf-core/force-authorisation-custody-v1 --run-root "$BENCHMARK_ROOT"
-java -jar "$JAR" -m resolver-sim.cli.main verify-benchmark --run-root "$BENCHMARK_ROOT"
+sew_host run-benchmark "$SEW_BENCHMARK_MANIFEST" --run-root "$BENCHMARK_ROOT"
+sew_host verify-benchmark --run-root "$BENCHMARK_ROOT"
 python3 -c 'import json; x=json.load(open("'"$BENCHMARK_ROOT"'/completion.json")); assert x["lifecycle_status"] == "completed"; assert x["semantic_status"] in {"pass", "fail", "inconclusive"}; print("benchmark lifecycle and conclusion are distinct")'
 
 # Completed roots are immutable by default.
@@ -109,6 +126,11 @@ if [ -n "$(find "$CWD" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
 fi
 
 echo "=== EF packet build and independent verification ==="
+# The packet stage packages a prebuilt uberjar; this repository cannot build one.
+if [ -z "${SEW_UBERJAR:-}" ] || [ ! -f "$SEW_UBERJAR" ] || [ ! -f "$SEW_UBERJAR.provenance.json" ]; then
+  echo "EF packet stage blocked: set SEW_UBERJAR to a built Sew uberjar with a .provenance.json sidecar" >&2
+  exit 2
+fi
 bash "$PROJECT_DIR/scripts/build-ef-review-packet.sh" review-packet
 bash "$PACKET_ROOT/bin/verify-review-packet.sh" "$PACKET_ROOT"
 test -s "$PACKET_ROOT/README.md"
@@ -128,7 +150,7 @@ PY
 (
   cd "$TAMPERED_PACKET_ROOT"
   mapfile -t packet_files < <(find . -type f ! -name SHA256SUMS -printf '%P\n' | LC_ALL=C sort)
-  java -jar bin/prf-runner-sew-0.1.0-uber.jar -m resolver-sim.cli.main ref-file \
+  java -cp bin/prf-runner-sew-0.1.0-uber.jar clojure.main -m resolver-sim.protocols.sew.host ref-file \
     "${packet_files[@]}" > SHA256SUMS
 )
 expect_fail bash "$TAMPERED_PACKET_ROOT/bin/verify-review-packet.sh" "$TAMPERED_PACKET_ROOT"

@@ -162,3 +162,20 @@ The published package revision and PRF adapter consumer gate are in place.
 Remaining removal work covers the Force Authorization integration assigned to
 its separate workstream, review of the unqualified claims registry, and any
 assets that still have PRF-local consumers.
+
+## EF review scripts (invocation contract)
+
+`extensions/sew-runner/scripts/ef-review-acceptance.sh` and
+`extensions/sew-runner/scripts/build-ef-review-packet.sh` now call Sew's host
+entry, `resolver-sim.protocols.sew.host`, through
+`clojure -M -m resolver-sim.protocols.sew.host <command>` run from
+`extensions/sew-integration-tests` (the only Sew project whose classpath
+resolves today). The former `bb build:sew` task and `resolver-sim.cli.main` JAR
+entry are not present in this repository. The packet build needs a prebuilt
+uberjar (`SEW_UBERJAR`, with `.provenance.json`) and a PRF checkout at the pinned
+core revision (`PRF_CORE_ROOT`) for PRF-owned inputs and the packet verifier.
+Both scripts fail fast with the list of unavailable prerequisites. Known open
+items: the single-scenario command cannot select a protocol, so Sew-protocol
+inputs without `:protocol` (for example S-DR-084) fail in the execute phase; the
+benchmark index is PRF-owned and does not resolve the Sew-pack force
+authorisation benchmark by id.
