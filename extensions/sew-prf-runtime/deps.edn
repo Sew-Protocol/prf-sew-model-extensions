@@ -3,58 +3,30 @@
 ;; packages directly, while complete runner classpaths use this composition.
 {:paths ["resources"]
  :deps {org.protocol-robustness/prf-sew-core-model
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "."}
+        {:local/root "../.."}
         org.protocol-robustness/prf-sew-protocol-model
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "e086a4251f728e6a701d080d236ede7a3bcbcc89"
-         :deps/root "packages/sew-protocol-model"}
+        {:local/root "../../packages/sew-protocol-model"}
         org.protocol-robustness/prf-sew-yield-integration
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-yield-integration"}
+        {:local/root "../sew-yield-integration"}
         org.protocol-robustness/prf-sew-pro-rata-economics
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-pro-rata-economics"}
+        {:local/root "../sew-pro-rata-economics"}
         org.protocol-robustness/prf-sew-pro-rata-application
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-pro-rata-application"}
+        {:local/root "../sew-pro-rata-application"}
         org.protocol-robustness/prf-sew-pro-rata-slashing
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-pro-rata-slashing"}
+        {:local/root "../sew-pro-rata-slashing"}
         org.protocol-robustness/prf-sew-pro-rata-test-vectors
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-pro-rata-test-vectors"}
+        {:local/root "../sew-pro-rata-test-vectors"}
         org.protocol-robustness/prf-sew-financial-lifecycle
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-financial-lifecycle"}
+        {:local/root "../sew-financial-lifecycle"}
         org.protocol-robustness/prf-sew-analysis
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-analysis"}
+        {:local/root "../sew-analysis"}
         org.protocol-robustness/prf-sew-bounty-route
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-bounty-route"}
+        {:local/root "../sew-bounty-route"}
         org.protocol-robustness/prf-sew-bounty
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-bounty"}
+        {:local/root "../sew-bounty"}
         org.protocol-robustness/prf-sew-research-models
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-research-models"}
+        {:local/root "../sew-research-models"}
         org.protocol-robustness/prf-sew-research
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-research"}
+        {:local/root "../sew-research"}
         org.protocol-robustness/prf-sew-reference-validation
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "ec84dc9831329a77bdf3a23d720c167fb83314f6"
-         :deps/root "extensions/sew-reference-validation"}}}
+        {:local/root "../sew-reference-validation"}}}

@@ -6,8 +6,6 @@
          :git/sha "ddcf441e9ebd6b07b580c466c97d155af8e1676f"
          :deps/root "."}
         org.protocol-robustness/prf-sew-protocol-model
-        {:git/url "https://github.com/Sew-Protocol/prf-sew-model-extensions.git"
-         :git/sha "e086a4251f728e6a701d080d236ede7a3bcbcc89"
-         :deps/root "packages/sew-protocol-model"}}
+        {:local/root "../../packages/sew-protocol-model"}}
  :aliases {:test {:extra-paths ["test"]
                   :main-opts ["-m" "resolver-sim.sew.research-models-test-runner"]}}}
