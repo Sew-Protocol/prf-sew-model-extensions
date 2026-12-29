@@ -459,3 +459,46 @@
       (is (= :expectation-mismatch (:halt-reason result)))
       (is (= [:pass] @captured)
           "temporal outcome is the kernel outcome, before expectations/theory finalization"))))
+
+(defn- recording-appeal-scenario
+  "appeal-window-scenario with a temporal recorder that captures each persisted outcome.
+   No expected errors are declared, so any rejected step is undeclared."
+  [captured scenario]
+  (assoc scenario
+         :temporal-evidence {:enabled? true :datasource nil
+                             :recorder (fn [_ds _cfg _sid outcome _world _metrics _trace]
+                                         (swap! captured conj outcome))}))
+
+(deftest temporal-outcome-kernel-pass-finalized-fail-without-rejection
+  (testing "a kernel-accepted run whose expectations fail persists the kernel :pass while returning :fail"
+    ;; Restores the original (pre-selection) path: every step is accepted, so
+    ;; the kernel outcome is :pass with no undeclared or declared rejection.
+    ;; Settlement at the inclusive appeal deadline (execute_resolution at 1120 + window 60 = 1180).
+    (let [captured (atom [])
+          scenario (recording-appeal-scenario
+                    captured (assoc-in appeal-window-scenario [:events 3 :time] 1180))
+          result   (replay/replay-events sew/protocol (support/selected scenario)
+                                         {:flags {:temporal-enabled? true}})]
+      (is (= :ok (some #(when (= 3 (:seq %)) (:result %)) (:trace result))))
+      (is (empty? (filter #(= :rejected (:result %)) (:trace result))))
+      (is (= :fail (:outcome result)))
+      (is (= :expectation-mismatch (:halt-reason result)))
+      (is (= [:pass] @captured)
+          "temporal outcome is the kernel outcome, before expectations/theory finalization"))))
+
+(deftest temporal-outcome-undeclared-rejection-is-kernel-not-finalized
+  (testing "an undeclared rejection is a kernel failure, so the persisted outcome is :fail"
+    ;; Settlement at 1130 is inside the appeal window and is rejected by the
+    ;; Sew temporal rule. Without a declared expected error the kernel must
+    ;; fail with :expected-error-mismatch and persist :fail.
+    (let [captured (atom [])
+          scenario (recording-appeal-scenario captured appeal-window-scenario)
+          result   (replay/replay-events sew/protocol (support/selected scenario)
+                                         {:flags {:temporal-enabled? true}})
+          entry    (some #(when (= 3 (:seq %)) %) (:trace result))]
+      (is (= :rejected (:result entry)))
+      (is (= :appeal-window-not-expired (:error entry)))
+      (is (= :fail (:outcome result)))
+      (is (= :expected-error-mismatch (:halt-reason result)))
+      (is (= [:fail] @captured)
+          "persisted temporal outcome is the kernel outcome, which is :fail for undeclared rejections"))))
