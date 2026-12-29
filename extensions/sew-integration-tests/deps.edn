@@ -24,7 +24,25 @@
         org.protocol-robustness/prf-sew-reference-validation
         {:local/root "../sew-reference-validation"}
         org.protocol-robustness/prf-sew-analysis
-        {:local/root "../sew-analysis"}}
+        {:local/root "../sew-analysis"}
+        ;; Every other Sew package as a direct local root. Sibling packages pin one
+        ;; another through git revisions at older Sew commits; direct local roots
+        ;; keep tools.deps from reconciling a local and a git coordinate for the
+        ;; same library (the "Unable to compare versions" failure).
+        org.protocol-robustness/prf-sew-pro-rata-application
+        {:local/root "../sew-pro-rata-application"}
+        org.protocol-robustness/prf-sew-pro-rata-test-vectors
+        {:local/root "../sew-pro-rata-test-vectors"}
+        org.protocol-robustness/prf-sew-financial-lifecycle
+        {:local/root "../sew-financial-lifecycle"}
+        org.protocol-robustness/prf-sew-bounty-route
+        {:local/root "../sew-bounty-route"}
+        org.protocol-robustness/prf-sew-bounty
+        {:local/root "../sew-bounty"}
+        org.protocol-robustness/prf-sew-research-models
+        {:local/root "../sew-research-models"}
+        org.protocol-robustness/prf-sew-research
+        {:local/root "../sew-research"}}
  :aliases {:test {:extra-paths ["test" "../../packages/sew-protocol-model/test"]
                   :main-opts ["-m" "resolver-sim.integration-test-runner"]
                   :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}
