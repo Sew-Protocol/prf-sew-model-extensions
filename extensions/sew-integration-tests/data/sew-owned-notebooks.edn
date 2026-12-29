@@ -6,7 +6,7 @@
 ;; reason. The test then asserts the notebook still fails with exactly that
 ;; message, so any change of cause, or a fix, is noticed and the marker must be
 ;; removed.
-;; Blockers at db899d81 (verified by loading each notebook in this lane):
+;; Blockers at b762a4d1 (verified by loading each notebook in this lane):
 ;; - appealed-escrow-walkthrough and state-after-assurance-workbench call Sew
 ;;   lifecycle mutations directly; the held-custody admission gate rejects the
 ;;   :sew/escrow-principal-deposited mutation (:never-overrideable, no override
@@ -15,14 +15,14 @@
 ;;   working directory, which only exists at the PRF repository root.
 ;; The notebook sources are not copied: they stay byte-identical in prf-notebooks.
 {:schema "sew.owned-notebooks.v1"
- :notebooks-pin "db899d81d4edafbfade610cdf19dc514cc960031"
+ :notebooks-pin "b762a4d143448a4b019acdf45b97e430c72db082"
  :notebooks
  [{:path "notebooks/appeal_analysis.clj" :ns notebooks.appeal-analysis}
   {:path "notebooks/appealed_escrow_walkthrough.clj" :ns notebooks.appealed-escrow-walkthrough
    :known-blocker "held-custody mutation admission rejected before mutation"}
   {:path "notebooks/dispute_resolution.clj" :ns notebooks.dispute-resolution}
   {:path "notebooks/ef_demo_dispute_refund.clj" :ns notebooks.ef-demo-dispute-refund}
-  {:path "notebooks/ef_demo_pro_rata_allocation.clj" :ns notebooks.ef-demo-pro-rata-allocation}
+  {:path "notebooks/external/ef_demo_pro_rata_allocation.clj" :ns notebooks.external.ef-demo-pro-rata-allocation}
   {:path "notebooks/not_governance.clj" :ns notebooks.not-governance}
   {:path "notebooks/pro_rata_allocation_result.clj" :ns notebooks.pro-rata-allocation-result}
   {:path "notebooks/security_validation.clj" :ns notebooks.security-validation}
@@ -31,4 +31,4 @@
   {:path "notebooks/workbench_v2.clj" :ns notebooks.workbench-v2}
   {:path "notebooks/world_structure_workbench.clj" :ns notebooks.world-structure-workbench
    :known-blocker "data/fixtures/traces/s-auto-cancel-time-via-keeper.trace.json (No such file or directory)"}
-  {:path "notebooks/report.clj" :ns notebooks.report}]}
+  {:path "notebooks/blocked/report.clj" :ns notebooks.blocked.report}]}
