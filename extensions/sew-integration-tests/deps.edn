@@ -49,7 +49,7 @@
                                ;; Notebook sources validated by resolver-sim.notebooks.sew-owned-load-test.
                                prf/notebooks
                                {:git/url "https://github.com/protocol-robustness/prf-notebooks.git"
-                                :git/sha "2e3175ac4722c3d8b6d0db8d099403ac64b4744b"}
+                                :git/sha "db899d81d4edafbfade610cdf19dc514cc960031"}
                                org.protocol-robustness/prf-concepts
                                {:git/url "https://github.com/protocol-robustness/prf-extensions.git"
                                 :git/sha "0078ab6c8e4b07d281629ce78a20a76fa8624bd4"
