@@ -5,7 +5,9 @@
    scenarios are discovered and execute. Configurations 1 and 3 (PRF alone;
    unavailable application) are PRF's `boundary.application-boundary-test`;
    the last test here checks Sew's own host map against that contract."
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is testing]]
+            [resolver-sim.cli.dispatch :as dispatch]
             [resolver-sim.commands.scenario-extraction :as extraction]
             [resolver-sim.contract-model.replay :as replay]
             [resolver-sim.io.scenarios :as sc]
@@ -55,3 +57,26 @@
                   (catch clojure.lang.ExceptionInfo e (ex-data e)))]
     (is (= :claimable-classification-fns (:missing-option data))
         "a host map that lacks sew-v1 is rejected with a named option, even with Sew on the classpath")))
+
+;; --- Host-declared application capability -----------------------------------
+
+(defn- captured-run
+  "Run `f` with stdout captured; returns {:exit ... :out \"...\"}."
+  [f]
+  (let [out (java.io.StringWriter.)
+        exit (binding [*out* out] (f))]
+    {:exit exit :out (str out)}))
+
+(deftest sew-gated-command-is-accepted-through-the-sew-host-and-rejected-bare
+  (let [args ["benchmark" "validate"]
+        bare (captured-run #(dispatch/run args))
+        hosted (captured-run #(host/run-cli args))]
+    (testing "bare dispatch with no host options rejects a sew-v1 command"
+      (is (= 2 (:exit bare)))
+      (is (str/includes? (:out bare) "requires the application capability \"sew-v1\""))
+      (is (str/includes? (:out bare) "which the host has not declared")))
+    (testing "the Sew host declares sew-v1 and the command is accepted"
+      (is (not (str/includes? (:out hosted) "requires the application capability")))
+      (is (not (str/includes? (:out hosted) "Command unavailable"))))
+    (testing "the host declaration is the Sew capability, not an ambient default"
+      (is (= #{"sew-v1"} (:capabilities host/host-opts))))))
