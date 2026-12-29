@@ -8,9 +8,11 @@
   (:require [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
+            [resolver-sim.benchmark.cli :as benchmark-cli]
             [resolver-sim.cli.dispatch :as dispatch]
             [resolver-sim.commands.scenario-extraction :as extraction]
             [resolver-sim.contract-model.replay :as replay]
+            [resolver-sim.io.resource-path :as rp]
             [resolver-sim.io.scenarios :as sc]
             [resolver-sim.protocols.registry :as preg]
             [resolver-sim.protocols.sew :as sew]
@@ -110,3 +112,22 @@
       (is (not (str/includes? (str (:error result)) "String.hashCode()"))))
     (testing "the default is scoped to the host call"
       (is (nil? preg/default-protocol-id)))))
+
+;; --- Sew benchmark pack ids through the host's benchmark index ---------------
+
+(def ^:private sew-benchmark-id "sew/force-authorisation-custody-v1")
+(def ^:private prf-default-benchmark-id "prf-core/prf-yield-partial-fill-v1")
+
+(deftest sew-benchmark-ids-resolve-only-through-the-sew-host-binding
+  (testing "inside the host binding, a Sew pack id and a PRF default id both resolve"
+    (let [sew-manifest (host/with-benchmark-index
+                         #(benchmark-cli/resolve-benchmark-manifest sew-benchmark-id))
+          prf-manifest (host/with-benchmark-index
+                         #(benchmark-cli/resolve-benchmark-manifest prf-default-benchmark-id))]
+      (is (str/ends-with? sew-manifest "force-authorisation-custody-v1.edn"))
+      (is (some? (rp/resolve-path sew-manifest)) "the Sew manifest is on the classpath")
+      (is (str/starts-with? prf-manifest "resource:") "PRF default index still resolves")))
+  (testing "without the host binding the Sew id does not resolve; the PRF default id does"
+    (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Unknown benchmark ID"
+                          (benchmark-cli/resolve-benchmark-manifest sew-benchmark-id)))
+    (is (some? (benchmark-cli/resolve-benchmark-manifest prf-default-benchmark-id)))))

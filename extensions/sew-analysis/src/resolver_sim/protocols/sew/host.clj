@@ -3,8 +3,10 @@
    options (`:capabilities`, `:claimable-classification-fns`, ...); it never
    looks them up by name, from a registry, or from the classpath. Sew entry
    points pass `host-opts` when they call PRF commands."
-  (:require [resolver-sim.cli.dispatch :as dispatch]
+  (:require [resolver-sim.benchmark.cli :as benchmark-cli]
+            [resolver-sim.cli.dispatch :as dispatch]
             [resolver-sim.commands.scenario :as scenario]
+            [resolver-sim.io.resource-path :as rp]
             [resolver-sim.protocols.registry :as preg]
             [resolver-sim.protocols.sew.claimable-classification :as claimable-classification]))
 
@@ -21,6 +23,42 @@
   {:capabilities #{protocol-id}
    :claimable-classification-fns {protocol-id claimable-classification/build-document}})
 
+(def sew-pack-registry-path
+  "Sew's benchmark pack registry. It ships as a classpath resource in
+   sew-protocol-model; the manifests it names resolve relative to it."
+  "resource:benchmarks/packs/sew/registry.edn")
+
+(defn- sew-benchmark-entry
+  "One PRF benchmark index entry for a Sew pack registry item. Ids are
+   `<pack>/<benchmark-name>`, e.g. `sew/force-authorisation-custody-v1`."
+  [pack-name {:keys [benchmark/id benchmark/file benchmark/status]}]
+  (let [manifest-path (rp/relative-to sew-pack-registry-path file)
+        manifest (rp/edn-read manifest-path)]
+    {:id (str pack-name "/" (name id))
+     :benchmark/id id
+     :description (or (:benchmark/description manifest) (name id))
+     :status status
+     :claims (count (:benchmark/claims manifest))
+     :coverage-status (:benchmark/coverage-status manifest)
+     :manifest manifest-path}))
+
+(defn sew-benchmark-index
+  "Sew's benchmark index in the shape `resolver-sim.benchmark.cli/*benchmark-index*`
+   expects: {:benchmarks [{:id :benchmark/id :manifest ...} ...]}. Built from
+   Sew's own pack registry; PRF's default index is merged in by PRF."
+  []
+  (let [registry (rp/edn-read sew-pack-registry-path)
+        pack-name (name (:pack/id registry))]
+    {:benchmarks (mapv #(sew-benchmark-entry pack-name %) (:benchmarks registry))}))
+
+(defn with-benchmark-index
+  "Run `f` with Sew's benchmark index bound for PRF's benchmark CLI. The
+   binding is thread-local and scoped to this call; PRF merges it over its
+   default index. Anything `f` spawns on another thread needs `bound-fn`."
+  [f]
+  (binding [benchmark-cli/*benchmark-index* (sew-benchmark-index)]
+    (f)))
+
 (defn- with-default-protocol
   "Run `f` with Sew as the protocol for scenarios that do not name one.
 
@@ -35,9 +73,11 @@
     (f)))
 
 (defn run-cli
-  "Dispatch PRF CLI `args` with Sew's host options. Returns an exit code."
+  "Dispatch PRF CLI `args` with Sew's host options and Sew's benchmark index
+   bound. Returns an exit code."
   [args]
-  (with-default-protocol #(dispatch/run (vec args) host-opts)))
+  (with-default-protocol
+    #(with-benchmark-index (fn [] (dispatch/run (vec args) host-opts)))))
 
 (defn run-scenario-main
   "Run the single-scenario command with Sew's host options; prints the result
