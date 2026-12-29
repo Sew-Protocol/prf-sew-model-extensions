@@ -6,6 +6,7 @@
             [clojure.java.io :as io]
             [clojure.java.shell :as shell]
             [resolver-sim.cli.dispatch :as dispatch]
+            [resolver-sim.protocols.sew.host :as host]
             [resolver-sim.cli.registry :as registry]
             [resolver-sim.commands.document :as document]
             [resolver-sim.commands.forensic :as forensic]
@@ -21,10 +22,14 @@
             [resolver-sim.protocols.sew.dispute-ruling-finality-test :as ruling-fixture]
             [resolver-sim.support.ed25519 :as signing]))
 
+;; Sew-gated commands need the application capability; the Sew host declares it.
+;; Bare dispatch/run is the PRF-alone configuration and rejects them.
+(defn- run-host [args] (dispatch/run args host/host-opts))
+
 (defn- invoke [path request & options]
   (let [out (java.io.StringWriter.) err (java.io.StringWriter.)]
     (binding [*in* (java.io.StringReader. (pr-str request)) *out* out *err* err]
-      (let [exit (dispatch/run (vec (concat path ["--input" "-"] options)))]
+      (let [exit (run-host (vec (concat path ["--input" "-"] options)))]
         {:exit exit :output (edn/read-string (str out)) :error (str err)}))))
 
 (defn- temp-dir [] (.toFile (java.nio.file.Files/createTempDirectory "prf-command-" (make-array java.nio.file.attribute.FileAttribute 0))))
@@ -44,7 +49,7 @@
 
 (deftest command-help-does-not-evaluate-or-start-a-workflow
   (let [output (with-out-str
-                 (is (zero? (dispatch/run ["forensic" "run" "--help"]))))]
+                 (is (zero? (run-host ["forensic" "run" "--help"]))))]
     (is (clojure.string/includes? output "--input (required)"))
     (is (clojure.string/includes? output "explicit PRF and output roots"))))
 
@@ -65,19 +70,19 @@
 (deftest dispatch-rejects-irrelevant-options-and-normalizes-user-paths
   (let [out (java.io.StringWriter.) err (java.io.StringWriter.)]
     (binding [*out* out *err* err]
-      (is (= 2 (dispatch/run ["protocol" "finality" "inspect" "--input" "-" "--parallelism" "2"]))))
+      (is (= 2 (run-host ["protocol" "finality" "inspect" "--input" "-" "--parallelism" "2"]))))
     (is (clojure.string/includes? (str err) "Unsupported option")))
   (let [err (java.io.StringWriter.)]
     (binding [*out* (java.io.StringWriter.) *err* err]
-      (is (= 2 (dispatch/run ["compare-runs" "--package-a" "a" "--package-b" "b" "--fast"]))))
+      (is (= 2 (run-host ["compare-runs" "--package-a" "a" "--package-b" "b" "--fast"]))))
     (is (clojure.string/includes? (str err) "--fast")))
   (let [err (java.io.StringWriter.)]
     (binding [*out* (java.io.StringWriter.) *err* err]
-      (is (= 2 (dispatch/run ["compare-runs" "--package-a" "a"]))))
+      (is (= 2 (run-host ["compare-runs" "--package-a" "a"]))))
     (is (clojure.string/includes? (str err) "--package-b")))
   (let [err (java.io.StringWriter.)]
     (binding [*out* (java.io.StringWriter.) *err* err]
-      (is (= 2 (dispatch/run ["run-benchmark" "benchmark/demo.edn" "--fast"]))))
+      (is (= 2 (run-host ["run-benchmark" "benchmark/demo.edn" "--fast"]))))
     (is (clojure.string/includes? (str err) "Unsupported option")))
   (let [normalize (ns-resolve 'resolver-sim.cli.dispatch 'normalize-user-paths)
         caller-dir (ns-resolve 'resolver-sim.cli.dispatch 'caller-directory)
@@ -92,23 +97,23 @@
 (deftest specialized-command-parsers-receive-their-own-options
   (let [out (java.io.StringWriter.) err (java.io.StringWriter.)]
     (binding [*out* out *err* err]
-      (is (= 0 (dispatch/run ["community" "task" "list" "--benchmark-filter" "demo"])))
+      (is (= 0 (run-host ["community" "task" "list" "--benchmark-filter" "demo"])))
       (is (clojure.string/includes? (str out) "No community tasks found"))))
   (let [out (java.io.StringWriter.)]
     (binding [*out* out *err* (java.io.StringWriter.)]
-      (is (= 0 (dispatch/run ["run-simulation" "--help"])))
+      (is (= 0 (run-host ["run-simulation" "--help"])))
       (is (clojure.string/includes? (str out) "--fixture-suite SUITE"))))
   (let [out (java.io.StringWriter.)]
     (binding [*out* out *err* (java.io.StringWriter.)]
-      (is (= 2 (dispatch/run ["community" "task" "list" "--unknown-option"])))
+      (is (= 2 (run-host ["community" "task" "list" "--unknown-option"])))
       (is (clojure.string/includes? (str out) "Unknown option"))))
   (let [out (java.io.StringWriter.)]
     (binding [*out* out *err* (java.io.StringWriter.)]
-      (is (= 2 (dispatch/run ["community" "task" "list" "extra"])))
+      (is (= 2 (run-host ["community" "task" "list" "extra"])))
       (is (clojure.string/includes? (str out) "Unexpected positional argument"))))
   (let [out (java.io.StringWriter.)]
     (binding [*out* out *err* (java.io.StringWriter.)]
-      (is (= 2 (dispatch/run ["run-simulation" "extra"])))
+      (is (= 2 (run-host ["run-simulation" "extra"])))
       (is (clojure.string/includes? (str out) "Unexpected positional argument")))))
 
 (deftest legacy-command-options-reach-the-registered-handler
@@ -116,17 +121,17 @@
         received (atom nil)
         fake-handler (fn [opts] (reset! received opts) {:exit-code 0})]
     (with-redefs-fn {handler-for (constantly fake-handler)}
-      #(is (zero? (dispatch/run ["benchmark" "smoke" "--all" "--seed" "42"]))))
+      #(is (zero? (run-host ["benchmark" "smoke" "--all" "--seed" "42"]))))
     (is (true? (:all @received)))
     (is (= 42 (:seed @received)))
     (with-redefs-fn {handler-for (constantly fake-handler)}
-      #(is (zero? (dispatch/run ["notebook" "focus" "--run-id" "run-7"]))))
+      #(is (zero? (run-host ["notebook" "focus" "--run-id" "run-7"]))))
     (is (= "run-7" (:run-id @received)))
     (with-redefs-fn {handler-for (constantly fake-handler)}
-      #(is (zero? (dispatch/run ["ownership" "check" "--manifest" "custom.edn"]))))
+      #(is (zero? (run-host ["ownership" "check" "--manifest" "custom.edn"]))))
     (is (= "custom.edn" (:manifest @received)))
     (with-redefs-fn {handler-for (constantly fake-handler)}
-      #(is (zero? (dispatch/run ["parallel-benchmark-run" "benchmark/demo.edn"
+      #(is (zero? (run-host ["parallel-benchmark-run" "benchmark/demo.edn"
                                  "--parallel-ceiling" "3" "--execution-budget" "4"]))))
     (is (= 3 (:parallel-ceiling @received)))
     (is (= 4 (:execution-budget @received)))))
@@ -146,11 +151,11 @@
         received (atom nil)
         fake-handler (fn [opts] (reset! received opts) {:exit-code 0})]
     (with-redefs-fn {handler-for (constantly fake-handler)}
-      #(is (zero? (dispatch/run ["run-scenario" "scenario.edn" "-s"]))))
+      #(is (zero? (run-host ["run-scenario" "scenario.edn" "-s"]))))
     (is (true? (:summary @received))))
   (let [out (java.io.StringWriter.)]
     (binding [*out* out *err* (java.io.StringWriter.)]
-      (is (zero? (dispatch/run ["--help"]))))
+      (is (zero? (run-host ["--help"]))))
     (is (clojure.string/includes? (str out) "PRF CLI"))))
 
 (deftest request-errors-and-unexpected-command-failures-have-distinct-exits
