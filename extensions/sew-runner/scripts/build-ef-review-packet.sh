@@ -3,7 +3,7 @@
 #
 # Usage:
 #   SEW_UBERJAR=/abs/path/prf-runner-sew-<version>-uber.jar \
-#   PRF_CORE_ROOT=/abs/path/protocol-robustness-framework@310c5e4cefab5a1c254947f9830d77720885863c \
+#   PRF_CORE_ROOT=/abs/path/protocol-robustness-framework@ddcf441e9ebd6b07b580c466c97d155af8e1676f \
 #     bash scripts/build-ef-review-packet.sh /absolute/or/relative/output-dir
 #
 # Inputs and their owners:
@@ -45,7 +45,7 @@ if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
 elif [ ! -f "$JAR_PROVENANCE" ]; then
   missing+=("$JAR_PROVENANCE")
 fi
-[ -n "$PRF" ] && [ -d "$PRF" ] || missing+=("PRF_CORE_ROOT (checkout at 310c5e4cefab5a1c254947f9830d77720885863c)")
+[ -n "$PRF" ] && [ -d "$PRF" ] || missing+=("PRF_CORE_ROOT (checkout at ddcf441e9ebd6b07b580c466c97d155af8e1676f)")
 for f in \
   "$SEW_SCENARIO_DIR/S-DR-001-basic-release-ruling.edn" \
   "$SEW_SCENARIO_DIR/S-DR-084-evidence-after-settlement-rejected.edn" \
