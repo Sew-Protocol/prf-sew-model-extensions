@@ -3,6 +3,6 @@
         ;; The Sew adapter uses PRF's versioned portable allocation API.
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "f687fcb2e251a9af6cb7c9943dc44f3c9bd4192a"
+         :git/sha "310c5e4cefab5a1c254947f9830d77720885863c"
          :deps/root "."}}
  :aliases {:test {:extra-paths ["test"]}}}
