@@ -5,11 +5,11 @@
  :deps {org.clojure/clojure {:mvn/version "1.12.0"}
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "ddcf441e9ebd6b07b580c466c97d155af8e1676f"
+         :git/sha "fb90fcdfe3edeaca795cc23f21ae9a660c074fa6"
          :deps/root "."}
         org.protocol-robustness/benchmark-data
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "ddcf441e9ebd6b07b580c466c97d155af8e1676f"
+         :git/sha "fb90fcdfe3edeaca795cc23f21ae9a660c074fa6"
          :deps/root "packages/benchmark-data"}
         org.protocol-robustness/prf-sew-protocol-model
         {:local/root "../../packages/sew-protocol-model"}
