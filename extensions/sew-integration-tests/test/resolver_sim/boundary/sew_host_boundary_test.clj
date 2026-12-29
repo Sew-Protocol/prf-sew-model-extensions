@@ -5,7 +5,8 @@
    scenarios are discovered and execute. Configurations 1 and 3 (PRF alone;
    unavailable application) are PRF's `boundary.application-boundary-test`;
    the last test here checks Sew's own host map against that contract."
-  (:require [clojure.string :as str]
+  (:require [clojure.java.io :as io]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [resolver-sim.cli.dispatch :as dispatch]
             [resolver-sim.commands.scenario-extraction :as extraction]
@@ -80,3 +81,32 @@
       (is (not (str/includes? (:out hosted) "Command unavailable"))))
     (testing "the host declaration is the Sew capability, not an ambient default"
       (is (= #{"sew-v1"} (:capabilities host/host-opts))))))
+
+;; --- Scenarios without a :protocol key ----------------------------------------
+
+(def ^:private protocol-less-scenario
+  "S-DR-084 carries no :protocol key; it is a Sew scenario by its resource home."
+  "scenarios/edn/S-DR-084-evidence-after-settlement-rejected.edn")
+
+(defn- temp-run-root []
+  (str (java.nio.file.Files/createTempDirectory
+        "sew-host-s-dr-084-"
+        (into-array java.nio.file.attribute.FileAttribute []))))
+
+(deftest protocol-less-sew-scenario-executes-through-the-sew-host
+  ;; The host defaults the protocol, so the :execute phase replays the scenario.
+  ;; Later phases (artifact extraction) are outside this test's scope; the
+  ;; assertion is that the replay itself no longer fails on a nil protocol.
+  (let [scenario-path (or (some-> (io/resource protocol-less-scenario) .getPath)
+                          protocol-less-scenario)
+        _ (is (nil? (:protocol (sc/load-scenario-file scenario-path)))
+              "the fixture really lacks a :protocol key")
+        result (host/run-scenario-main [scenario-path "--run-root" (temp-run-root)])
+        execute (first (filter #(= :execute (:phase %)) (:phases result)))]
+    (testing "the :execute phase replays the scenario to completion"
+      (is (= :completed (:status execute))
+          (pr-str (select-keys result [:error :command/status :phases]))))
+    (testing "the failure that motivated the host default is gone"
+      (is (not (str/includes? (str (:error result)) "String.hashCode()"))))
+    (testing "the default is scoped to the host call"
+      (is (nil? preg/default-protocol-id)))))
