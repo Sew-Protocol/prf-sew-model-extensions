@@ -175,7 +175,11 @@ entry are not present in this repository. The packet build needs a prebuilt
 uberjar (`SEW_UBERJAR`, with `.provenance.json`) and a PRF checkout at the pinned
 core revision (`PRF_CORE_ROOT`) for PRF-owned inputs and the packet verifier.
 Both scripts fail fast with the list of unavailable prerequisites. Known open
-items: the single-scenario command cannot select a protocol, so Sew-protocol
-inputs without `:protocol` (for example S-DR-084) fail in the execute phase; the
-benchmark index is PRF-owned and does not resolve the Sew-pack force
-authorisation benchmark by id.
+items: the host defaults scenarios without `:protocol` to `sew-v1` (the execute
+phase no longer fails on a nil protocol), but the production host does not select
+Sew's operation capability, so held-custody admission rejects escrow ingress and
+the S-DR-084 and S65 single-scenario runs complete with outcome `fail` (the
+integration test runner selects the capability and passes them). The benchmark
+index is PRF-owned and does not resolve the Sew-pack force authorisation benchmark
+by id; PRF's `benchmark/cli` `load-index` has no host seam for an alternative
+registry, so manifest paths are the only route.

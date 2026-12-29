@@ -15,13 +15,18 @@
 #   exist in this repository; this gate no longer builds a JAR itself.
 #
 # Known blockers (the gate fails loudly rather than skipping them):
-#   1. run-scenario on S-DR-084: the single-scenario command has no protocol
-#      selection and S-DR-084 declares no :protocol, so the execute phase fails
-#      ("this.name is null"). This is the first stage and stops the gate.
+#   1. run-scenario on S-DR-084: the host now defaults protocol-less scenarios
+#      to sew-v1, so the execute phase replays. The replay outcome is still
+#      :fail: create_escrow is rejected by held-custody admission
+#      (:never-overrideable), because the production host does not select
+#      Sew's operation capability (resolver-sim.protocols.sew.operation-selection/
+#      selected-scenario), which the integration test runner does. This is the
+#      first stage and stops the gate.
 #   2. The EF packet stage needs a prebuilt Sew uberjar with a .provenance.json
 #      sidecar (SEW_UBERJAR). No build task exists in this repository.
 #   3. run-benchmark: the benchmark index used by the host is the PRF index, so
-#      the Sew-pack force-authorisation benchmark is not resolved by id.
+#      the Sew-pack force-authorisation benchmark is not resolved by id. Passing
+#      the manifest path (as this script does) bypasses the index.
 
 set -euo pipefail
 
