@@ -15,7 +15,7 @@
 ;;   working directory, which only exists at the PRF repository root.
 ;; The notebook sources are not copied: they stay byte-identical in prf-notebooks.
 {:schema "sew.owned-notebooks.v1"
- :notebooks-pin "b762a4d143448a4b019acdf45b97e430c72db082"
+ :notebooks-pin "528a6b36051583f42f1184d015fc2298ec9ecf5c"
  :notebooks
  [{:path "notebooks/appeal_analysis.clj" :ns notebooks.appeal-analysis}
   {:path "notebooks/appealed_escrow_walkthrough.clj" :ns notebooks.appealed-escrow-walkthrough
