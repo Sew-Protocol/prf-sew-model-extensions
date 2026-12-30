@@ -24,16 +24,18 @@
 #      first stage and stops the gate.
 #   2. The EF packet stage needs a prebuilt Sew uberjar with a .provenance.json
 #      sidecar (SEW_UBERJAR). No build task exists in this repository.
-#   3. run-benchmark: the benchmark index used by the host is the PRF index, so
-#      the Sew-pack force-authorisation benchmark is not resolved by id. Passing
-#      the manifest path (as this script does) bypasses the index.
+#   3. run-benchmark is resolved by registered id (sew/force-authorisation-
+#      custody-v1) through the host's benchmark index and suite registry. PRF
+#      rejects filesystem .edn manifests for canonical --run-root bundles, so
+#      the script must not pass the manifest path. The PRF pin carries the fix
+#      that prints failure messages and honours the host :suite-registry.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 SEW_HOST_PROJECT="$(cd "$PROJECT_DIR/../sew-integration-tests" && pwd)"
-SEW_BENCHMARK_MANIFEST="$(cd "$PROJECT_DIR/../../packages/sew-protocol-model/resources/benchmarks/packs/sew" && pwd)/force-authorisation-custody-v1.edn"
+SEW_BENCHMARK_ID="sew/force-authorisation-custody-v1"
 WORK="$(mktemp -d)"
 CWD="$WORK/external-cwd"
 SCENARIO_ROOT="$WORK/scenario"
@@ -100,7 +102,7 @@ if missing:
 print("scenario diagnostic references resolve")
 PY
 
-sew_host run-benchmark "$SEW_BENCHMARK_MANIFEST" --run-root "$BENCHMARK_ROOT"
+sew_host run-benchmark "$SEW_BENCHMARK_ID" --run-root "$BENCHMARK_ROOT"
 sew_host verify-benchmark --run-root "$BENCHMARK_ROOT"
 python3 -c 'import json; x=json.load(open("'"$BENCHMARK_ROOT"'/completion.json")); assert x["lifecycle_status"] == "completed"; assert x["semantic_status"] in {"pass", "fail", "inconclusive"}; print("benchmark lifecycle and conclusion are distinct")'
 

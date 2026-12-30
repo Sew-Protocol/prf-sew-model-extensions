@@ -8,7 +8,8 @@
             [resolver-sim.commands.scenario :as scenario]
             [resolver-sim.io.resource-path :as rp]
             [resolver-sim.protocols.registry :as preg]
-            [resolver-sim.protocols.sew.claimable-classification :as claimable-classification]))
+            [resolver-sim.protocols.sew.claimable-classification :as claimable-classification]
+            [resolver-sim.protocols.sew.suites :as sew-suites]))
 
 (def protocol-id
   "The Sew protocol adapter id."
@@ -19,9 +20,14 @@
 
    `:capabilities` declares `sew-v1`, so sew-gated CLI commands (benchmark
    validate, backstop, run-benchmark, ...) are accepted through this host.
-   Bare `cli.dispatch/run` with no host options rejects them."
+   Bare `cli.dispatch/run` with no host options rejects them.
+
+   `:suite-registry` is Sew's explicit suite registry (PRF generic suites
+   composed with Sew's own). run-benchmark resolves Sew pack benchmarks'
+   suite references through it, and its zero-scenario guard honours it."
   {:capabilities #{protocol-id}
-   :claimable-classification-fns {protocol-id claimable-classification/build-document}})
+   :claimable-classification-fns {protocol-id claimable-classification/build-document}
+   :suite-registry (sew-suites/registry)})
 
 (def sew-pack-registry-path
   "Sew's benchmark pack registry. It ships as a classpath resource in

@@ -84,6 +84,20 @@
     (testing "the host declaration is the Sew capability, not an ambient default"
       (is (= #{"sew-v1"} (:capabilities host/host-opts))))))
 
+;; --- Host-declared suite registry ----------------------------------------------
+
+(deftest host-opts-carry-sew-suite-registry-that-resolves-force-authorisation
+  ;; run-benchmark reads the host's :suite-registry to resolve a Sew pack's
+  ;; suite references; without it the registered benchmark id cannot run.
+  (let [registry (:suite-registry host/host-opts)
+        suite-key :suite/force-authorisation-custody-v1]
+    (is (map? registry) "the Sew host declares an explicit suite registry")
+    (is (= "sew-v1" (suites/suite-protocol-id registry suite-key)))
+    (is (= 2 (count (suites/suite-paths registry suite-key)))
+        "the force-authorisation suite names its two scenarios")
+    (is (= registry (sew-suites/registry))
+        "the host carries Sew's registry, not an ambient or global one")))
+
 ;; --- Scenarios without a :protocol key ----------------------------------------
 
 (def ^:private protocol-less-scenario
