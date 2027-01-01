@@ -36,12 +36,11 @@ if [ ! -f "$PROJECT" ]; then
 fi
 
 mkdir -p "$(dirname "$OUTPUT")"
-RESOLVED_PROJECT="$(mktemp "${TMPDIR:-/tmp}/sew-application-deps.XXXXXX.edn")"
-trap 'rm -f "$RESOLVED_PROJECT"' EXIT
+RESOLVED_PROJECT="$OUTPUT.deps.edn"
 # tools.deps resolves :local/root against its process working directory. The
 # generic PRF build runs from PRF_ROOT, so stage an equivalent project descriptor
-# with Sew's local roots made absolute. Keep it alongside the original Sew
-# project only for source-repository discovery and remove it on exit.
+# with Sew's local roots made absolute. Keep the exact descriptor beside the
+# artifact so a later verifier can recompute the provenance hash.
 python3 - "$PROJECT" "$RESOLVED_PROJECT" <<'PY'
 from pathlib import Path
 import re

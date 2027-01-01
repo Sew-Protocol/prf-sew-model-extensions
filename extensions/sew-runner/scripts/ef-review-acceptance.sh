@@ -27,7 +27,7 @@ UNDECLARED_ROOT="$WORK/undeclared-evidence"
 PACKET_ROOT="$CWD/review-packet"
 TAMPERED_PACKET_ROOT="$WORK/tampered-packet"
 TAMPERED_DIST_ROOT="$WORK/tampered-distribution"
-SEW_DEPS="$PROJECT_DIR/../sew-integration-tests/deps.edn"
+SEW_DEPS="${SEW_DEPS_DESCRIPTOR:-$SEW_UBERJAR.deps.edn}"
 
 cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
