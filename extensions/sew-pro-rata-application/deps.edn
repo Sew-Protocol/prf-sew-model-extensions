@@ -11,5 +11,7 @@
          :deps/root "packages/sew-protocol-model"}}
  :aliases {:test {:extra-paths ["test" "../../packages/sew-protocol-model/test"]
                   :extra-deps {org.protocol-robustness/prf-sew-protocol-model
-                               {:local/root "../../packages/sew-protocol-model"}}
+                               {:local/root "../../packages/sew-protocol-model"}
+                               org.protocol-robustness/prf-sew-pro-rata-economics
+                               {:local/root "../sew-pro-rata-economics"}}
                   :main-opts ["-m" "resolver-sim.protocols.sew.pro-rata-application-test-runner"]}}}
