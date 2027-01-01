@@ -26,6 +26,7 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP/jj" ./jj
           chmod +x "$RUNNER_TEMP/jj/jj"
           mv "$RUNNER_TEMP/jj/jj" "$RUNNER_TEMP/jj/bin/jj"
+          export PATH="$RUNNER_TEMP/jj/bin:$PATH"
           echo "$RUNNER_TEMP/jj/bin" >> "$GITHUB_PATH"
           jj --version
       - name: Resolve pinned dependencies
