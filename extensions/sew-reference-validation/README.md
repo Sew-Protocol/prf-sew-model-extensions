@@ -41,6 +41,12 @@ bash extensions/sew-reference-validation/tools/measure_sew_perf.sh
 
 They use the PRF checkout as their working tree (`PRF_ROOT` may override it).
 
+The CDRS trace schema and its structural/semantic validator adapter are
+packaged under `resources/conformance/trace-fixtures` and
+`src/resolver_sim/trace/conformance`. They register with the generic PRF
+conformance validation API only when this extension is on the classpath. Their
+focused validator test is included in the extension test runner.
+
 The Python forensic validator is an optional protocol plugin. To run PRF's
 generic forensic validator with this package's Sew semantics, set
 `PRF_FORENSIC_VALIDATOR_PATH` to `tools/forensic/validate_sew.py` in this

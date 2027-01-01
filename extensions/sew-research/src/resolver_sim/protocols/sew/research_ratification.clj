@@ -18,7 +18,7 @@
 
 (defn- round-root [workflow-id round-id snapshot-root predecessor-root]
   (ref/sha256-ref
-   (canonical/domain-hash :sew-research-ratification-round-v1
+   (canonical/domain-hash "SEW_RESEARCH_RATIFICATION_ROUND_V1"
                          {:workflow/id workflow-id
                           :adjudication/round-id round-id
                           :snapshot/root snapshot-root
@@ -91,7 +91,7 @@
 
 (defn consumption-root [consumption]
   (ref/sha256-ref
-   (canonical/domain-hash :sew-research-ratification-consumption-v1
+   (canonical/domain-hash "SEW_RESEARCH_RATIFICATION_CONSUMPTION_V1"
                          (dissoc consumption :consumption/root))))
 
 (defn validate-consumption [consumption]
@@ -215,7 +215,7 @@
                      :state-before/root expected-state-root
                      :state-after/root
                      (ref/sha256-ref
-                      (canonical/domain-hash :sew-resolution-live-commitment-v1
+                      (canonical/domain-hash "SEW_RESOLUTION_LIVE_COMMITMENT_V1"
                                             (canonical/project-canonical-safe
                                              {:commitment/kind :state-after
                                               :commitment/value

@@ -35,7 +35,7 @@
                         :tie-break-policy :canonical-row-id
                         :redistribution-policy :unallocated}))
 (def mapping-profile-root
-  (hc/domain-hash :sew-aggregate-held-credit-semantics
+  (hc/domain-hash "SEW_AGGREGATE_HELD_CREDIT_SEMANTICS_V1"
                   {:profile :allocation-target-map/many-to-one.v1}))
 (def aggregate-target-map
   (target-map/build-aggregate-target-map

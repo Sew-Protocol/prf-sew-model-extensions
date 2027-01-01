@@ -60,7 +60,7 @@
                   {:protocol-instance-root (root "1") :state-domain-root (root "2")
                    :aggregate-subject-root (root "3") :asset-root (root "4")
                    :aggregate-custody-scope-root (root "5")})
-        profile-root (hc/domain-hash :sew-aggregate-held-credit-semantics
+        profile-root (hc/domain-hash "SEW_AGGREGATE_HELD_CREDIT_SEMANTICS_V1"
                                      {:profile :allocation-target-map/many-to-one.v1})
         targets (target-map/build-aggregate-target-map
                  {:allocation-subjects-root (root "6") :allocation-scope-root (root "7")
