@@ -197,7 +197,7 @@
    "execute-resolution"          :transition/resolution
    "execute-pending-settlement"  :transition/resolution
    "propose-fraud-slash"         :transition/governance
-   "appeal-slash"                :transition/governance
+   "appeal-slash"                :transition/escalation
    "resolve-appeal"              :transition/governance
    "execute-fraud-slash"         :transition/economic
    "distribute-slash"            :transition/economic

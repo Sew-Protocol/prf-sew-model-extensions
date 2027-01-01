@@ -780,7 +780,7 @@
       (is (= :not-governance (:error r-non-gov)) "non-governance error must be :not-governance")
       (is (true? (:ok r-gov)) "governance resolve must succeed"))))
 
-(deftest appeal-slash-custody-carries-forced-authorization-provenance
+(deftest appeal-slash-custody-records-resolver-without-governance-provenance
   (let [resolver-addr "0xRes"
         gov "0xGov"
         buyer "0xBuyer"
@@ -792,40 +792,55 @@
         {:keys [world workflow-id]}
         (world-ready-for-fraud-slash-propose world0 buyer "USDC" seller resolver-addr 1000 snap)
         world1 (-> (res/propose-fraud-slash world workflow-id gov resolver-addr 100) :world)
-        context {:agent-index {"gov" {:id "gov" :address gov :role "governance"}}
-             :governance-identity gov}
+        context {:agent-index {"gov" {:id "gov" :address gov :role "governance"}
+                               "res" {:id "res" :address resolver-addr :role "resolver"}}
+                 :governance-identity gov}
         result (sew/apply-action context world1
-                                 {:agent "gov"
+                                 {:agent "res"
                                   :action "appeal_slash"
                                   :params {:workflow-id workflow-id}})
         custody (get-in (:world result) [:appeal-bond-custody workflow-id])
         slash-entry (get-in (:world result) [:pending-fraud-slashes workflow-id])
         held-adjustment (last (:held-adjustments (:world result)))]
     (is (:ok result))
-    (is (= (get-in result [:extra :authorization/provenance])
-           (:authorization/provenance custody)))
-    (is (= :governance-intervention
-           (get-in custody [:authorization/provenance :authorization/class])))
-    (is (= :appeal-bond-custody
-           (get-in custody [:authorization/provenance :authorization/reason])))
-    (is (= :scenario-configured-address-binding
-           (get-in custody [:authorization/provenance :authorization/basis])))
-    (is (= :with-governance-actor
-           (get-in custody [:authorization/provenance :authorization/check])))
-    (is (= "appeal-slash"
-           (get-in custody [:authorization/last-action])))
-    (is (= "appeal-slash"
-           (get-in slash-entry [:authorization/last-action])))
+    ;; Own-position appeal is an ordinary resolver action: no governance
+    ;; provenance is attached to the custody record.
+    (is (nil? (:authorization/provenance custody)))
+    (is (= resolver-addr (:resolver custody)))
+    (is (= :appealed (:status slash-entry)))
+    (is (= 60 (:appeal-bond-held slash-entry)))
     (is (= "appeal-slash"
            (:held/action held-adjustment)))
     (is (= :appeal-bond-posted
            (:held/reason held-adjustment)))
     (is (= workflow-id
-           (:held/workflow-id held-adjustment)))
-    (is (= :governance-intervention
-           (get-in held-adjustment [:authorization/provenance :authorization/class])))
-    (is (= :scenario-configured-address-binding
-           (get-in held-adjustment [:authorization/provenance :authorization/basis])))))
+           (:held/workflow-id held-adjustment)))))
+
+(deftest appeal-slash-governance-actor-is-not-the-appellant
+  (testing "only the slashed resolver may appeal its own slash (governance, other resolver, buyer are rejected)"
+    (let [resolver-addr "0xRes"
+          other-resolver "0xOther"
+          gov "0xGov"
+          buyer "0xBuyer"
+          seller "0xSeller"
+          snap (snap-fix/escrow-snapshot {:appeal-window-duration 100
+                                          :appeal-bond-amount 60})
+          world0 (-> (t/empty-world 1000)
+                     (reg/register-stake resolver-addr 1000))
+          {:keys [world workflow-id]}
+          (world-ready-for-fraud-slash-propose world0 buyer "USDC" seller resolver-addr 1000 snap)
+          world1 (-> (res/propose-fraud-slash world workflow-id gov resolver-addr 100) :world)
+          context {:agent-index {"gov" {:id "gov" :address gov :role "governance"}
+                                 "other" {:id "other" :address other-resolver :role "resolver"}
+                                 "buyer" {:id "buyer" :address buyer :role "buyer"}}
+                   :governance-identity gov}]
+      (doseq [actor ["gov" "other" "buyer"]]
+        (let [result (sew/apply-action context world1
+                                       {:agent actor
+                                        :action "appeal_slash"
+                                        :params {:workflow-id workflow-id}})]
+          (is (= :not-resolver (:error result)) (str actor " must not appeal the slash"))
+          (is (nil? (get-in result [:world :appeal-bond-custody workflow-id]))))))))
 
 ;; ============ Reversal-slash specific tests ============
 

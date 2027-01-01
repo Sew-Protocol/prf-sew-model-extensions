@@ -1304,7 +1304,7 @@
                            :params {:workflow-id 0 :is-release true :resolution-hash "0xhash"}}
                           {:seq 4 :time 1130 :agent "gov" :action "propose_fraud_slash"
                            :params {:workflow-id 0 :resolver-addr "0xResolver" :amount 500}}
-                          {:seq 5 :time 1140 :agent "gov" :action "appeal_slash"
+                          {:seq 5 :time 1140 :agent "resolver" :action "appeal_slash"
                            :params {:workflow-id 0}}
                           {:seq 6 :time 1160 :agent "gov" :action "resolve_appeal"
                            :params {:workflow-id 0 :upheld? true}}
@@ -1328,7 +1328,7 @@
                    :params {:workflow-id 0 :is-release true :resolution-hash "0xhash"}}
                   {:seq 4 :time 1130 :agent "gov" :action "propose_fraud_slash"
                    :params {:workflow-id 0 :resolver-addr "0xResolver" :amount 500}}
-                  {:seq 5 :time 1140 :agent "gov" :action "appeal_slash"
+                  {:seq 5 :time 1140 :agent "resolver" :action "appeal_slash"
                    :params {:workflow-id 0}}
                   {:seq 6 :time 1160 :agent "gov" :action "resolve_appeal"
                    :params {:workflow-id 0 :upheld? false}}
@@ -1374,7 +1374,7 @@
                       :params {:workflow-id 0 :is-release true :resolution-hash "0xhash"}}
                      {:seq 4 :time 1130 :agent "gov" :action "propose_fraud_slash"
                        :params {:workflow-id 0 :resolver-addr "0xResolver" :amount 500}}
-                      {:seq 5 :time 1140 :agent "gov" :action "appeal_slash"
+                      {:seq 5 :time 1140 :agent "resolver" :action "appeal_slash"
                        :params {:workflow-id 0}}
                       {:seq 6 :time 1160 :agent "gov" :action "resolve_appeal"
                        :params {:workflow-id 0 :upheld? false}}

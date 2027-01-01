@@ -179,7 +179,7 @@
      :params {:workflow-id 0 :evidence-hash "0xnew-evidence"}}
     {:seq 7 :time 1200 :agent "l1" :action "execute_resolution"
      :params {:workflow-id 0 :is-release false :resolution-hash "0xl1"}}
-    {:seq 8 :time 1201 :agent "governance" :action "appeal_slash"
+    {:seq 8 :time 1201 :agent "l0" :action "appeal_slash"
      :params {:workflow-id 0
               :slash-id {:slash-ref {:workflow-id 0 :kind :reversal :level 0}}}}
     {:seq 9 :time 1202 :agent "governance" :action "resolve_appeal"
@@ -220,7 +220,7 @@
      :params {:workflow-id 0 :evidence-hash "0xnew-evidence"}}
     {:seq 7 :time 1200 :agent "l1" :action "execute_resolution"
      :params {:workflow-id 0 :is-release false :resolution-hash "0xl1"}}
-    {:seq 8 :time 1201 :agent "governance" :action "appeal_slash"
+    {:seq 8 :time 1201 :agent "l0" :action "appeal_slash"
      :params {:workflow-id 0
               :slash-id {:slash-ref {:workflow-id 0 :kind :reversal :level 0}}}}
     {:seq 9 :time 1202 :agent "governance" :action "resolve_appeal"

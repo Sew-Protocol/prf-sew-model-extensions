@@ -954,9 +954,7 @@
                         "  invariants-violated=" violated-any?
                         "  interpretation=XFAIL"
                         "  (proves vulnerability exists)"))
-          (is ok? (str (:scenario-id s) " must replay successfully to demonstrate the vulnerability"
-                       (when-not ok?
-                         " (KNOWN OPEN if an appeal scenario: S-DR-063/064/097/098/099 appeal_slash by a resolver is rejected :not-governance; protocol-semantics question)"))))))))
+          (is ok? (str (:scenario-id s) " must replay successfully to demonstrate the vulnerability")))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Structural: error code coverage audit
