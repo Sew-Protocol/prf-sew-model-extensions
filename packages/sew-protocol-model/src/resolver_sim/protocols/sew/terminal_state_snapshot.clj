@@ -39,7 +39,7 @@
 (defn snapshot-hash
   [snapshot]
   (hash-ref/sha256-ref
-   (hc/domain-hash :sew-terminal-state-snapshot (snapshot-payload snapshot))))
+   (hc/domain-hash "SEW_TERMINAL_STATE_SNAPSHOT_V1" (snapshot-payload snapshot))))
 
 (defn build-terminal-state-snapshot
   "Project a candidate Sew world into a strict, pure-data terminal snapshot.

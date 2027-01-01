@@ -1,5 +1,6 @@
 (ns resolver-sim.research.sew.test-runner
-  (:require [clojure.test :as test]
+  (:require [resolver-sim.protocols.sew.test-support.operation-resolution :as operation-resolution]
+            [clojure.test :as test]
             [resolver-sim.protocols.sew.yield-extension]
             [resolver-sim.protocols.sew.research-ratification]
             [resolver-sim.protocols.sew.research-models.ring-batch]
@@ -35,9 +36,10 @@
 
 (defn -main [& _]
   (let [result
-        (test/run-tests
+        (operation-resolution/run-with-selected-operation-resolution
+           (fn [] (test/run-tests
          'resolver-sim.research.sew.adversarial.collusion-ring-test
          'resolver-sim.research.sew.adversarial.liveness-participation-test
-         'resolver-sim.sim.phase-e-evidence-integrity-test)]
+         'resolver-sim.sim.phase-e-evidence-integrity-test)))]
     (when (pos? (+ (:fail result) (:error result)))
       (System/exit 1))))

@@ -6,7 +6,7 @@
             [resolver-sim.time.context :as time-ctx]))
 
 (def schema "sew/adjudication-instance.v1")
-(def domain :sew-adjudication-instance-v1)
+(def domain "SEW_ADJUDICATION_INSTANCE_V1")
 (def ^:private root-key (keyword "sew" "adjudication-instance/root"))
 (def ^:private fields #{:artifact/schema :workflow/id :adjudication/round-id :case/root
                         :adjudicator/type :adjudicator/principal :protocol-instance/root
@@ -35,9 +35,9 @@
                         :adjudicator/type :sew/resolver
                         :adjudicator/principal (get-in world [:escrow-transfers workflow-id :dispute-resolver])
                         :protocol-instance/root (ref/sha256-ref
-                                                 (hc/domain-hash :sew-protocol-instance-v1
+                                                 (hc/domain-hash "SEW_PROTOCOL_INSTANCE_V1"
                                                                  (hc/project-canonical-safe {:workflow/id workflow-id})))
-                        :temporal-basis/root (ref/sha256-ref (hc/domain-hash :sew-adjudication-temporal-basis-v1 (hc/project-canonical-safe {:block-ts (time-ctx/block-ts world)})))
+                        :temporal-basis/root (ref/sha256-ref (hc/domain-hash "SEW_ADJUDICATION_TEMPORAL_BASIS_V1" (hc/project-canonical-safe {:block-ts (time-ctx/block-ts world)})))
                         :adjudication/parent-root prior-root}
                   instance (assoc base root-key (root base)) existing (get-in world [:adjudication-instances workflow-id (get instance root-key)])]
               (if existing {:ok true :world world :instance existing :idempotent? true}

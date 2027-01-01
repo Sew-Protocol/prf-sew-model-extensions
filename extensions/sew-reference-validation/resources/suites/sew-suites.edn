@@ -1,0 +1,384 @@
+;; Sew-owned suite definitions, moved from PRF resolver-sim.scenario.suites.
+;; Same suite keys, protocol ids, titles and scenario sets as PRF integration-dev
+;; 0cb3a369d80f. Scenario ids were resolved to explicit `resource:` paths so that
+;; resolution is supplied by Sew (its own resources/scenarios/edn) and not by
+;; PRF's scenario directory. Because :paths replaces :scenario-ids, the
+;; suite-definition hash of each suite changes; the suites are otherwise
+;; unchanged.
+;;
+;; One entry crosses repositories on purpose: :suite/prf-redistribution-fairness-v0
+;; includes the PRF-owned generic scenario Y04 (resource:evaluation/...), which
+;; must be on the classpath through PRF's benchmark data.
+;;
+;; Compose with PRF's generic registry explicitly, e.g.
+;;   (suites/compose-suite-registry prf-registry sew-suites)
+{:dispute-resolution-scenarios
+ {:protocol-id "sew-v1",
+  :title "Dispute-resolution scenarios",
+  :description "Sew dispute-resolution coverage scenarios.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/S-DR-001-basic-release-ruling.edn"
+   "resource:scenarios/edn/S-DR-002-basic-refund-ruling.edn"
+   "resource:scenarios/edn/S-DR-003-duplicate-dispute-rejected.edn"
+   "resource:scenarios/edn/S-DR-004-timeout-default-resolution.edn"
+   "resource:scenarios/edn/S-DR-010-missing-evidence.edn"
+   "resource:scenarios/edn/S-DR-011-contradictory-evidence.edn"
+   "resource:scenarios/edn/S-DR-012-late-evidence-rejected.edn"
+   "resource:scenarios/edn/S-DR-013-evidence-at-deadline.edn"
+   "resource:scenarios/edn/S-DR-020-false-claimant-slashed.edn"
+   "resource:scenarios/edn/S-DR-021-griefing-claim-cost.edn"
+   "resource:scenarios/edn/S-DR-022-lazy-counterparty-timeout.edn"
+   "resource:scenarios/edn/S-DR-030-biased-resolver-appealed.edn"
+   "resource:scenarios/edn/S-DR-031-colluding-resolver-detected.edn"
+   "resource:scenarios/edn/S-DR-032-resolver-insufficient-stake.edn"
+   "resource:scenarios/edn/S-DR-040-finality-blocked-during-appeal.edn"
+   "resource:scenarios/edn/S-DR-041-finality-after-appeal-window.edn"
+   "resource:scenarios/edn/S-DR-042-duplicate-claim-after-finality-rejected.edn"
+   "resource:scenarios/edn/S-DR-043-payout-shortfall-deferred.edn"
+   "resource:scenarios/edn/S-DR-044-slash-obligation-unmet-recorded.edn"
+   "resource:scenarios/edn/S-DR-050-resolution-module-plus-kleros.edn"
+   "resource:scenarios/edn/S-DR-051-challenge-without-escalation.edn"
+   "resource:scenarios/edn/S-DR-052-custom-resolver-bypasses-module.edn"
+   "resource:scenarios/edn/S-DR-053-module-false-fallthrough.edn"
+   "resource:scenarios/edn/S-DR-054-missing-escalation-level.edn"
+   "resource:scenarios/edn/S-DR-055-sender-cancel-refund.edn"
+   "resource:scenarios/edn/S-DR-056-evidence-non-disputed-rejected.edn"
+   "resource:scenarios/edn/S-DR-060-rotate-resolver-mid-dispute.edn"
+   "resource:scenarios/edn/S-DR-061-slash-propose-execute.edn"
+   "resource:scenarios/edn/S-DR-062-rotate-resolver-rejected.edn"
+   "resource:scenarios/edn/S-DR-063-slash-appeal-upheld.edn"
+   "resource:scenarios/edn/S-DR-064-slash-appeal-rejected-executed.edn"
+   "resource:scenarios/edn/S-DR-070-empty-string-resolver-rejected.edn"
+   "resource:scenarios/edn/S-DR-071-governance-rotate-biased-ruling.edn"
+   "resource:scenarios/edn/S-DR-072-resolver-unavailable-timeout.edn"
+   "resource:scenarios/edn/S-DR-073-capacity-exhaustion-permanent-lock.edn"
+   "resource:scenarios/edn/S-DR-074-governance-capacity-bypass.edn"
+   "resource:scenarios/edn/S-DR-075-insufficient-bond-deterrence.edn"
+   "resource:scenarios/edn/S-DR-076-non-governance-rotate-rejected.edn"
+   "resource:scenarios/edn/S-DR-080-stake-capacity-enforced.edn"
+   "resource:scenarios/edn/S-DR-081-stake-capacity-bypass.edn"
+   "resource:scenarios/edn/S-DR-082-stake-capacity-sufficient.edn"
+   "resource:scenarios/edn/S-DR-083-evidence-after-resolution.edn"
+   "resource:scenarios/edn/S-DR-084-evidence-after-settlement-rejected.edn"
+   "resource:scenarios/edn/S-DR-085-repeated-frivolous-disputes.edn"
+   "resource:scenarios/edn/S-DR-086-evidence-after-resolver-rotation.edn"
+   "resource:scenarios/edn/S-DR-087-evidence-after-governance-fee-update.edn"
+   "resource:scenarios/edn/S-DR-088-evidence-before-deadline.edn"
+   "resource:scenarios/edn/S-DR-089-freeze-recovery.edn"
+   "resource:scenarios/edn/S-DR-090-circuit-breaker-recovery.edn"
+   "resource:scenarios/edn/S-DR-091-unavailable-resolver-mid-dispute.edn"
+   "resource:scenarios/edn/S-DR-092-automate-timed-actions.edn"
+   "resource:scenarios/edn/S-DR-093-evidence-during-freeze.edn"
+   "resource:scenarios/edn/S-DR-094-evidence-at-capacity.edn"
+   "resource:scenarios/edn/S-DR-095-evidence-after-settlement-attempt-rejected.edn"
+   "resource:scenarios/edn/S-DR-096-evidence-forking-strategist-combined.edn"
+   "resource:scenarios/edn/S-DR-100-resolver-response-within-window.edn"
+   "resource:scenarios/edn/S-DR-101-resolver-response-window-expired-fresh-resolver.edn"
+   "resource:scenarios/edn/S-DR-102-resolver-response-deadline-boundary.edn"
+   "resource:scenarios/edn/S-DR-103-set-resolution-module-governance.edn"
+   "resource:scenarios/edn/S-DR-104-set-resolution-module-config-drift.edn"
+   "resource:scenarios/edn/S-DR-105-prorata-slash-allocation-capped.edn"
+   "resource:scenarios/edn/S-DR-106-prorata-slash-allocation-zero-weight.edn"
+   "resource:scenarios/edn/S-DR-107-recipient-cancel-during-dispute-rejected.edn"
+   "resource:scenarios/edn/S-DR-108-recipient-cancel-after-finality-rejected.edn"
+   "resource:scenarios/edn/DR-PR-002-fraud-group-prorata-shortfall.edn"]},
+ :sew-reversal-slashing
+ {:protocol-id "sew-v1",
+  :title "Sew reversal-slashing scenarios",
+  :description
+  "Reversal-reviewer slashing: appeal due process, multi-level vindication, governance force slashing, challenger bounty, and insufficient-stake accounting.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/DR-N-001-reversal-slash-appeal-lifecycle.edn"
+   "resource:scenarios/edn/DR-N-002-reversal-slash-appeal-rejected.edn"
+   "resource:scenarios/edn/DR-N-003-reversal-slash-appeal-window-expired.edn"
+   "resource:scenarios/edn/DR-N-004-reversal-slash-appeal-wrong-party.edn"
+   "resource:scenarios/edn/DR-O-001-vindication-4-level.edn"
+   "resource:scenarios/edn/DR-O-002-vindication-minimum-stake.edn"
+   "resource:scenarios/edn/DR-O-003-vindication-zero-stake.edn"
+   "resource:scenarios/edn/DR-P-001-force-reversal-slash.edn"
+   "resource:scenarios/edn/DR-P-002-force-reversal-slash-idempotent.edn"
+   "resource:scenarios/edn/DR-Q-001-challenge-bounty-reversal.edn"
+   "resource:scenarios/edn/DR-Q-002-challenge-bounty-no-challenger.edn"
+   "resource:scenarios/edn/DR-R-001-reversal-slash-insufficient-stake.edn"
+   "resource:scenarios/edn/S-DR-097-appeal-ev-safe-calibrated.edn"
+   "resource:scenarios/edn/S-DR-098-appeal-ev-under-deterred.edn"
+   "resource:scenarios/edn/S-DR-099-appeal-ev-correct-blocked.edn"]},
+ :sew-yield-scenarios
+ {:protocol-id "sew-v1",
+  :title "Sew yield integration scenarios",
+  :description
+  "Sew escrow scenarios that exercise yield integration behavior.",
+  :kind :file-path-suite,
+  :ci-tier :integration,
+  :paths
+  ["resource:scenarios/edn/S78_yield-aave-partial-liquidity-release.edn"
+   "resource:scenarios/edn/S78_yield-negative-yield-release-path.edn"
+   "resource:scenarios/edn/S79_yield-aave-partial-liquidity-dispute-resolution.edn"
+   "resource:scenarios/edn/S79_yield-negative-yield-dispute-refund-path.edn"
+   "resource:scenarios/edn/S80_yield-mostly-liquid-partial-liquidity.edn"
+   "resource:scenarios/edn/S80_yield-aave-partial-liquidity-governance-disable-post-create.edn"
+   "resource:scenarios/edn/S81_escrow-yield-may-be-partially-deferred.edn"
+   "resource:scenarios/edn/S82_shortfall-recovery-cycle.edn"
+   "resource:scenarios/edn/S83_yield-accrual-reorg-race.edn"
+   "resource:scenarios/edn/S87_resolver-frozen-while-yield-due.edn"
+   "resource:scenarios/edn/S88_yield-accrual-efficiency.edn"
+   "resource:scenarios/edn/S103_negative-yield-shortfall-cascade.edn"
+   "resource:scenarios/edn/S108_negative-yield-mild.edn"
+   "resource:scenarios/edn/S109_negative-yield-severe-repair.edn"
+   "resource:scenarios/edn/S110_resolver-yield-accrual.edn"]},
+ :suite/force-authorisation-custody-v1
+ {:protocol-id "sew-v1",
+  :title "Force-authorisation custody benchmark suite",
+  :description
+  "Force-authorisation grant, execution, expiry, and custody-ledger scenarios.\n     Evaluated using the Sew protocol implementation.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/DR-FA-001-force-authorisation-basic.edn"
+   "resource:scenarios/edn/DR-FA-002-force-authorisation-expired.edn"]},
+ :suite/prf-redistribution-fairness-v0
+ {:protocol-id "sew-v1",
+  :title "PRF redistribution fairness v0 benchmark suite",
+  :description
+  "Eight registered scenarios for the experimental redistribution fairness benchmark.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/S82_shortfall-recovery-cycle.edn"
+   "resource:scenarios/edn/S103_negative-yield-shortfall-cascade.edn"
+   "resource:scenarios/edn/S105_policy-response-cascade.edn"
+   "resource:scenarios/edn/S108_senior-coverage-consumed-by-slash.edn"
+   "resource:scenarios/edn/S114_multi-escrow-pool-shortage.edn"
+   "resource:scenarios/edn/S-DR-043-payout-shortfall-deferred.edn"
+   "resource:scenarios/edn/S110_multi-junior-coverage.edn"
+   "resource:evaluation/scenarios/edn/Y04_vault-recovery-claim-deferred.edn"]},
+ :suite/prf-replay-v1
+ {:protocol-id "sew-v1",
+  :title "PRF deterministic replay benchmark suite",
+  :description
+  "Core deterministic replay scenarios for benchmark execution.\n                                    NOTE: currently points to Sew dispute-resolution scenarios because\n                                    PRF-specific replay scenarios do not yet exist.  A genuine PRF replay\n                                    suite would contain protocol-agnostic replay/evidence scenarios.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/S-DR-001-basic-release-ruling.edn"
+   "resource:scenarios/edn/S-DR-002-basic-refund-ruling.edn"
+   "resource:scenarios/edn/S-DR-003-duplicate-dispute-rejected.edn"
+   "resource:scenarios/edn/S-DR-004-timeout-default-resolution.edn"
+   "resource:scenarios/edn/S-DR-010-missing-evidence.edn"
+   "resource:scenarios/edn/S-DR-011-contradictory-evidence.edn"
+   "resource:scenarios/edn/S-DR-012-late-evidence-rejected.edn"
+   "resource:scenarios/edn/S-DR-013-evidence-at-deadline.edn"
+   "resource:scenarios/edn/S-DR-020-false-claimant-slashed.edn"
+   "resource:scenarios/edn/S-DR-021-griefing-claim-cost.edn"
+   "resource:scenarios/edn/S-DR-022-lazy-counterparty-timeout.edn"
+   "resource:scenarios/edn/S-DR-030-biased-resolver-appealed.edn"
+   "resource:scenarios/edn/S-DR-031-colluding-resolver-detected.edn"
+   "resource:scenarios/edn/S-DR-032-resolver-insufficient-stake.edn"
+   "resource:scenarios/edn/S-DR-040-finality-blocked-during-appeal.edn"
+   "resource:scenarios/edn/S-DR-041-finality-after-appeal-window.edn"
+   "resource:scenarios/edn/S-DR-042-duplicate-claim-after-finality-rejected.edn"
+   "resource:scenarios/edn/S-DR-043-payout-shortfall-deferred.edn"
+   "resource:scenarios/edn/S-DR-044-slash-obligation-unmet-recorded.edn"
+   "resource:scenarios/edn/S-DR-050-resolution-module-plus-kleros.edn"
+   "resource:scenarios/edn/S-DR-051-challenge-without-escalation.edn"
+   "resource:scenarios/edn/S-DR-052-custom-resolver-bypasses-module.edn"
+   "resource:scenarios/edn/S-DR-053-module-false-fallthrough.edn"
+   "resource:scenarios/edn/S-DR-054-missing-escalation-level.edn"
+   "resource:scenarios/edn/S-DR-055-sender-cancel-refund.edn"
+   "resource:scenarios/edn/S-DR-056-evidence-non-disputed-rejected.edn"
+   "resource:scenarios/edn/S-DR-060-rotate-resolver-mid-dispute.edn"
+   "resource:scenarios/edn/S-DR-061-slash-propose-execute.edn"
+   "resource:scenarios/edn/S-DR-062-rotate-resolver-rejected.edn"
+   "resource:scenarios/edn/S-DR-063-slash-appeal-upheld.edn"
+   "resource:scenarios/edn/S-DR-064-slash-appeal-rejected-executed.edn"
+   "resource:scenarios/edn/S-DR-070-empty-string-resolver-rejected.edn"
+   "resource:scenarios/edn/S-DR-071-governance-rotate-biased-ruling.edn"
+   "resource:scenarios/edn/S-DR-072-resolver-unavailable-timeout.edn"
+   "resource:scenarios/edn/S-DR-073-capacity-exhaustion-permanent-lock.edn"
+   "resource:scenarios/edn/S-DR-074-governance-capacity-bypass.edn"
+   "resource:scenarios/edn/S-DR-075-insufficient-bond-deterrence.edn"
+   "resource:scenarios/edn/S-DR-076-non-governance-rotate-rejected.edn"
+   "resource:scenarios/edn/S-DR-080-stake-capacity-enforced.edn"
+   "resource:scenarios/edn/S-DR-081-stake-capacity-bypass.edn"
+   "resource:scenarios/edn/S-DR-082-stake-capacity-sufficient.edn"
+   "resource:scenarios/edn/S-DR-083-evidence-after-resolution.edn"
+   "resource:scenarios/edn/S-DR-084-evidence-after-settlement-rejected.edn"
+   "resource:scenarios/edn/S-DR-085-repeated-frivolous-disputes.edn"
+   "resource:scenarios/edn/S-DR-086-evidence-after-resolver-rotation.edn"
+   "resource:scenarios/edn/S-DR-087-evidence-after-governance-fee-update.edn"
+   "resource:scenarios/edn/S-DR-088-evidence-before-deadline.edn"
+   "resource:scenarios/edn/S-DR-089-freeze-recovery.edn"
+   "resource:scenarios/edn/S-DR-090-circuit-breaker-recovery.edn"
+   "resource:scenarios/edn/S-DR-091-unavailable-resolver-mid-dispute.edn"
+   "resource:scenarios/edn/S-DR-092-automate-timed-actions.edn"
+   "resource:scenarios/edn/S-DR-093-evidence-during-freeze.edn"
+   "resource:scenarios/edn/S-DR-094-evidence-at-capacity.edn"
+   "resource:scenarios/edn/S-DR-095-evidence-after-settlement-attempt-rejected.edn"
+   "resource:scenarios/edn/S-DR-096-evidence-forking-strategist-combined.edn"
+   "resource:scenarios/edn/S-DR-100-resolver-response-within-window.edn"
+   "resource:scenarios/edn/S-DR-101-resolver-response-window-expired-fresh-resolver.edn"
+   "resource:scenarios/edn/S-DR-102-resolver-response-deadline-boundary.edn"
+   "resource:scenarios/edn/S-DR-103-set-resolution-module-governance.edn"
+   "resource:scenarios/edn/S-DR-104-set-resolution-module-config-drift.edn"
+   "resource:scenarios/edn/S-DR-105-prorata-slash-allocation-capped.edn"
+   "resource:scenarios/edn/S-DR-106-prorata-slash-allocation-zero-weight.edn"
+   "resource:scenarios/edn/S-DR-107-recipient-cancel-during-dispute-rejected.edn"
+   "resource:scenarios/edn/S-DR-108-recipient-cancel-after-finality-rejected.edn"
+   "resource:scenarios/edn/DR-PR-002-fraud-group-prorata-shortfall.edn"]},
+ :suite/reference-validation-v1
+ {:protocol-id "sew-v1",
+  :title "Reference validation v1 — protocol robustness scenarios",
+  :description
+  "Simulator-backed scenarios for resolver accountability,\n                                     liveness under adversarial load, and autopush settlement safety.\n                                     Used by the protocol-robustness-v0 benchmark pack.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/S25_profit-maximizer-slash-lifecycle.edn"
+   "resource:scenarios/edn/S62_resolver-throughput-exhaustion.edn"
+   "resource:scenarios/edn/S05_pending-settlement-execute.edn"]},
+ :suite/sew-dispute-safety-v1
+ {:protocol-id "sew-v1",
+  :title "Sew dispute-safety benchmark suite",
+  :description
+  "Sew escrow dispute, slashing, and liveness scenarios for benchmark execution.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/S-DR-001-basic-release-ruling.edn"
+   "resource:scenarios/edn/S-DR-002-basic-refund-ruling.edn"
+   "resource:scenarios/edn/S-DR-003-duplicate-dispute-rejected.edn"
+   "resource:scenarios/edn/S-DR-004-timeout-default-resolution.edn"
+   "resource:scenarios/edn/S-DR-010-missing-evidence.edn"
+   "resource:scenarios/edn/S-DR-011-contradictory-evidence.edn"
+   "resource:scenarios/edn/S-DR-012-late-evidence-rejected.edn"
+   "resource:scenarios/edn/S-DR-013-evidence-at-deadline.edn"
+   "resource:scenarios/edn/S-DR-020-false-claimant-slashed.edn"
+   "resource:scenarios/edn/S-DR-021-griefing-claim-cost.edn"
+   "resource:scenarios/edn/S-DR-022-lazy-counterparty-timeout.edn"
+   "resource:scenarios/edn/S-DR-030-biased-resolver-appealed.edn"
+   "resource:scenarios/edn/S-DR-031-colluding-resolver-detected.edn"
+   "resource:scenarios/edn/S-DR-032-resolver-insufficient-stake.edn"
+   "resource:scenarios/edn/S-DR-040-finality-blocked-during-appeal.edn"
+   "resource:scenarios/edn/S-DR-041-finality-after-appeal-window.edn"
+   "resource:scenarios/edn/S-DR-042-duplicate-claim-after-finality-rejected.edn"
+   "resource:scenarios/edn/S-DR-043-payout-shortfall-deferred.edn"
+   "resource:scenarios/edn/S-DR-044-slash-obligation-unmet-recorded.edn"
+   "resource:scenarios/edn/S-DR-050-resolution-module-plus-kleros.edn"
+   "resource:scenarios/edn/S-DR-051-challenge-without-escalation.edn"
+   "resource:scenarios/edn/S-DR-052-custom-resolver-bypasses-module.edn"
+   "resource:scenarios/edn/S-DR-053-module-false-fallthrough.edn"
+   "resource:scenarios/edn/S-DR-054-missing-escalation-level.edn"
+   "resource:scenarios/edn/S-DR-055-sender-cancel-refund.edn"
+   "resource:scenarios/edn/S-DR-056-evidence-non-disputed-rejected.edn"
+   "resource:scenarios/edn/S-DR-060-rotate-resolver-mid-dispute.edn"
+   "resource:scenarios/edn/S-DR-061-slash-propose-execute.edn"
+   "resource:scenarios/edn/S-DR-062-rotate-resolver-rejected.edn"
+   "resource:scenarios/edn/S-DR-063-slash-appeal-upheld.edn"
+   "resource:scenarios/edn/S-DR-064-slash-appeal-rejected-executed.edn"
+   "resource:scenarios/edn/S-DR-070-empty-string-resolver-rejected.edn"
+   "resource:scenarios/edn/S-DR-071-governance-rotate-biased-ruling.edn"
+   "resource:scenarios/edn/S-DR-072-resolver-unavailable-timeout.edn"
+   "resource:scenarios/edn/S-DR-073-capacity-exhaustion-permanent-lock.edn"
+   "resource:scenarios/edn/S-DR-074-governance-capacity-bypass.edn"
+   "resource:scenarios/edn/S-DR-075-insufficient-bond-deterrence.edn"
+   "resource:scenarios/edn/S-DR-076-non-governance-rotate-rejected.edn"
+   "resource:scenarios/edn/S-DR-080-stake-capacity-enforced.edn"
+   "resource:scenarios/edn/S-DR-081-stake-capacity-bypass.edn"
+   "resource:scenarios/edn/S-DR-082-stake-capacity-sufficient.edn"
+   "resource:scenarios/edn/S-DR-083-evidence-after-resolution.edn"
+   "resource:scenarios/edn/S-DR-084-evidence-after-settlement-rejected.edn"
+   "resource:scenarios/edn/S-DR-085-repeated-frivolous-disputes.edn"
+   "resource:scenarios/edn/S-DR-086-evidence-after-resolver-rotation.edn"
+   "resource:scenarios/edn/S-DR-087-evidence-after-governance-fee-update.edn"
+   "resource:scenarios/edn/S-DR-088-evidence-before-deadline.edn"
+   "resource:scenarios/edn/S-DR-089-freeze-recovery.edn"
+   "resource:scenarios/edn/S-DR-090-circuit-breaker-recovery.edn"
+   "resource:scenarios/edn/S-DR-091-unavailable-resolver-mid-dispute.edn"
+   "resource:scenarios/edn/S-DR-092-automate-timed-actions.edn"
+   "resource:scenarios/edn/S-DR-093-evidence-during-freeze.edn"
+   "resource:scenarios/edn/S-DR-094-evidence-at-capacity.edn"
+   "resource:scenarios/edn/S-DR-095-evidence-after-settlement-attempt-rejected.edn"
+   "resource:scenarios/edn/S-DR-096-evidence-forking-strategist-combined.edn"
+   "resource:scenarios/edn/S-DR-100-resolver-response-within-window.edn"
+   "resource:scenarios/edn/S-DR-101-resolver-response-window-expired-fresh-resolver.edn"
+   "resource:scenarios/edn/S-DR-102-resolver-response-deadline-boundary.edn"
+   "resource:scenarios/edn/S-DR-103-set-resolution-module-governance.edn"
+   "resource:scenarios/edn/S-DR-104-set-resolution-module-config-drift.edn"
+   "resource:scenarios/edn/S-DR-105-prorata-slash-allocation-capped.edn"
+   "resource:scenarios/edn/S-DR-106-prorata-slash-allocation-zero-weight.edn"
+   "resource:scenarios/edn/S-DR-107-recipient-cancel-during-dispute-rejected.edn"
+   "resource:scenarios/edn/S-DR-108-recipient-cancel-after-finality-rejected.edn"
+   "resource:scenarios/edn/DR-PR-002-fraud-group-prorata-shortfall.edn"]},
+ :suite/sew-force-authorisation-custody-v1
+ {:protocol-id "sew-v1",
+  :title
+  "Sew force-authorisation and custody benchmark suite (deprecated alias)",
+  :description "Alias for :suite/force-authorisation-custody-v1.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/DR-FA-001-force-authorisation-basic.edn"
+   "resource:scenarios/edn/DR-FA-002-force-authorisation-expired.edn"]},
+ :suite/sew-reversal-slashing-v1
+ {:protocol-id "sew-v1",
+  :title "Sew reversal-slashing benchmark suite",
+  :description
+  "Reversal-reviewer slashing scenarios: appeal due process, multi-level vindication, governance force slashing, challenger bounty, and insufficient-stake accounting.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/DR-N-001-reversal-slash-appeal-lifecycle.edn"
+   "resource:scenarios/edn/DR-N-002-reversal-slash-appeal-rejected.edn"
+   "resource:scenarios/edn/DR-N-003-reversal-slash-appeal-window-expired.edn"
+   "resource:scenarios/edn/DR-N-004-reversal-slash-appeal-wrong-party.edn"
+   "resource:scenarios/edn/DR-O-001-vindication-4-level.edn"
+   "resource:scenarios/edn/DR-O-002-vindication-minimum-stake.edn"
+   "resource:scenarios/edn/DR-O-003-vindication-zero-stake.edn"
+   "resource:scenarios/edn/DR-P-001-force-reversal-slash.edn"
+   "resource:scenarios/edn/DR-P-002-force-reversal-slash-idempotent.edn"
+   "resource:scenarios/edn/DR-Q-001-challenge-bounty-reversal.edn"
+   "resource:scenarios/edn/DR-Q-002-challenge-bounty-no-challenger.edn"
+   "resource:scenarios/edn/DR-R-001-reversal-slash-insufficient-stake.edn"
+   "resource:scenarios/edn/S-DR-097-appeal-ev-safe-calibrated.edn"
+   "resource:scenarios/edn/S-DR-098-appeal-ev-under-deterred.edn"
+   "resource:scenarios/edn/S-DR-099-appeal-ev-correct-blocked.edn"]},
+ :suite/sew-shortfall-allocation-v0
+ {:protocol-id "sew-v1",
+  :title
+  "Shortfall allocation v0 — partial fill and pro-rata scenarios",
+  :description
+  "Sew scenarios exercising yield shortfall with partial fill,\n       negative yield cascade with deferred recovery, and resolver stake\n       shortfall. Used by the shortfall-allocation-v0 benchmark pack.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/S-DR-043-payout-shortfall-deferred.edn"
+   "resource:scenarios/edn/S82_shortfall-recovery-cycle.edn"
+   "resource:scenarios/edn/S103_negative-yield-shortfall-cascade.edn"
+   "resource:scenarios/edn/S104_resolver-stake-shortfall.edn"]},
+ :suite/sew-yield-safety-v1
+ {:protocol-id "sew-v1",
+  :title "Sew yield-safety benchmark suite",
+  :description
+  "Sew escrow + yield integration scenarios for benchmark execution.",
+  :kind :file-path-suite,
+  :ci-tier :coverage,
+  :paths
+  ["resource:scenarios/edn/S78_yield-aave-partial-liquidity-release.edn"
+   "resource:scenarios/edn/S78_yield-negative-yield-release-path.edn"
+   "resource:scenarios/edn/S79_yield-aave-partial-liquidity-dispute-resolution.edn"
+   "resource:scenarios/edn/S79_yield-negative-yield-dispute-refund-path.edn"
+   "resource:scenarios/edn/S80_yield-mostly-liquid-partial-liquidity.edn"
+   "resource:scenarios/edn/S80_yield-aave-partial-liquidity-governance-disable-post-create.edn"
+   "resource:scenarios/edn/S81_escrow-yield-may-be-partially-deferred.edn"
+   "resource:scenarios/edn/S82_shortfall-recovery-cycle.edn"
+   "resource:scenarios/edn/S83_yield-accrual-reorg-race.edn"
+   "resource:scenarios/edn/S87_resolver-frozen-while-yield-due.edn"
+   "resource:scenarios/edn/S88_yield-accrual-efficiency.edn"
+   "resource:scenarios/edn/S103_negative-yield-shortfall-cascade.edn"
+   "resource:scenarios/edn/S108_negative-yield-mild.edn"
+   "resource:scenarios/edn/S109_negative-yield-severe-repair.edn"
+   "resource:scenarios/edn/S110_resolver-yield-accrual.edn"]}}

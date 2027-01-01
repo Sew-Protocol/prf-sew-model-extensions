@@ -12,14 +12,16 @@ production copies of the Sew model, slash economics, pro-rata application,
 slashing evidence, yield integration, and financial lifecycle have been
 removed; local PRF directories remain only as integration-test harnesses and
 dependency manifests. The Sew domain-reference scenario inputs and expected
-outputs are package-owned. PRF retains its runner integration, Force
+outputs are package-owned. PRF retains the shared runner host, Force
 Authorization integration, shared scenario catalogue, and Solidity trace
-artifacts needed for consumer tests and historical provenance.
+artifacts needed for consumer tests and historical provenance. Sew-specific
+runner and CLI assembly are owned by `extensions/sew-runner` and consume the
+shared PRF runner host from an immutable Git revision.
 
 ## Dependencies
 
 The Sew model and adapters pin PRF core to immutable revision
-`4c4b9ac4b3bbbac3e44a47cb4df7d5197bee7dc3`. Sew package dependencies use
+`befd8a12ea0c44b2dd66915bc2645f4258176ec1`. Sew package dependencies use
 immutable Git subdirectory revisions from this repository; no runtime manifest
 depends on a local sibling checkout.
 
@@ -43,7 +45,7 @@ runtime for PRF runner aliases that need every adapter.
 - `src/resolver_sim/protocols/sew/` — required Sew yield capabilities
 - `packages/sew-protocol-model/` — Sew escrow state and economic model
 - `extensions/` — Sew-specific yield, lifecycle, allocation, slashing,
-  analysis, research, bounty, and reference-validation adapters
+  analysis, research, bounty, runner, and reference-validation adapters
 - `qualification/sew-domain-reference-v1/` — Sew scenarios and expected
   evidence
 - `examples/sew-protocol-fixture.edn` — non-authoritative legacy fixture

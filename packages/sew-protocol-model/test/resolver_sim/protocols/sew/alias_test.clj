@@ -27,6 +27,11 @@
       (is (= :pass (:outcome result)) (str "Batch execution failed: " (:halt-reason result)))
       (is (= :ok (get-in (first (filter #(= 1 (:seq %)) (:trace result))) [:result])) "Event using alias failed")))
 
+)
+
+;; PRF qualifies expected errors on [seq action error]; the scenario therefore
+;; names the action it expects to be rejected.
+(deftest test-agent-alias-failure-capture
   (testing "Alias failure handling: failed actions do not capture aliases"
     (let [protocol (sew/->SewProtocol)
           scenario {:schema-version "1.0"
@@ -38,7 +43,7 @@
                     :events [{:seq 0 :time 1000 :agent "alice" :action "raise_dispute"
                               :save-agent-as "bad-alias"
                               :params {:workflow-id 999}}] ;; Non-existent WF
-                    :expected-errors [{:seq 0 :error :invalid-workflow-id}]
+                    :expected-errors [{:seq 0 :action "raise_dispute" :error :invalid-workflow-id}]
                     :execution-mode :deterministic-batch}
           result (replay/replay-with-protocol protocol scenario)
           final-alias-map (:id-alias-map result)]
@@ -46,6 +51,9 @@
       (is (nil? (get final-alias-map "bad-alias"))
           "Failed action should not register alias")))
 
+)
+
+(deftest test-agent-alias-collision
   (testing "Alias collision: subsequent captures overwrite previous"
     (let [protocol (sew/->SewProtocol)
           scenario {:schema-version "1.0"

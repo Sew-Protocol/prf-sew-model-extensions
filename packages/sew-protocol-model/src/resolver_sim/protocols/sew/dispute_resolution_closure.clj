@@ -51,7 +51,7 @@
 
 (defn post-settlement-state-root [world]
   (ref/sha256-ref
-   (hc/domain-hash :sew-dispute-resolution-post-settlement-state-v1
+   (hc/domain-hash "SEW_DISPUTE_RESOLUTION_POST_SETTLEMENT_STATE_V1"
                    (hc/project-canonical-safe
                     (hc/project-world-to-structure-view world :world-structure)))))
 
@@ -101,7 +101,7 @@
                  (conj :invalid-finality)
                  (not= (:state-before/root resolution-basis)
                        (ref/sha256-ref
-                        (hc/domain-hash :sew-resolution-live-commitment-v1
+                        (hc/domain-hash "SEW_RESOLUTION_LIVE_COMMITMENT_V1"
                                         (hc/project-canonical-safe
                                          {:commitment/kind :state-before
                                           :commitment/value

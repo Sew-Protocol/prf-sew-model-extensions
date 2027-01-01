@@ -21,6 +21,7 @@
   (:require [clojure.set :as set]
              [resolver-sim.protocols.sew.accounting    :as acct]
              [resolver-sim.protocols.sew.accounting-projection :as accounting-projection]
+            [resolver-sim.protocols.sew.settlement-attribution :as settlement-attribution]
             [resolver-sim.protocols.sew.authority     :as auth]
             [resolver-sim.protocols.sew.types         :as t]
             [resolver-sim.protocols.sew.yield-capabilities :as yield-capabilities]
@@ -176,7 +177,7 @@
   [world token]
   (+ (reduce + 0 (for [[wf cmap] (:claimable world {})
                        :let [et (get-in world [:escrow-transfers wf])]
-                       :when (= (name (:token et)) (name token))
+                       :when (some-> (:token et) name (= (name token)))
                        [_ amt] cmap]
                    (or amt 0)))
      (get-token-claimable-v2-non-principal-sum world token)))
@@ -1100,14 +1101,14 @@
                      observed (get by-root root [])
                      observed-ids (set (map :held-adjustment/id observed))
                      recomputed-set-root
-                     (held-adjustment/settlement-held-adjustment-set-root claimed)
+                     (settlement-attribution/settlement-held-adjustment-set-root claimed)
                      expected-delta
                      (reduce + 0 (map (fn [a]
                                         (* (long (:amount a))
                                            (if (= :out (:held/direction a)) -1 1)))
                                       claimed))
                      expected-identity
-                     (held-adjustment/settlement-identity
+                     (settlement-attribution/settlement-identity
                       {:workflow-id (:settlement/workflow-id s)
                        :token (:settlement/token s)
                        :direction (:settlement/direction s)

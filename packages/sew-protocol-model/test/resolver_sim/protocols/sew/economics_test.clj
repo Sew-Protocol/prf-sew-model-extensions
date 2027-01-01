@@ -3,6 +3,7 @@
             [clojure.java.io :as io]
             [clojure.test :refer [deftest is testing]]
             [resolver-sim.hash.canonical :as hc]
+            [resolver-sim.extensions.api.protocol.v1 :as protocol-api]
             [resolver-sim.economics.slash-distribution :as sd]
             [resolver-sim.protocols.sew.economics :as sew-econ]
             [resolver-sim.protocols.sew.pro-rata.economics-extension :as economics-extension]
@@ -17,10 +18,11 @@
                                  :available-slashable 10}]}]
     (try
       (registry/unregister-extension! "sew-v1")
-      (is (thrown-with-msg?
-           clojure.lang.ExceptionInfo
-           #"requires the pro-rata economics integration"
-           (sew-econ/calculate-sew-slash-allocation input)))
+      (with-redefs [protocol-api/get-capability (fn [_protocol-id _capability-id] nil)]
+        (is (thrown-with-msg?
+             clojure.lang.ExceptionInfo
+             #"requires the pro-rata economics integration"
+             (sew-econ/calculate-sew-slash-allocation input))))
       (economics-extension/register-capabilities!)
       (is (= 10 (:recovered-total
                  (sew-econ/calculate-sew-slash-allocation input))))

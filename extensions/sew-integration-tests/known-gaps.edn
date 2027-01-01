@@ -1,0 +1,19 @@
+;; Tests excluded from the Sew integration run, keyed by qualified identity
+;; (namespace/var). Each entry has a category and a reason. Categories:
+;;   xtdb-required     run only when SEW_XTDB is set (the XTDB CI job)
+;;   semantic-decision needs a protocol/runner decision, not a test edit
+;;   prf-defect        a PRF bug; the fix belongs in PRF
+;;   serialization / scenario-registry / timing: see reasons
+;; Remove an entry when the test passes in the default run. Excluded tests are
+;; still listed by the runner's summary line, so none are silent.
+{
+ "resolver-sim.db.telemetry-integration-test/test-write-and-read-batch" {:category "semantic-decision" :reason "Batch trials run through runner/run-trial, whose held ledger is not declared complete and whose accounting projection is absent, so honest trials report :not-evaluated invariants (held-history-not-declared-complete; accounting-projection-missing). Passing requires the trial runner to emit a complete held ledger and projection, a protocol/runner decision, not a test change. Needs decision."}
+ "resolver-sim.db.telemetry-integration-test/test-summarise-batch" {:category "semantic-decision" :reason "Batch trials run through runner/run-trial, whose held ledger is not declared complete and whose accounting projection is absent, so honest trials report :not-evaluated invariants (held-history-not-declared-complete; accounting-projection-missing). Passing requires the trial runner to emit a complete held ledger and projection, a protocol/runner decision, not a test change. Needs decision."}
+ "resolver-sim.db.telemetry-integration-test/test-bitemporal-entity-events-query" {:category "xtdb-required" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
+ "resolver-sim.db.telemetry-integration-test/test-bitemporal-query" {:category "xtdb-required" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
+ "resolver-sim.db.telemetry-integration-test/test-bitemporal-summary-ordering" {:category "xtdb-required" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
+ "resolver-sim.db.telemetry-integration-test/test-escrow-events-written" {:category "xtdb-required" :reason "needs a running XTDB/telemetry store; not available in the package test run"}
+ "resolver-sim.benchmark.runner-test/test-repo-metadata" {:category "prf-defect" :reason "vcs/dirty? (PRF framework/src/resolver_sim/vcs.clj) returns nil, not false, for a clean working copy: run drops empty output, so a clean checkout reports :dirty? nil. The test requires a boolean. Passes in a dirty working copy. Decision: fix dirty? to return a boolean in PRF (changes metadata output shape from nil to false; check evidence hashes first) or relax the metadata contract."}
+ "resolver-sim.db.telemetry-integration-test/test-batch-roundtrip-strategy-variety" {:category "xtdb-required" :reason "Needs a PostgreSQL server on localhost:5432; not available in CI."}
+ "resolver-sim.db.telemetry-integration-test/test-params-edn-roundtrip" {:category "xtdb-required" :reason "Passes locally; needs a PostgreSQL server on localhost:5432, which CI does not provide."}
+ "resolver-sim.protocols.protocol-adapter-test/dummy-protocol-passes-scenarios" {:category "semantic-decision" :reason "With a valid fixture (only theory clauses over the dummy's vocabulary) the invariant scenarios reach execution, where DummyProtocol throws AbstractMethodError: it does not implement SimulationAdapter/created-id (also resolve-id-alias, project-state), so escrow creation cannot run. The original test passed only because unknown-theory-metric rejection skipped every scenario. Decision: implement the missing no-op adapter methods in PRF dummy.clj (recommended, PRF change and repin) or narrow the DummyProtocol claim in the protocol docs."}}

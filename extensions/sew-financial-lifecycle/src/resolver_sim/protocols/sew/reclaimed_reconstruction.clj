@@ -5,6 +5,7 @@
   accounting mutation path. It binds the custody debit and claimable credit as
   separate effects, plus the settlement identity that attributes them."
   (:require [resolver-sim.accounting.held-adjustment :as held-adjustment]
+            [resolver-sim.protocols.sew.settlement-attribution :as settlement-attribution]
             [resolver-sim.accounting.held-position-policy :as held-policy]
             [resolver-sim.assurance.custody :as custody]
             [resolver-sim.hash.canonical :as hash]))
@@ -40,7 +41,7 @@
   (get-in state-before [:escrow-transfers workflow-id :token]))
 
 (defn settlement-root [{:keys [workflow-id token reclaimed recipient]}]
-  (held-adjustment/settlement-identity
+  (settlement-attribution/settlement-identity
    {:workflow-id workflow-id
     :token token
     :direction :released
@@ -116,7 +117,7 @@
                     :settlement/filled (:reclaimed operation)
                     :settlement/adjustment-ids [(:held-adjustment/id adjustment)]
                     :settlement/held-adjustment-set-root
-                    (held-adjustment/settlement-held-adjustment-set-root [adjustment])}
+                    (settlement-attribution/settlement-held-adjustment-set-root [adjustment])}
         claimable (claimable-after state-before operation)
         custody (custody-after state-before adjustment artifact)
         after (merge custody

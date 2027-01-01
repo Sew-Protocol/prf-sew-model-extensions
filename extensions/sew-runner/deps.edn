@@ -1,0 +1,39 @@
+;; Sew runner application assembly extracted from the PRF repository.
+;; The PRF runner host remains an immutable Git dependency. Sew packages are
+;; direct local roots: the code-free Sew runtime aggregate pins git revisions of
+;; the same libraries, and tools.deps cannot reconcile a git coordinate with a
+;; local one for the same library, so the runner does not depend on it.
+{:paths ["src" "resources"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.0"}
+        org.protocol-robustness/prf-core
+        {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
+         :git/sha "2608a0e1ffec263af77d39806c10a2f7544f542c"
+         :deps/root "."}
+        org.protocol-robustness/prf-sew-protocol-model
+        {:local/root "../../packages/sew-protocol-model"}
+        org.protocol-robustness/prf-sew-reference-validation
+        {:local/root "../sew-reference-validation"}
+        org.protocol-robustness/prf-sew-yield-integration
+        {:local/root "../sew-yield-integration"}
+        org.protocol-robustness/prf-sew-pro-rata-economics
+        {:local/root "../sew-pro-rata-economics"}
+        org.protocol-robustness/prf-sew-pro-rata-application
+        {:local/root "../sew-pro-rata-application"}
+        org.protocol-robustness/prf-sew-pro-rata-slashing
+        {:local/root "../sew-pro-rata-slashing"}
+        org.protocol-robustness/prf-sew-pro-rata-test-vectors
+        {:local/root "../sew-pro-rata-test-vectors"}
+        org.protocol-robustness/prf-sew-financial-lifecycle
+        {:local/root "../sew-financial-lifecycle"}
+        org.protocol-robustness/prf-sew-analysis
+        {:local/root "../sew-analysis"}
+        org.protocol-robustness/prf-sew-bounty-route
+        {:local/root "../sew-bounty-route"}
+        org.protocol-robustness/prf-sew-bounty
+        {:local/root "../sew-bounty"}
+        org.protocol-robustness/prf-sew-research-models
+        {:local/root "../sew-research-models"}
+        org.protocol-robustness/prf-sew-research
+        {:local/root "../sew-research"}}
+ :aliases {:test {:extra-paths ["test"]
+                  :extra-deps {org.clojure/test.check {:mvn/version "1.1.1"}}}}}

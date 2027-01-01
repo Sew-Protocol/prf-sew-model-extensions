@@ -830,7 +830,7 @@
   [ruling verification sew-basis]
   (ref/sha256-ref
    (hc/domain-hash
-    :sew-authenticated-ruling-resolution-v1
+    "SEW_AUTHENTICATED_RULING_RESOLUTION_V1"
     (hc/project-canonical-safe
      {:ruling-root (:ruling/root ruling)
       :authentication-root (:ruling/authentication-root ruling)

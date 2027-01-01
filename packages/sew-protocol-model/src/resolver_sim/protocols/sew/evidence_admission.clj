@@ -12,7 +12,7 @@
             [resolver-sim.time.context :as time-ctx]))
 
 (def ^:const schema "sew/dispute-evidence-set.v1")
-(def ^:const domain :sew-dispute-evidence-set-v1)
+(def ^:const domain "SEW_DISPUTE_EVIDENCE_SET_V1")
 (def roles #{:claimant :respondent :protocol-observation})
 (def ^:private root-key (keyword "sew" "dispute-evidence-set/root"))
 

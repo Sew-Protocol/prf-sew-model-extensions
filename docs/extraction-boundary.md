@@ -14,10 +14,9 @@ profile bundle supplies the financial-lifecycle, yield-integration, and
 pro-rata-application profiles. The local `workspaces/sew` overlay remains as
 development/test scaffolding. The five Sew scenario inputs and expected
 outputs are consumed from package resources and the canonical qualification
-suite. The PRF runner and its claims registry remain local because they include
-Force Authorization claims. Sew protocol scenario sources and catalog records
-are packaged by `extensions/sew-reference-validation`; PRF retains logical
-suite references and loads those resources through the selected Sew package.
+suite. Sew runner source is under `extensions/sew-runner`; PRF retains shared
+runner host APIs, Force Authorization integration, and the unqualified
+`sew-claims.edn` data registry as an integration fixture.
 
 PRF path checks, package/profile boundary checks, the focused package suite
 (735 tests / 2,460 assertions), and the extraction integration suites passed.
@@ -86,12 +85,13 @@ means the PRF profile selects a pinned Sew subdirectory dependency.
 | `:prf/sew-pro-rata-economics-v1`, `:prf/sew-pro-rata-slashing-v1`, `:prf/sew-pro-rata-application-v1` | External Sew packages. Generic pro-rata allocation and verification remain in PRF. |
 | `:prf/sew-pro-rata-test-vectors-v1` | Sew slash-allocation vectors are external; the generic vector wrapper and liquidity fixtures remain in PRF. |
 | `:prf/sew-bounty-adapter-v1`, `:prf/sew-bounty-route-v1` | External `extensions/sew-bounty/` and `extensions/sew-bounty-route/`. Generic bounty composition remains in PRF. |
+| `:prf/runner-v1` | Sew runner application assembly is external in `extensions/sew-runner/`; shared runner host APIs remain PRF-owned. The Sew claims registry remains PRF integration data pending its Force Authorization ownership review. |
 | Sew domain-reference validation material | Canonical suite, inputs, and expected outputs are in `qualification/sew-domain-reference-v1/`; PRF keeps only trace artifacts required by its Solidity equivalence manifest. |
 
-Adapter profile dependencies and scenario resources are switched. The PRF
-runner, claims registry, shared framework components, and Force Authorization
-integration retain separate ownership and must not be removed as part of a
-bulk adapter cleanup.
+Adapter profile dependencies and scenario resources are switched. The shared
+runner host, claims registry, shared framework components, and Force
+Authorization integration retain separate ownership and must not be removed
+as part of a bulk adapter cleanup.
 
 ## Keep in PRF
 
@@ -135,13 +135,51 @@ and illustrative inputs. It records the remaining PRF ownership boundaries.
 | `config/defaults.edn` asset decimals | The current PRF source contains `:yield/default-asset-decimals 18`. It supplies generic token-decimal metadata, but the quantization functions currently ignore that argument and floor to integer base units. It does not presently change numeric results. Keep this generic yield-runtime fallback in PRF; Sew deployments should provide token metadata explicitly when they need a non-default value. |
 | Generic `profiles/pro-rata*.edn` and `pro-rata/portable-contract/` | Remain PRF-owned. The Sew-specific realization is copied under `extensions/sew-pro-rata-application/`; the generic allocation contract and portable profile stay in PRF. |
 | Sew yield and financial lifecycle profiles | The implementations are in `extensions/sew-yield-integration/` and `extensions/sew-financial-lifecycle/`. Their profile descriptors are in the Sew package profile bundle and PRF discovers them from the pinned dependency classpath. |
-| Scenario assumptions and expected results | Sew protocol scenario definitions are under `extensions/sew-reference-validation/resources/evaluation/scenarios/`, with the package-owned catalog at `extensions/sew-reference-validation/resources/sew/scenarios/catalog.edn`; domain-reference expected results and suite artifacts are under `qualification/sew-domain-reference-v1/`. PRF retains trace artifacts referenced by its Solidity equivalence manifest. Generic yield-provider workloads and Force Authorization scenarios remain PRF-owned. |
+| Scenario assumptions and expected results | The five Sew domain-reference scenarios and expected results are in `qualification/sew-domain-reference-v1/`. PRF retains the trace artifacts referenced by its Solidity equivalence manifest. The similarly named economic-assumptions file is under generic `suites/reference-validation-v1`; yield and liquid-lending suites remain PRF-owned. |
 | Sew sample fixtures | `data/fixtures/protocol/sew.edn` is in `examples/sew-protocol-fixture.edn` as a non-authoritative sample. The aggregate held-credit contract and normative fixture are in `qualification/sew-aggregate-held-credit-v1/`. Their PRF copies have been removed. |
 | Examples and sample claims | The non-authoritative Sew economic assumptions example is now in `examples/economic-assumptions.edn` and has been removed from PRF. Generic pro-rata requests and yield demos remain PRF examples. The `sew-claims.edn` registry remains bundled with PRF's `sew-runner`; its claims have no validation dates, cite scenario files outside the extracted Sew suite, and include force-authorisation claims owned by other work. Do not present it as qualified evidence or move it as part of this extraction. |
 | PRF README economic language | The current README already describes pro-rata parameters as versioned reference-application inputs, not PRF-wide defaults. Keep that distinction when the repository documentation changes. |
 
+## Benchmark packs and PRF conformance CI
+
+Sew's pack registry
+(`packages/sew-protocol-model/resources/benchmarks/packs/sew/registry.edn`) owns every
+Sew-workload benchmark, including `:benchmark/prf-deterministic-replay-v1`,
+`:benchmark/prf-evidence-integrity-v1` and `:benchmark/force-authorisation-custody-v1`
+(moved from PRF's `prf-core` pack with unchanged ids and bytes). PRF validates only its generic
+`prf-core` pack; `sew-pack-registry-test` (in `extensions/sew-integration-tests`) validates the
+Sew registry and its suite references.
+
+PRF no longer builds a Sew-enabled runner jar. Its former conformance job (Sew jar build,
+`artifact-lock.json` content-root check, PRF versus native Rust allocation-kernel gate in
+`scripts/conformance/conformance.sh`) is not ported here: it needs the Rust coprocessor
+checkout, a Foundry install and a pinned runner jar, none of which `.github/workflows/test.yml`
+provides. Porting it means adding a Sew runner build and a lock of its own first.
+
 ## Removal gate
 
 The published package revision and PRF adapter consumer gate are in place.
-Remaining removal work is limited to the model mirror, runner-owned
-integration, and any assets that still have PRF-local consumers.
+Remaining removal work covers the Force Authorization integration assigned to
+its separate workstream, review of the unqualified claims registry, and any
+assets that still have PRF-local consumers.
+
+## EF review scripts (invocation contract)
+
+`extensions/sew-runner/scripts/ef-review-acceptance.sh` and
+`extensions/sew-runner/scripts/build-ef-review-packet.sh` now call Sew's host
+entry, `resolver-sim.protocols.sew.host`, through
+`clojure -M -m resolver-sim.protocols.sew.host <command>` run from
+`extensions/sew-integration-tests` (the only Sew project whose classpath
+resolves today). The former `bb build:sew` task and `resolver-sim.cli.main` JAR
+entry are not present in this repository. The packet build needs a prebuilt
+uberjar (`SEW_UBERJAR`, with `.provenance.json`) and a PRF checkout at the pinned
+core revision (`PRF_CORE_ROOT`) for PRF-owned inputs and the packet verifier.
+Both scripts fail fast with the list of unavailable prerequisites. Known open
+items: the host defaults scenarios without `:protocol` to `sew-v1` (the execute
+phase no longer fails on a nil protocol), but the production host does not select
+Sew's operation capability, so held-custody admission rejects escrow ingress and
+the S-DR-084 and S65 single-scenario runs complete with outcome `fail` (the
+integration test runner selects the capability and passes them). The benchmark
+index is PRF-owned and does not resolve the Sew-pack force authorisation benchmark
+by id; PRF's `benchmark/cli` `load-index` has no host seam for an alternative
+registry, so manifest paths are the only route.

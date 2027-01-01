@@ -2,10 +2,10 @@
   "Sew-owned semantic declarations consumed through rooted PRF capability
    resolution. This is the source of Sew operation classes, action identities,
    live state regions, and invariant identities."
-  )
+  (:require [resolver-sim.protocols.sew.force-authorisation-vocabulary :as fa-vocab]))
 
-(def custody-execution-capability-key
-  [:sew/force-authorisation :force-authorisation/custody-execution-v1])
+;; The force-authorisation names are defined once, in the vocabulary namespace.
+(def custody-execution-capability-key fa-vocab/custody-execution-capability)
 
 (def force-authorisation-operation-classes
   {:sew/escrow-principal-deposited :ordinary
@@ -20,21 +20,9 @@
    :sew/ordinary-refund :ordinary
    :sew/ordinary-settlement :ordinary})
 
-(def force-authorisation-actions
-  #{"grant-force-authorisation"
-    "grant-force-authorization"
-    "grant-consensus-force-authorisation"
-    "grant-related-claims-force-authorisation"
-    "revoke-force-authorisation"
-    "revoke-force-authorization"
-    "execute-force-authorised-action"
-    "execute-force-authorized-action"})
+(def force-authorisation-actions fa-vocab/force-authorisation-actions)
 
-(def force-authorisation-state-regions
-  #{:force-authorisations
-    :force-authorisations/consumed
-    :force-authorisations/consumption-records
-    :next-force-authorisation-id})
+(def force-authorisation-state-regions fa-vocab/force-authorisation-state-regions)
 
 (def force-authorisation-invariant-modules
   #{[:sew/force-authorisation :lifecycle-consistent]

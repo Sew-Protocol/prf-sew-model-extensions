@@ -1,5 +1,6 @@
 (ns resolver-sim.protocols.sew.pro-rata.slashing-test-runner
-  (:require [clojure.test :as test]
+  (:require [resolver-sim.protocols.sew.test-support.operation-resolution :as operation-resolution]
+            [clojure.test :as test]
             [resolver-sim.protocols.sew.evidence.slashing-test]
             [resolver-sim.protocols.sew.phase-k-test]
             [resolver-sim.protocols.sew.reproduction-slash-bug]
@@ -9,10 +10,11 @@
   (:gen-class))
 
 (defn -main [& _args]
-  (let [result (test/run-tests
+  (let [result (operation-resolution/run-with-selected-operation-resolution
+           (fn [] (test/run-tests
                 'resolver-sim.protocols.sew.evidence.slashing-test
                 'resolver-sim.protocols.sew.phase-k-test
                 'resolver-sim.protocols.sew.reproduction-slash-bug
-                'resolver-sim.protocols.sew.slashing-test)]
+                'resolver-sim.protocols.sew.slashing-test)))]
     (when (pos? (+ (:fail result) (:error result)))
       (System/exit 1))))
