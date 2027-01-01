@@ -7,8 +7,8 @@
 #     bash scripts/build-ef-review-packet.sh /absolute/or/relative/output-dir
 #
 # Inputs and their owners:
-#   - Sew uberjar + .provenance.json: SEW_UBERJAR (this repository has no build
-#     task; build it from the Sew runtime composition and pass it in).
+#   - Sew uberjar + .provenance.json: SEW_UBERJAR (build with
+#     scripts/build-sew-distribution.sh using PRF_BUILD_ROOT at PR #55).
 #   - Sew scenarios S-DR-001, S-DR-084, S-NC-001, DR-N-002: Sew-owned, read from
 #     extensions/sew-reference-validation/resources/scenarios/edn.
 #   - Sew force-authorisation benchmark manifest: packages/sew-protocol-model.
@@ -97,8 +97,16 @@ fi
 mkdir -p "$OUTPUT_DIR"/{bin,docs/specs,inputs/scenarios,inputs/benchmarks,inputs/test-vectors/pro-rata,evidence,diagnostics}
 cp "$JAR" "$OUTPUT_DIR/bin/prf-runner-sew-0.1.0-uber.jar"
 cp "$JAR_PROVENANCE" "$OUTPUT_DIR/DISTRIBUTION_PROVENANCE.json"
-cp "$PRF/scripts/verify-ef-review-packet.sh" "$OUTPUT_DIR/bin/verify-review-packet.sh"
-chmod +x "$OUTPUT_DIR/bin/verify-review-packet.sh"
+cp "$PRF/scripts/verify-ef-review-packet.sh" "$OUTPUT_DIR/bin/verify-review-packet-core.sh"
+# The packet is a Sew application distribution. Keep the PRF-owned packet
+# checks, but route CLI calls through Sew's actual entry namespace and wrap
+# them with a caller-supplied expected application ID check.
+sed -i 's/resolver-sim\.cli\.main/resolver-sim.protocols.sew.host/g' \
+  "$OUTPUT_DIR/bin/verify-review-packet-core.sh"
+sed -i 's/ -m resolver-sim\.protocols\.sew\.host / /g' \
+  "$OUTPUT_DIR/bin/verify-review-packet-core.sh"
+cp "$SCRIPT_DIR/verify-ef-review-packet.sh" "$OUTPUT_DIR/bin/verify-review-packet.sh"
+chmod +x "$OUTPUT_DIR/bin/verify-review-packet.sh" "$OUTPUT_DIR/bin/verify-review-packet-core.sh"
 cp "$PRF/docs/review/EF_REVIEW_GUIDE.md" "$OUTPUT_DIR/docs/REVIEW_GUIDE.md"
 cp "$PRF/docs/review/SCENARIO_REVIEW_HIGHLIGHTS.md" "$OUTPUT_DIR/docs/SCENARIO_REVIEW_HIGHLIGHTS.md"
 cp "$PRF/docs/review/PACKET_LAYOUT.md" "$OUTPUT_DIR/docs/PACKET_LAYOUT.md"
@@ -121,7 +129,8 @@ cp "$PRF/framework/resources/test-vectors/pro-rata/liquidity-fulfillment-liquidi
 cp "$PRF/framework/resources/test-vectors/pro-rata/liquidity-fulfillment-liquidity-equal-buckets-dust.json" \
    "$OUTPUT_DIR/inputs/test-vectors/pro-rata/liquidity-fulfillment-liquidity-equal-buckets-dust.json"
 
-PACKET_CLI=(java -cp bin/prf-runner-sew-0.1.0-uber.jar clojure.main -m resolver-sim.protocols.sew.host)
+PACKET_JAR="$OUTPUT_DIR/bin/prf-runner-sew-0.1.0-uber.jar"
+PACKET_CLI=(java -cp "$PACKET_JAR" clojure.main -m resolver-sim.protocols.sew.host)
 
 # Emit canonical sha256:<hex> references for packet-relative paths using the
 # packaged jar itself, so the packet is self-hosting.
@@ -188,7 +197,7 @@ with open(sys.argv[1], encoding="utf-8") as f:
 if completion.get("lifecycle_status") != "completed" or completion.get("semantic_status") != "fail":
     raise SystemExit("S-NC-001 did not complete with the expected semantic failure")
 PY
-  "${PACKET_CLI[@]}" run-benchmark "$OUTPUT_DIR/inputs/benchmarks/force-authorisation-custody-v1.edn" \
+  "${PACKET_CLI[@]}" run-benchmark sew/force-authorisation-custody-v1 \
     --run-root benchmark-force-authorisation
   "${PACKET_CLI[@]}" verify-benchmark --run-root benchmark-force-authorisation
 )

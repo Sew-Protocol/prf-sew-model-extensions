@@ -9,6 +9,9 @@
             [resolver-sim.io.resource-path :as rp]
             [resolver-sim.protocols.registry :as preg]
             [resolver-sim.protocols.sew.claimable-classification :as claimable-classification]
+            [resolver-sim.protocols.sew.operation-selection :as operation-selection]
+            [resolver-sim.protocols.sew.procedure-evidence :as procedure-evidence]
+            [resolver-sim.protocols.sew.types :as types]
             [resolver-sim.protocols.sew.suites :as sew-suites]))
 
 (def protocol-id
@@ -27,7 +30,22 @@
    suite references through it, and its zero-scenario guard honours it."
   {:capabilities #{protocol-id}
    :claimable-classification-fns {protocol-id claimable-classification/build-document}
+   ;; Trust-sequence definitions name the application protocol as
+   ;; :protocol/sew; benchmark scenarios use the adapter id "sew-v1".
+   :evidence-adapters {:protocol/sew procedure-evidence/sew-evidence-adapter
+                       protocol-id procedure-evidence/sew-evidence-adapter}
    :suite-registry (sew-suites/registry)})
+
+(defn- with-selected-operation-resolution [f]
+  (let [original-empty-world types/empty-world]
+    (with-redefs [types/empty-world
+                  (fn
+                    ([] (assoc (original-empty-world)
+                               :operation-resolution operation-selection/operation-resolution))
+                    ([initial-time]
+                     (assoc (original-empty-world initial-time)
+                            :operation-resolution operation-selection/operation-resolution)))]
+      (f))))
 
 (def sew-pack-registry-path
   "Sew's benchmark pack registry. It ships as a classpath resource in
@@ -82,14 +100,16 @@
   "Dispatch PRF CLI `args` with Sew's host options and Sew's benchmark index
    bound. Returns an exit code."
   [args]
-  (with-default-protocol
-    #(with-benchmark-index (fn [] (dispatch/run (vec args) host-opts)))))
+  (with-selected-operation-resolution
+   #(with-default-protocol
+      (fn [] (with-benchmark-index (fn [] (dispatch/run (vec args) host-opts)))))))
 
 (defn run-scenario-main
   "Run the single-scenario command with Sew's host options; prints the result
    and returns it."
   [args]
-  (with-default-protocol #(scenario/run-main! (vec args) host-opts)))
+  (with-selected-operation-resolution
+   #(with-default-protocol (fn [] (scenario/run-main! (vec args) host-opts)))))
 
 (defn -main
   "`clojure -M -m resolver-sim.protocols.sew.host run-scenario-only <scenario> ...`

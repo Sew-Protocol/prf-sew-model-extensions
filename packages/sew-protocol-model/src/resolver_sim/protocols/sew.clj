@@ -2733,9 +2733,12 @@
            wf)))
 
   (project-state [_ world query]
-    (case (first query)
+    (case (if (sequential? query) (first query) query)
+      :public-world
+      (world-snapshot world)
+
       :party/net-position
-      (let [params (second query)
+      (let [params (if (sequential? query) (second query) {})
             actor (:party params)
             hold (get-in world [:total-held (get params :token "USDC")] 0)
             claim (reduce + 0 (for [[_ wf] (:claimable world {})

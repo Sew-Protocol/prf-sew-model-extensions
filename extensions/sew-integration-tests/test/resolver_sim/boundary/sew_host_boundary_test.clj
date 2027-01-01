@@ -14,6 +14,7 @@
             [resolver-sim.contract-model.replay :as replay]
             [resolver-sim.io.resource-path :as rp]
             [resolver-sim.io.scenarios :as sc]
+            [resolver-sim.protocols.protocol :as proto]
             [resolver-sim.protocols.registry :as preg]
             [resolver-sim.protocols.sew :as sew]
             [resolver-sim.protocols.sew.host :as host]
@@ -126,6 +127,14 @@
       (is (not (str/includes? (str (:error result)) "String.hashCode()"))))
     (testing "the default is scoped to the host call"
       (is (nil? preg/default-protocol-id)))))
+
+(deftest public-world-projection-accepts-prf-keyword-query
+  (let [scenario (sc/load-scenario-file scenario-resource)
+        result (replay/replay-with-protocol sew/protocol scenario)
+        projection (proto/project-state sew/protocol (:world result) :public-world)]
+    (is (map? projection))
+    (is (contains? projection :escrow-count))
+    (is (not (contains? projection :params)))))
 
 ;; --- Sew benchmark pack ids through the host's benchmark index ---------------
 
