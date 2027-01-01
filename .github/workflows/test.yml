@@ -53,6 +53,20 @@ jobs:
       - uses: DeLaGuardo/setup-clojure@12.5
         with:
           cli: 1.11.1.1435
+      - name: Install Jujutsu for Sew-owned notebook loads
+        run: |
+          archive="$RUNNER_TEMP/jj-v0.48.0.tar.gz"
+          curl --fail --location --silent --show-error \
+            https://github.com/jj-vcs/jj/releases/download/v0.48.0/jj-v0.48.0-x86_64-unknown-linux-musl.tar.gz \
+            --output "$archive"
+          echo '8b9f6a597d9c06a6e12cc4462438ce0b19c8bf493344423f8d66a099601ffd2e  '"$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/jj/bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/jj" ./jj
+          chmod +x "$RUNNER_TEMP/jj/jj"
+          mv "$RUNNER_TEMP/jj/jj" "$RUNNER_TEMP/jj/bin/jj"
+          export PATH="$RUNNER_TEMP/jj/bin:$PATH"
+          echo "$RUNNER_TEMP/jj/bin" >> "$GITHUB_PATH"
+          jj --version
       - name: Start XTDB (fresh data directory per run)
         run: |
           export XTDB_DATA_DIR="$RUNNER_TEMP/xtdb-data"
