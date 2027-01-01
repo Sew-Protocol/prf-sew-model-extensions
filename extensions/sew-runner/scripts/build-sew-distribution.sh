@@ -14,7 +14,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SEW_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 PRF_ROOT="${PRF_BUILD_ROOT:-}"
-OUTPUT_INPUT="${1:-$SEW_ROOT/target/sew-runner-0.1.0-uber.jar}"
+OUTPUT_INPUT="${1:-$SEW_ROOT/target/prf-runner-sew-0.1.0-uber.jar}"
 OUTPUT="$(python3 -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$OUTPUT_INPUT")"
 PROJECT="$SEW_ROOT/extensions/sew-integration-tests/deps.edn"
 APPLICATION_ID="sew"

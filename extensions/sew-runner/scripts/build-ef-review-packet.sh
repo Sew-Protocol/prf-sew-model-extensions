@@ -81,13 +81,15 @@ if [ -e "$OUTPUT_DIR" ] && [ -n "$(find "$OUTPUT_DIR" -mindepth 1 -maxdepth 1 -p
 fi
 mkdir -p "$(dirname "$OUTPUT_DIR")"
 
-# Source revision: jujutsu when the repository is a jj workspace, otherwise git.
-if jj --repository "$REPO_ROOT" root >/dev/null 2>&1; then
-  VCS=jujutsu
-  SOURCE_REVISION="$(jj --repository "$REPO_ROOT" log -r @ --no-graph -T commit_id 2>/dev/null | tr -d '\n')"
-else
+# Distribution provenance records the committed Git revision used by PRF's
+# builder. In a colocated jj workspace, `@` can be an empty working-copy change
+# whose ID differs from that revision, so prefer Git's committed HEAD.
+if git -C "$REPO_ROOT" rev-parse HEAD >/dev/null 2>&1; then
   VCS=git
   SOURCE_REVISION="$(git -C "$REPO_ROOT" rev-parse HEAD)"
+elif jj --repository "$REPO_ROOT" root >/dev/null 2>&1; then
+  VCS=jujutsu
+  SOURCE_REVISION="$(jj --repository "$REPO_ROOT" log -r @- --no-graph -T commit_id 2>/dev/null | tr -d '\n')"
 fi
 if [ -z "$SOURCE_REVISION" ]; then
   echo "Unable to identify the source revision; refusing to build an unbound packet." >&2
