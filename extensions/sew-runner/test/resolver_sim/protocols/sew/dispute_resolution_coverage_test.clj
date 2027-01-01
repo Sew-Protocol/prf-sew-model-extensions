@@ -17,6 +17,7 @@
             [resolver-sim.io.scenarios :as sc]
             [resolver-sim.scenario.normalize :as norm]
             [resolver-sim.protocols.sew :as sew]
+            [resolver-sim.protocols.sew.operation-selection :as operation-selection]
             [resolver-sim.scenario.runner :as runner]
             [resolver-sim.scenario.equilibrium :as equilibrium]
             [resolver-sim.scenario.dispute-coverage :as dc]
@@ -47,7 +48,7 @@
   [scenario]
   (let [sid (:scenario-id scenario)]
     (or (when sid (get @replay-cache sid))
-        (let [r (sew/replay-with-sew-protocol scenario
+        (let [r (sew/replay-with-sew-protocol (operation-selection/selected-scenario scenario)
                   {:allow-dirty? true :skip-finalize true})]
           (when sid (swap! replay-cache assoc sid r))
           r))))
@@ -89,11 +90,29 @@
 ;; Scenario file paths
 ;; ---------------------------------------------------------------------------
 
+(def ^:private scenario-resource-root
+  "Classpath resource directory holding the Sew scenario corpus
+   (sew-reference-validation resources/scenarios/edn)."
+  "scenarios/edn")
+
+(defn- scenario-resource-paths
+  "Every scenario .edn under the classpath resource root, recursively, as
+   classpath paths ('scenarios/edn/<relative>'). Independent of the cwd;
+   load-scenario-file resolves these through resolver-sim.io.resource-path."
+  []
+  (let [root (io/file (io/resource scenario-resource-root))
+        root-path (.getPath root)]
+    (->> (file-seq root)
+         (filter #(and (.isFile ^java.io.File %)
+                       (cstr/ends-with? (.getName ^java.io.File %) ".edn")))
+         (map (fn [^java.io.File f]
+                (str scenario-resource-root "/"
+                     (cstr/replace (.getPath f) (str root-path "/") ""))))
+         sort)))
+
 (def dr-scenario-paths
   "All S-DR-* dispute resolution scenario files, sorted."
-  (sort (filter #(.contains % "S-DR-")
-                (map #(str "scenarios/edn/" %)
-                     (.list (io/file "scenarios/edn"))))))
+  (sort (filter #(.contains ^String % "S-DR-") (scenario-resource-paths))))
 
 (def reversal-scenario-ids
   "DR-N/O/P/Q/R reversal-reviewer slashing scenario IDs."
@@ -205,8 +224,8 @@
   (testing "A representative S-DR scenario produces the same outcome on two consecutive runs"
     (let [path (first dr-scenario-paths)
           scenario (load-scenario path)
-          run1 (sew/replay-with-sew-protocol scenario {:allow-dirty? true :skip-finalize true})
-          run2 (sew/replay-with-sew-protocol scenario {:allow-dirty? true :skip-finalize true})
+          run1 (sew/replay-with-sew-protocol (operation-selection/selected-scenario scenario) {:allow-dirty? true :skip-finalize true})
+          run2 (sew/replay-with-sew-protocol (operation-selection/selected-scenario scenario) {:allow-dirty? true :skip-finalize true})
           outcome1 (:outcome run1)
           outcome2 (:outcome run2)]
       (is (= outcome1 outcome2)
@@ -240,7 +259,7 @@
 (deftest test-reversal-slashing-coverage
   (testing "Reversal-slashing scenarios exist and have required structure"
     (let [scenarios (for [sid reversal-scenario-ids]
-                      (try (load-scenario (str "scenarios/edn/" sid ".edn"))
+                      (try (load-scenario (str scenario-resource-root "/dispute-coverage/" sid ".edn"))
                            (catch java.io.FileNotFoundException _
                              (println "MISSING:" sid) nil)))]
       (is (pos? (count (remove nil? scenarios)))
@@ -299,7 +318,7 @@
         (is (some? s) (str sid " must exist"))
         (when s
           (is (= :pass (:outcome (replay-scenario s)))
-              (str sid " must replay to :pass"))
+              (str sid " must replay to :pass (KNOWN OPEN: appeal_slash issued by a resolver is rejected :not-governance, then resolve_appeal is rejected :no-active-appeal; protocol-semantics question, not fixed in this test)"))
           (is (= [:appeal-decision-rationality] (get-in s [:theory :equilibrium-concept]))
               (str sid " must declare :appeal-decision-rationality equilibrium concept")))))))
 
@@ -916,8 +935,7 @@
 
 (deftest test-theory-falsification-scenarios
   (testing "Theory-falsification scenarios demonstrate known vulnerabilities"
-    (let [paths (filter #(.contains % "S-DR-")
-                        (map #(str "scenarios/edn/" %) (.list (io/file "scenarios/edn"))))
+    (let [paths dr-scenario-paths
           tf-scenarios (for [path paths]
                          (try (load-scenario path) (catch Exception _ nil)))
           tf-valid (filter (fn [s]

@@ -28,6 +28,8 @@
  :agents [{:id "buyer" :address "0xbuyer" :strategy "honest"}
           {:id "seller" :address "0xseller" :strategy "honest"}
           {:id "gov" :address "0xgov" :role "governance"}]
+ :expected-errors [{:seq 0, :action "set_resolution_module", :error "not-governance"}
+                  {:seq 1, :action "set_resolution_module", :error "invalid-module-address"}]
  :events [{:seq 0 :time 1000 :agent "buyer" :action "set_resolution_module" :params {:resolution-module "0xnewmod"}}
           {:seq 1 :time 1010 :agent "gov" :action "set_resolution_module" :params {:resolution-module ""}}
           {:seq 2 :time 1020 :agent "gov" :action "set_resolution_module" :params {:resolution-module "0xvalidmod"}}]}
