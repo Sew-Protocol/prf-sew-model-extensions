@@ -8,13 +8,9 @@
 #     bash scripts/ef-review-acceptance.sh
 #
 # The Sew-owned host entry is resolver-sim.protocols.sew.host. Build the JAR
-# with scripts/build-sew-distribution.sh using the PR #55 build checkout, then
-# supply its sidecar, a separately delivered trust commitment, and a PR #55
-# verifier JAR below.
-#
-# PR #55 still needs to merge for PRF's generic application build task and the
-# independent distribution verifier to become available from Sew's pinned
-# dependency. Until then, pass matching PR #55 build and verifier checkouts.
+# with scripts/build-sew-distribution.sh using the qualified PRF checkout, then
+# supply its sidecar, a separately delivered trust commitment, and the matching
+# PRF runnable verifier JAR below.
 
 set -euo pipefail
 
@@ -77,7 +73,7 @@ if [ -z "${SEW_TRUST_COMMITMENT:-}" ] || [ ! -f "$SEW_TRUST_COMMITMENT" ]; then
   exit 2
 fi
 if [ -z "${PRF_DISTRIBUTION_VERIFIER_JAR:-}" ] || [ ! -f "$PRF_DISTRIBUTION_VERIFIER_JAR" ]; then
-  echo "EF artifact stage blocked: set PRF_DISTRIBUTION_VERIFIER_JAR to a PR #55 prf-runnable.jar" >&2
+  echo "EF artifact stage blocked: set PRF_DISTRIBUTION_VERIFIER_JAR to the qualified PRF prf-runnable.jar" >&2
   exit 2
 fi
 python3 - "$SEW_TRUST_COMMITMENT" <<'PY'

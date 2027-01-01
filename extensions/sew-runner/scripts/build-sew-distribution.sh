@@ -2,7 +2,7 @@
 # Build Sew's executable distribution through PRF's generic application task.
 #
 # Usage:
-#   PRF_BUILD_ROOT=/checkout/of/PRF-at-PR-55 \
+#   PRF_BUILD_ROOT=/checkout/of/PRF-at-e7b7abdbb331757027a9c5c8429d630a1c342bec \
 #     bash scripts/build-sew-distribution.sh [output.jar]
 #
 # The PRF checkout must contain the generic :application build variant. The
@@ -21,11 +21,11 @@ APPLICATION_ID="sew"
 ENTRY_NS="resolver-sim.protocols.sew.host"
 
 if [ -z "$PRF_ROOT" ] || [ ! -f "$PRF_ROOT/deps.edn" ] || [ ! -f "$PRF_ROOT/scripts/build.clj" ]; then
-  echo "Set PRF_BUILD_ROOT to a PRF checkout containing the generic application build task (PR #55)." >&2
+  echo "Set PRF_BUILD_ROOT to the qualified PRF checkout containing the generic application build task." >&2
   exit 2
 fi
 if ! rg -q 'variant application' "$PRF_ROOT/scripts/build.clj"; then
-  echo "PRF_BUILD_ROOT does not contain the generic :application build task (PR #55)." >&2
+  echo "PRF_BUILD_ROOT does not contain the generic :application build task." >&2
   exit 2
 fi
 if [ ! -f "$PROJECT" ]; then

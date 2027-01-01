@@ -3,12 +3,12 @@
 #
 # Usage:
 #   SEW_UBERJAR=/abs/path/prf-runner-sew-<version>-uber.jar \
-#   PRF_CORE_ROOT=/abs/path/protocol-robustness-framework@c442b54ddeb7ecda28378518511017450bf827ea \
+#   PRF_CORE_ROOT=/abs/path/protocol-robustness-framework@e7b7abdbb331757027a9c5c8429d630a1c342bec \
 #     bash scripts/build-ef-review-packet.sh /absolute/or/relative/output-dir
 #
 # Inputs and their owners:
 #   - Sew uberjar + .provenance.json: SEW_UBERJAR (build with
-#     scripts/build-sew-distribution.sh using PRF_BUILD_ROOT at PR #55).
+#     scripts/build-sew-distribution.sh using the qualified PRF checkout).
 #   - Sew scenarios S-DR-001, S-DR-084, S-NC-001, DR-N-002: Sew-owned, read from
 #     extensions/sew-reference-validation/resources/scenarios/edn.
 #   - Sew force-authorisation benchmark manifest: packages/sew-protocol-model.
@@ -45,7 +45,7 @@ if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
 elif [ ! -f "$JAR_PROVENANCE" ]; then
   missing+=("$JAR_PROVENANCE")
 fi
-[ -n "$PRF" ] && [ -d "$PRF" ] || missing+=("PRF_CORE_ROOT (checkout at c442b54ddeb7ecda28378518511017450bf827ea)")
+[ -n "$PRF" ] && [ -d "$PRF" ] || missing+=("PRF_CORE_ROOT (checkout at e7b7abdbb331757027a9c5c8429d630a1c342bec)")
 for f in \
   "$SEW_SCENARIO_DIR/S-DR-001-basic-release-ruling.edn" \
   "$SEW_SCENARIO_DIR/S-DR-084-evidence-after-settlement-rejected.edn" \
