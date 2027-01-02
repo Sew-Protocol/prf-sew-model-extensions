@@ -714,4 +714,3 @@
           verdict (verifier/verify-weighted-proportionality request claimed)]
       (is (= :passed (:status verdict))
           "independent verifier agrees with production SEW allocation"))))
-
