@@ -3,6 +3,7 @@
             [resolver-sim.protocols.sew.claim-evaluators-test]
             [resolver-sim.protocols.sew.reference-validation-suite-resource-test]
             [resolver-sim.protocols.sew.reference-trace-portability-test]
+            [resolver-sim.trace.conformance.validators-test]
             [resolver-sim.protocols.sew.temporal-trace-artifact-test]
             [resolver-sim.protocols.sew.replay-batch-appeal-test]
             [resolver-sim.protocols.sew.replay-batch-sew-test]
@@ -15,6 +16,7 @@
         (test/run-tests 'resolver-sim.protocols.sew.claim-evaluators-test
                         'resolver-sim.protocols.sew.reference-validation-suite-resource-test
                         'resolver-sim.protocols.sew.reference-trace-portability-test
+                        'resolver-sim.trace.conformance.validators-test
                         'resolver-sim.protocols.sew.temporal-trace-artifact-test
                         'resolver-sim.protocols.sew.replay-batch-appeal-test
                         'resolver-sim.protocols.sew.replay-batch-sew-test

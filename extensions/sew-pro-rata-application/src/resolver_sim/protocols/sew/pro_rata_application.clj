@@ -3,10 +3,10 @@
   (:require [resolver-sim.protocols.sew.accounting :as accounting]
             [resolver-sim.protocols.sew.held-mutation-admission :as held-admission]
             [resolver-sim.hash.canonical :as hash]
-            [resolver-sim.accounting.held-adjustment :as held-adjustment]
+            [resolver-sim.protocols.sew.settlement-attribution :as settlement-attribution]
             [resolver-sim.pro-rata.application :as application]
             [resolver-sim.pro-rata.evm :as evm]
-            [resolver-sim.pro-rata.refinement :as refinement]
+            [resolver-sim.protocols.sew.pro-rata-refinement :as refinement]
             [resolver-sim.economics.effects :as effects]))
 
 (defn application-roots
@@ -17,7 +17,7 @@
    :state-after/root (hash/domain-hash :world-state (hash/project-world-to-structure-view after :world-structure))
    :ledger-before/root (hash/domain-hash "SEW_HELD_LEDGER_V1" (or (:held-ledger/index before) {}))
    :ledger-after/root (hash/domain-hash "SEW_HELD_LEDGER_V1" (or (:held-ledger/index after) {}))
-   :applied-adjustments/root (held-adjustment/settlement-held-adjustment-set-root adjustments)})
+   :applied-adjustments/root (settlement-attribution/settlement-held-adjustment-set-root adjustments)})
 
 (declare apply-effects-to-world)
 
