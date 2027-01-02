@@ -718,7 +718,7 @@
    committed as roots (not inline content), matching the request-hash
    convention that identity, not representation, is bound."
   [request-id]
-  (hc/domain-hash :sew-request-id-v1 {:request/id (or request-id :unbound)}))
+  (hc/domain-hash "SEW_REQUEST_ID_V1" {:request/id (or request-id :unbound)}))
 
 (defn compound-action-member
   "Canonicalize ONE compound member binding: exactly one position
@@ -732,7 +732,7 @@
                  :compound-member/request-root request-root
                  :compound-member/action-root action-root}]
     (assoc binding :compound-member/root
-           (hc/domain-hash :sew-compound-action-member-v1 binding))))
+           (hc/domain-hash "SEW_COMPOUND_ACTION_MEMBER_V1" binding))))
 
 (defn compound-member-sequence-root
   "Ordered sequence commitment over canonical member roots:
@@ -783,7 +783,7 @@
               :compound/member-count (count members)
               :compound/pre-state-root pre-state-root
               :compound/atomicity (or atomicity :all-or-nothing)}]
-    (assoc body :action/root (hc/domain-hash :sew-compound-action-v1 body))))
+    (assoc body :action/root (hc/domain-hash "SEW_COMPOUND_ACTION_V1" body))))
 
 (defn- hex-root?
   "A lifecycle commitment root is a bare lowercase 64-hex sha256 digest
@@ -800,7 +800,7 @@
        (hex-root? (:compound-member/request-root binding))
        (hex-root? (:compound-member/action-root binding))
        (= (:compound-member/root binding)
-          (hc/domain-hash :sew-compound-action-member-v1
+          (hc/domain-hash "SEW_COMPOUND_ACTION_MEMBER_V1"
                           (dissoc binding :compound-member/root)))))
 
 (defn- normalize-single-action
@@ -857,7 +857,7 @@
        :action/params params
        :action/effects completed-effects
        :action/attributes attributes
-       :action/root (hc/domain-hash :sew-action-root
+       :action/root (hc/domain-hash "SEW_ACTION_ROOT_V1"
                                     {:action/type type
                                      :action/params params
                                      :action/effects (vec (sort completed-effects))
@@ -1532,7 +1532,7 @@
                  :lineage/step-count (count steps)
                  :lineage/steps steps}]
     (assoc lineage :lineage/root
-           (hc/domain-hash :sew-compound-action-lineage-v1 lineage))))
+           (hc/domain-hash "SEW_COMPOUND_ACTION_LINEAGE_V1" lineage))))
 
 (defn valid-execution-lineage?
   "The consecutive-lineage invariant:

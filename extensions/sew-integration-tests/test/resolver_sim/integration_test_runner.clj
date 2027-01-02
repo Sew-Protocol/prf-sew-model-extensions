@@ -6,6 +6,9 @@
             [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :as test]
+            ;; Install Sew's explicit benchmark runner capabilities before the
+            ;; extracted PRF integration tests exercise registered protocols.
+            [resolver-sim.protocols.sew.runner-extension]
             [resolver-sim.protocols.sew.test-support.operation-resolution :as operation-resolution]))
 
 (defn- test-namespaces

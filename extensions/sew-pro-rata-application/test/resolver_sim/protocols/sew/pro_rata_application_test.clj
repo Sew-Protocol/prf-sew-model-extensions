@@ -5,7 +5,7 @@
             [resolver-sim.protocols.sew.pro-rata-application :as sut]
             [resolver-sim.pro-rata.allocation :as allocation]
             [resolver-sim.pro-rata.evidence :as evidence]
-            [resolver-sim.pro-rata.refinement :as refinement]
+            [resolver-sim.protocols.sew.pro-rata-refinement :as refinement]
             [resolver-sim.pro-rata.application :as application]
             [resolver-sim.economics.effects :as effects]
              [resolver-sim.hash.canonical :as hc]))

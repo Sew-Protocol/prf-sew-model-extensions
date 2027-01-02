@@ -12,7 +12,7 @@
 (def numeric-realization-profile :sew/aggregate-held-credit-numeric-realization.v1)
 
 (defn compilation-semantics-root []
-  (hc/domain-hash :sew-aggregate-held-credit-semantics
+  (hc/domain-hash "SEW_AGGREGATE_HELD_CREDIT_SEMANTICS_V1"
                   {:schema-version "sew-aggregate-held-credit-semantics.v1"
                    :profile profile
                    :outcomes [:allocated]
@@ -28,7 +28,7 @@
                              :frame-profile :exact-native-leaf-paths.v1}))
 
 (defn numeric-realization-semantics-root []
-  (hc/domain-hash :sew-aggregate-held-credit-numeric-realization-semantics
+  (hc/domain-hash "SEW_AGGREGATE_HELD_CREDIT_NUMERIC_REALIZATION_SEMANTICS_V1"
                   {:schema-version "sew-aggregate-held-credit-numeric-realization-semantics.v1"
                    :profile numeric-realization-profile
                    :assurance/mode :modeled-numeric-projection
