@@ -3,13 +3,29 @@
 ;; belong with Sew; PRF itself no longer depends on Sew.
 {:paths ["src" "resources"]
  :deps {org.clojure/clojure {:mvn/version "1.12.0"}
+        ;; Keep the BC provider and support modules aligned in the executable
+        ;; distribution. A mixed transitive resolution can break buddy.core.dsa
+        ;; while loading PRF's benchmark-signing namespace.
+        org.bouncycastle/bcprov-jdk18on {:mvn/version "1.78.1"}
+        org.bouncycastle/bcpkix-jdk18on {:mvn/version "1.78.1"}
+        org.bouncycastle/bcutil-jdk18on {:mvn/version "1.78.1"}
+        ;; These protocol-neutral adapters are required by the Sew benchmark
+        ;; runtime, not only by the integration test runner.
+        org.protocol-robustness/prf-force-authorisation
+        {:git/url "https://github.com/protocol-robustness/prf-extensions.git"
+         :git/sha "754c1705c79e77800f0d31bb5c75d03a4306f7f9"
+         :deps/root "packages/force-authorisation"}
+        org.protocol-robustness/prf-held-custody
+        {:git/url "https://github.com/protocol-robustness/prf-extensions.git"
+         :git/sha "754c1705c79e77800f0d31bb5c75d03a4306f7f9"
+         :deps/root "packages/held-custody"}
         org.protocol-robustness/prf-core
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "2608a0e1ffec263af77d39806c10a2f7544f542c"
+         :git/sha "e7b7abdbb331757027a9c5c8429d630a1c342bec"
          :deps/root "."}
         org.protocol-robustness/benchmark-data
         {:git/url "https://github.com/protocol-robustness/protocol-robustness-framework.git"
-         :git/sha "2608a0e1ffec263af77d39806c10a2f7544f542c"
+         :git/sha "e7b7abdbb331757027a9c5c8429d630a1c342bec"
          :deps/root "packages/benchmark-data"}
         org.protocol-robustness/prf-sew-protocol-model
         {:local/root "../../packages/sew-protocol-model"}

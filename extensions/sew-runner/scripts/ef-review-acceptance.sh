@@ -2,38 +2,22 @@
 # Compact external-review acceptance gate for the Sew runner.
 #
 # Usage:
-#   SEW_UBERJAR=/abs/path/prf-runner-sew-<version>-uber.jar \
+#   SEW_UBERJAR=/abs/path/sew-runner-0.1.0-uber.jar \
+#   SEW_TRUST_COMMITMENT=/separately-delivered/sew.commitment.json \
+#   PRF_DISTRIBUTION_VERIFIER_JAR=/abs/path/prf-runnable.jar \
 #     bash scripts/ef-review-acceptance.sh
 #
-# Current invocation contract (repaired):
-#   Sew's host entry is resolver-sim.protocols.sew.host. Commands run as
-#     clojure -M -m resolver-sim.protocols.sew.host <command> ...
-#   from extensions/sew-integration-tests, the only Sew project whose classpath
-#   resolves (extensions/sew-runner alone fails dependency resolution because
-#   prf-sew-protocol-model is declared both as a local and a git dependency).
-#   The former `bb build:sew` task and `resolver-sim.cli.main` JAR entry do not
-#   exist in this repository; this gate no longer builds a JAR itself.
-#
-# Known blockers (the gate fails loudly rather than skipping them):
-#   1. run-scenario on S-DR-084: the host now defaults protocol-less scenarios
-#      to sew-v1, so the execute phase replays. The replay outcome is still
-#      :fail: create_escrow is rejected by held-custody admission
-#      (:never-overrideable), because the production host does not select
-#      Sew's operation capability (resolver-sim.protocols.sew.operation-selection/
-#      selected-scenario), which the integration test runner does. This is the
-#      first stage and stops the gate.
-#   2. The EF packet stage needs a prebuilt Sew uberjar with a .provenance.json
-#      sidecar (SEW_UBERJAR). No build task exists in this repository.
-#   3. run-benchmark: the benchmark index used by the host is the PRF index, so
-#      the Sew-pack force-authorisation benchmark is not resolved by id. Passing
-#      the manifest path (as this script does) bypasses the index.
+# The Sew-owned host entry is resolver-sim.protocols.sew.host. Build the JAR
+# with scripts/build-sew-distribution.sh using the qualified PRF checkout, then
+# supply its sidecar, a separately delivered trust commitment, and the matching
+# PRF runnable verifier JAR below.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 SEW_HOST_PROJECT="$(cd "$PROJECT_DIR/../sew-integration-tests" && pwd)"
-SEW_BENCHMARK_MANIFEST="$(cd "$PROJECT_DIR/../../packages/sew-protocol-model/resources/benchmarks/packs/sew" && pwd)/force-authorisation-custody-v1.edn"
+SEW_BENCHMARK_ID="sew/force-authorisation-custody-v1"
 WORK="$(mktemp -d)"
 CWD="$WORK/external-cwd"
 SCENARIO_ROOT="$WORK/scenario"
@@ -42,6 +26,8 @@ MISSING_ROOT="$WORK/missing-evidence"
 UNDECLARED_ROOT="$WORK/undeclared-evidence"
 PACKET_ROOT="$CWD/review-packet"
 TAMPERED_PACKET_ROOT="$WORK/tampered-packet"
+TAMPERED_DIST_ROOT="$WORK/tampered-distribution"
+SEW_DEPS="${SEW_DEPS_DESCRIPTOR:-$SEW_UBERJAR.deps.edn}"
 
 cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
@@ -61,9 +47,7 @@ require_absent() {
   fi
 }
 
-sew_host() {
-  (cd "$SEW_HOST_PROJECT" && clojure -M -m resolver-sim.protocols.sew.host "$@")
-}
+sew_host() { java -jar "$SEW_UBERJAR" "$@"; }
 
 run_scenario() {
   sew_host run-scenario \
@@ -79,6 +63,55 @@ mkdir -p "$CWD"
 cd "$CWD"
 
 echo "=== EF canonical review acceptance ==="
+
+if [ -z "${SEW_UBERJAR:-}" ] || [ ! -f "$SEW_UBERJAR" ] || [ ! -f "$SEW_UBERJAR.provenance.json" ]; then
+  echo "EF artifact stage blocked: set SEW_UBERJAR to the built Sew application JAR with its provenance sidecar" >&2
+  exit 2
+fi
+if [ -z "${SEW_TRUST_COMMITMENT:-}" ] || [ ! -f "$SEW_TRUST_COMMITMENT" ]; then
+  echo "EF artifact stage blocked: set SEW_TRUST_COMMITMENT to a trust commitment delivered independently of the JAR and sidecar" >&2
+  exit 2
+fi
+if [ -z "${PRF_DISTRIBUTION_VERIFIER_JAR:-}" ] || [ ! -f "$PRF_DISTRIBUTION_VERIFIER_JAR" ]; then
+  echo "EF artifact stage blocked: set PRF_DISTRIBUTION_VERIFIER_JAR to the qualified PRF prf-runnable.jar" >&2
+  exit 2
+fi
+python3 - "$SEW_TRUST_COMMITMENT" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    commitment = json.load(f)
+if commitment.get("application_id") != "sew":
+    raise SystemExit("trusted commitment must bind application_id=sew")
+for key in ("jar_sha256", "provenance_sha256"):
+    value = commitment.get(key)
+    if not isinstance(value, str) or not value.startswith("sha256:"):
+        raise SystemExit(f"trusted commitment is missing {key}")
+PY
+
+echo "=== Fresh-process distribution verification ==="
+verify_distribution() {
+  java -jar "$PRF_DISTRIBUTION_VERIFIER_JAR" verify-distribution \
+    --jar "$1" --sidecar "$2" --trusted-commitment "$SEW_TRUST_COMMITMENT" \
+    --deps "$SEW_DEPS"
+}
+verify_distribution "$SEW_UBERJAR" "$SEW_UBERJAR.provenance.json"
+mkdir -p "$TAMPERED_DIST_ROOT"
+cp "$SEW_UBERJAR" "$TAMPERED_DIST_ROOT/substituted.jar"
+printf '\000' >> "$TAMPERED_DIST_ROOT/substituted.jar"
+expect_fail verify_distribution "$TAMPERED_DIST_ROOT/substituted.jar" "$SEW_UBERJAR.provenance.json"
+cp "$TAMPERED_DIST_ROOT/substituted.jar" "$TAMPERED_DIST_ROOT/substituted-pair.jar"
+python3 - "$SEW_UBERJAR.provenance.json" "$TAMPERED_DIST_ROOT/substituted-pair.jar.provenance.json" "$TAMPERED_DIST_ROOT/substituted-pair.jar" <<'PY'
+import hashlib, json, sys
+source, target, jar = sys.argv[1:]
+with open(source, encoding="utf-8") as f:
+    provenance = json.load(f)
+with open(jar, "rb") as f:
+    provenance["jar_sha256"] = "sha256:" + hashlib.sha256(f.read()).hexdigest()
+with open(target, "w", encoding="utf-8") as f:
+    json.dump(provenance, f, separators=(",", ":"))
+PY
+expect_fail verify_distribution "$TAMPERED_DIST_ROOT/substituted-pair.jar" "$TAMPERED_DIST_ROOT/substituted-pair.jar.provenance.json"
+echo "PASS: independent commitment accepts the Sew distribution and rejects substituted JAR and JAR-plus-sidecar pair"
 
 run_scenario "$SCENARIO_ROOT"
 verify_scenario "$SCENARIO_ROOT"
@@ -100,7 +133,7 @@ if missing:
 print("scenario diagnostic references resolve")
 PY
 
-sew_host run-benchmark "$SEW_BENCHMARK_MANIFEST" --run-root "$BENCHMARK_ROOT"
+sew_host run-benchmark "$SEW_BENCHMARK_ID" --run-root "$BENCHMARK_ROOT"
 sew_host verify-benchmark --run-root "$BENCHMARK_ROOT"
 python3 -c 'import json; x=json.load(open("'"$BENCHMARK_ROOT"'/completion.json")); assert x["lifecycle_status"] == "completed"; assert x["semantic_status"] in {"pass", "fail", "inconclusive"}; print("benchmark lifecycle and conclusion are distinct")'
 
@@ -132,12 +165,8 @@ fi
 
 echo "=== EF packet build and independent verification ==="
 # The packet stage packages a prebuilt uberjar; this repository cannot build one.
-if [ -z "${SEW_UBERJAR:-}" ] || [ ! -f "$SEW_UBERJAR" ] || [ ! -f "$SEW_UBERJAR.provenance.json" ]; then
-  echo "EF packet stage blocked: set SEW_UBERJAR to a built Sew uberjar with a .provenance.json sidecar" >&2
-  exit 2
-fi
 bash "$PROJECT_DIR/scripts/build-ef-review-packet.sh" review-packet
-bash "$PACKET_ROOT/bin/verify-review-packet.sh" "$PACKET_ROOT"
+bash "$PACKET_ROOT/bin/verify-review-packet.sh" "$PACKET_ROOT" sew
 test -s "$PACKET_ROOT/README.md"
 
 # Recompute the ordinary checksum inventory after tampering, then require the
@@ -158,7 +187,7 @@ PY
   java -cp bin/prf-runner-sew-0.1.0-uber.jar clojure.main -m resolver-sim.protocols.sew.host ref-file \
     "${packet_files[@]}" > SHA256SUMS
 )
-expect_fail bash "$TAMPERED_PACKET_ROOT/bin/verify-review-packet.sh" "$TAMPERED_PACKET_ROOT"
+expect_fail bash "$TAMPERED_PACKET_ROOT/bin/verify-review-packet.sh" "$TAMPERED_PACKET_ROOT" sew
 
 echo "PASS: external EF review path runs and verifies scenario and benchmark bundles"
 echo "PASS: relative packet build, full packet checksums, and manifest outcome binding"

@@ -3,12 +3,12 @@
 #
 # Usage:
 #   SEW_UBERJAR=/abs/path/prf-runner-sew-<version>-uber.jar \
-#   PRF_CORE_ROOT=/abs/path/protocol-robustness-framework@2608a0e1ffec263af77d39806c10a2f7544f542c \
+#   PRF_CORE_ROOT=/abs/path/protocol-robustness-framework@e7b7abdbb331757027a9c5c8429d630a1c342bec \
 #     bash scripts/build-ef-review-packet.sh /absolute/or/relative/output-dir
 #
 # Inputs and their owners:
-#   - Sew uberjar + .provenance.json: SEW_UBERJAR (this repository has no build
-#     task; build it from the Sew runtime composition and pass it in).
+#   - Sew uberjar + .provenance.json: SEW_UBERJAR (build with
+#     scripts/build-sew-distribution.sh using the qualified PRF checkout).
 #   - Sew scenarios S-DR-001, S-DR-084, S-NC-001, DR-N-002: Sew-owned, read from
 #     extensions/sew-reference-validation/resources/scenarios/edn.
 #   - Sew force-authorisation benchmark manifest: packages/sew-protocol-model.
@@ -45,7 +45,7 @@ if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
 elif [ ! -f "$JAR_PROVENANCE" ]; then
   missing+=("$JAR_PROVENANCE")
 fi
-[ -n "$PRF" ] && [ -d "$PRF" ] || missing+=("PRF_CORE_ROOT (checkout at 2608a0e1ffec263af77d39806c10a2f7544f542c)")
+[ -n "$PRF" ] && [ -d "$PRF" ] || missing+=("PRF_CORE_ROOT (checkout at e7b7abdbb331757027a9c5c8429d630a1c342bec)")
 for f in \
   "$SEW_SCENARIO_DIR/S-DR-001-basic-release-ruling.edn" \
   "$SEW_SCENARIO_DIR/S-DR-084-evidence-after-settlement-rejected.edn" \
@@ -81,13 +81,15 @@ if [ -e "$OUTPUT_DIR" ] && [ -n "$(find "$OUTPUT_DIR" -mindepth 1 -maxdepth 1 -p
 fi
 mkdir -p "$(dirname "$OUTPUT_DIR")"
 
-# Source revision: jujutsu when the repository is a jj workspace, otherwise git.
-if jj --repository "$REPO_ROOT" root >/dev/null 2>&1; then
-  VCS=jujutsu
-  SOURCE_REVISION="$(jj --repository "$REPO_ROOT" log -r @ --no-graph -T commit_id 2>/dev/null | tr -d '\n')"
-else
+# Distribution provenance records the committed Git revision used by PRF's
+# builder. In a colocated jj workspace, `@` can be an empty working-copy change
+# whose ID differs from that revision, so prefer Git's committed HEAD.
+if git -C "$REPO_ROOT" rev-parse HEAD >/dev/null 2>&1; then
   VCS=git
   SOURCE_REVISION="$(git -C "$REPO_ROOT" rev-parse HEAD)"
+elif jj --repository "$REPO_ROOT" root >/dev/null 2>&1; then
+  VCS=jujutsu
+  SOURCE_REVISION="$(jj --repository "$REPO_ROOT" log -r @- --no-graph -T commit_id 2>/dev/null | tr -d '\n')"
 fi
 if [ -z "$SOURCE_REVISION" ]; then
   echo "Unable to identify the source revision; refusing to build an unbound packet." >&2
@@ -97,8 +99,16 @@ fi
 mkdir -p "$OUTPUT_DIR"/{bin,docs/specs,inputs/scenarios,inputs/benchmarks,inputs/test-vectors/pro-rata,evidence,diagnostics}
 cp "$JAR" "$OUTPUT_DIR/bin/prf-runner-sew-0.1.0-uber.jar"
 cp "$JAR_PROVENANCE" "$OUTPUT_DIR/DISTRIBUTION_PROVENANCE.json"
-cp "$PRF/scripts/verify-ef-review-packet.sh" "$OUTPUT_DIR/bin/verify-review-packet.sh"
-chmod +x "$OUTPUT_DIR/bin/verify-review-packet.sh"
+cp "$PRF/scripts/verify-ef-review-packet.sh" "$OUTPUT_DIR/bin/verify-review-packet-core.sh"
+# The packet is a Sew application distribution. Keep the PRF-owned packet
+# checks, but route CLI calls through Sew's actual entry namespace and wrap
+# them with a caller-supplied expected application ID check.
+sed -i 's/resolver-sim\.cli\.main/resolver-sim.protocols.sew.host/g' \
+  "$OUTPUT_DIR/bin/verify-review-packet-core.sh"
+sed -i 's/ -m resolver-sim\.protocols\.sew\.host / /g' \
+  "$OUTPUT_DIR/bin/verify-review-packet-core.sh"
+cp "$SCRIPT_DIR/verify-ef-review-packet.sh" "$OUTPUT_DIR/bin/verify-review-packet.sh"
+chmod +x "$OUTPUT_DIR/bin/verify-review-packet.sh" "$OUTPUT_DIR/bin/verify-review-packet-core.sh"
 cp "$PRF/docs/review/EF_REVIEW_GUIDE.md" "$OUTPUT_DIR/docs/REVIEW_GUIDE.md"
 cp "$PRF/docs/review/SCENARIO_REVIEW_HIGHLIGHTS.md" "$OUTPUT_DIR/docs/SCENARIO_REVIEW_HIGHLIGHTS.md"
 cp "$PRF/docs/review/PACKET_LAYOUT.md" "$OUTPUT_DIR/docs/PACKET_LAYOUT.md"
@@ -121,7 +131,8 @@ cp "$PRF/framework/resources/test-vectors/pro-rata/liquidity-fulfillment-liquidi
 cp "$PRF/framework/resources/test-vectors/pro-rata/liquidity-fulfillment-liquidity-equal-buckets-dust.json" \
    "$OUTPUT_DIR/inputs/test-vectors/pro-rata/liquidity-fulfillment-liquidity-equal-buckets-dust.json"
 
-PACKET_CLI=(java -cp bin/prf-runner-sew-0.1.0-uber.jar clojure.main -m resolver-sim.protocols.sew.host)
+PACKET_JAR="$OUTPUT_DIR/bin/prf-runner-sew-0.1.0-uber.jar"
+PACKET_CLI=(java -cp "$PACKET_JAR" clojure.main -m resolver-sim.protocols.sew.host)
 
 # Emit canonical sha256:<hex> references for packet-relative paths using the
 # packaged jar itself, so the packet is self-hosting.
@@ -188,7 +199,7 @@ with open(sys.argv[1], encoding="utf-8") as f:
 if completion.get("lifecycle_status") != "completed" or completion.get("semantic_status") != "fail":
     raise SystemExit("S-NC-001 did not complete with the expected semantic failure")
 PY
-  "${PACKET_CLI[@]}" run-benchmark "$OUTPUT_DIR/inputs/benchmarks/force-authorisation-custody-v1.edn" \
+  "${PACKET_CLI[@]}" run-benchmark sew/force-authorisation-custody-v1 \
     --run-root benchmark-force-authorisation
   "${PACKET_CLI[@]}" verify-benchmark --run-root benchmark-force-authorisation
 )
